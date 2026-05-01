@@ -1,0 +1,120 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { GoogleGenerativeAI } from '@google/generative-ai';
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? '');
+
+const EXTRACTION_PROMPT = `You are an expert at extracting multiple-choice questions from educational documents.
+
+Extract ALL multiple-choice questions from the following text. For each question, return a JSON array with this exact structure:
+[
+  {
+    "text": "The question text",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "correct_answer": 0,  // index of correct option (0-based)
+    "explanation": "Brief explanation of why this is correct",
+    "difficulty": "easy" | "medium" | "hard",
+    "category": "aptitude" | "coding" | "reasoning" | "verbal" | "technical",
+    "company": "tcs" | "amazon" | "infosys" | "google" | "wipro" | "microsoft" | "general",
+    "xp_reward": 15,  // 15 for easy, 25 for medium, 35 for hard
+    "coin_reward": 5   // 5 for easy, 10 for medium, 15 for hard
+  }
+]
+
+If you cannot determine the correct answer, use 0 as a placeholder.
+If you cannot determine difficulty, default to "medium".
+If you cannot determine category, use "aptitude".
+Return ONLY the JSON array, no other text.
+
+Document content:
+`;
+
+export async function POST(req: NextRequest) {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+    if (!['admin', 'super_admin'].includes(profile?.role ?? '')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const formData = await req.formData();
+    const file = formData.get('file') as File | null;
+    const fileId = formData.get('fileId') as string | null;
+
+    if (!file || !fileId) {
+      return NextResponse.json({ error: 'No file or fileId provided' }, { status: 400 });
+    }
+
+    // Read file content
+    const buffer = Buffer.from(await file.arrayBuffer());
+    let textContent = '';
+
+    if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
+      // Dynamic import to avoid SSR issues
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const pdfModule = await import('pdf-parse');
+      const pdfParse = (pdfModule as any).default ?? pdfModule;
+      const data = await pdfParse(buffer);
+      textContent = data.text;
+    } else if (file.name.endsWith('.docx')) {
+      const mammoth = await import('mammoth');
+      const result = await mammoth.extractRawText({ buffer });
+      textContent = result.value;
+    } else {
+      // Plain text
+      textContent = buffer.toString('utf-8');
+    }
+
+    if (!textContent || textContent.trim().length < 50) {
+      return NextResponse.json({ error: 'Could not extract text from file. Please ensure it contains readable text.' }, { status: 400 });
+    }
+
+    // Truncate if too long for API
+    const truncated = textContent.slice(0, 15000);
+
+    // Call Gemini
+    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const result = await model.generateContent(EXTRACTION_PROMPT + truncated);
+    const responseText = result.response.text();
+
+    // Parse JSON from response
+    let extractedQuestions: object[] = [];
+    try {
+      // Extract JSON array from response (Gemini sometimes adds markdown fences)
+      const jsonMatch = responseText.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        extractedQuestions = JSON.parse(jsonMatch[0]);
+      } else {
+        throw new Error('No JSON array found in response');
+      }
+    } catch (parseError) {
+      console.error('Failed to parse Gemini response:', responseText);
+      return NextResponse.json({ error: 'AI could not extract questions from this document. Please try a different file.' }, { status: 422 });
+    }
+
+    if (extractedQuestions.length === 0) {
+      return NextResponse.json({ error: 'No questions found in document.' }, { status: 422 });
+    }
+
+    // Save extracted questions to DB for review
+    const toInsert = extractedQuestions.map(q => ({
+      file_id: fileId,
+      question_data: q,
+      status: 'pending' as const,
+    }));
+
+    const { data: saved, error: dbError } = await supabase.from('extracted_questions').insert(toInsert).select();
+    if (dbError) return NextResponse.json({ error: dbError.message }, { status: 500 });
+
+    // Update file status to done
+    await supabase.from('uploaded_files').update({ status: 'done' }).eq('id', fileId);
+
+    return NextResponse.json({ questions: saved, count: saved?.length ?? 0 });
+  } catch (error) {
+    console.error('Extract questions error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
