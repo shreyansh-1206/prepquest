@@ -16,6 +16,7 @@ interface UserContextType {
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: string | null }>;
+  signInWithOAuth: (provider: 'google' | 'github') => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   // Profile actions (optimistic updates)
   addXP: (amount: number) => void;
@@ -94,15 +95,39 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setIsLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       setUser(s?.user ?? null);
       if (s?.user) fetchProfile(s.user.id);
       else { setProfile(null); setIsLoading(false); }
     });
 
-    return () => subscription.unsubscribe();
-  }, [supabase, fetchProfile]);
+    // Real-time profile updates
+    let profileSub: any = null;
+    if (user) {
+      profileSub = supabase
+        .channel(`profile-${user.id}`)
+        .on('postgres_changes', { 
+          event: 'UPDATE', 
+          schema: 'public', 
+          table: 'profiles',
+          filter: `id=eq.${user.id}`
+        }, (payload) => {
+          if (payload.new) {
+            setProfile(current => {
+              if (JSON.stringify(current) === JSON.stringify(payload.new)) return current;
+              return payload.new as Profile;
+            });
+          }
+        })
+        .subscribe();
+    }
+
+    return () => {
+      authSub.unsubscribe();
+      if (profileSub) supabase.removeChannel(profileSub);
+    };
+  }, [supabase, fetchProfile, user?.id]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -120,12 +145,22 @@ export function UserProvider({ children }: { children: ReactNode }) {
     return { error: null };
   };
 
+  const signInWithOAuth = async (provider: 'google' | 'github') => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    if (error) return { error: error.message };
+    return { error: null };
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
   };
 
-  // Optimistic update helpers (update local state immediately, sync to DB in background)
   const updateProfileField = useCallback((updates: Partial<Profile>) => {
     setProfile(prev => prev ? { ...prev, ...updates } : prev);
     if (user) {
@@ -202,6 +237,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       isLoading,
       signIn,
       signUp,
+      signInWithOAuth,
       signOut,
       addXP,
       addCoins,
@@ -213,7 +249,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
       onboardingComplete: effectiveProfile.onboarding_complete,
       completeOnboarding,
     }}>
-      {children}
+      {isLoading ? (
+        <div className="fixed inset-0 bg-[#080915] flex items-center justify-center z-[9999]">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-cyan-500 animate-pulse flex items-center justify-center text-white font-bold text-xl">P</div>
+            <div className="h-1 w-32 bg-white/5 rounded-full overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-purple-500 to-cyan-500 animate-[loading_1.5s_ease-in-out_infinite]" style={{ width: '60%' }} />
+            </div>
+          </div>
+        </div>
+      ) : children}
     </UserContext.Provider>
   );
 }
