@@ -8,6 +8,7 @@ import {
   Crown, ShieldCheck, Zap, ArrowUpRight, 
   Package, CheckCircle2, MoreVertical
 } from 'lucide-react';
+import { cn } from '@/lib/cn';
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
 
 const revenueData = [
