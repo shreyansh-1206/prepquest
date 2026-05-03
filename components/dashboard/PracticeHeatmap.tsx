@@ -1,36 +1,67 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { generateHeatmapData } from '@/lib/mock-data/dashboard';
+import { createClient } from '@/lib/supabase/client';
+import { useUser } from '@/lib/context/UserContext';
 
 export default function PracticeHeatmap() {
-  const [mounted, setMounted] = React.useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  React.useEffect(() => setMounted(true), []);
+  const { user } = useUser();
+  const supabase = createClient();
+  const [activityMap, setActivityMap] = useState<Record<string, number>>({});
+  const [totalActiveDays, setTotalActiveDays] = useState(0);
+  const [mounted, setMounted] = useState(false);
 
-  const data = useMemo(() => generateHeatmapData(), []);
+  useEffect(() => setMounted(true), []);
 
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const totalPracticed = data.filter(d => d.count > 0).length;
+  useEffect(() => {
+    async function loadData() {
+      if (!user) return;
+      const yearAgo = new Date();
+      yearAgo.setFullYear(yearAgo.getFullYear() - 1);
 
-  // Group by week
+      const { data } = await supabase
+        .from('quiz_attempts')
+        .select('completed_at')
+        .eq('student_id', user.id)
+        .gte('completed_at', yearAgo.toISOString());
+
+      if (!data) return;
+
+      const map: Record<string, number> = {};
+      data.forEach(a => {
+        const key = new Date(a.completed_at).toISOString().split('T')[0];
+        map[key] = (map[key] || 0) + 1;
+      });
+      setActivityMap(map);
+      setTotalActiveDays(Object.keys(map).length);
+    }
+    loadData();
+  }, [user, supabase]);
+
+  // Build 365-day data array starting from today - 364 days
+  const data = useMemo(() => {
+    const days: { date: string; count: number }[] = [];
+    for (let i = 364; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = d.toISOString().split('T')[0];
+      days.push({ date: key, count: activityMap[key] || 0 });
+    }
+    return days;
+  }, [activityMap]);
+
+  // Group into weeks
   const weeks = useMemo(() => {
     const w: { date: string; count: number }[][] = [];
     let currentWeek: { date: string; count: number }[] = [];
     const startDayOfWeek = new Date(data[0]?.date).getDay();
-
-    // Pad the first week
     for (let i = 0; i < startDayOfWeek; i++) {
       currentWeek.push({ date: '', count: -1 });
     }
-
     data.forEach(d => {
       currentWeek.push(d);
-      if (currentWeek.length === 7) {
-        w.push(currentWeek);
-        currentWeek = [];
-      }
+      if (currentWeek.length === 7) { w.push(currentWeek); currentWeek = []; }
     });
     if (currentWeek.length > 0) w.push(currentWeek);
     return w;
@@ -44,7 +75,7 @@ export default function PracticeHeatmap() {
     return 4;
   };
 
-  if (!mounted) return <div className="h-40 glass-card animate-pulse" />;
+  if (!mounted) return <div className="h-40 glass-card animate-pulse col-span-full" />;
 
   return (
     <motion.div
@@ -56,7 +87,7 @@ export default function PracticeHeatmap() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-sm font-semibold">Practice Activity</h3>
-          <p className="text-[10px] text-slate-500">{totalPracticed} active days in the past year</p>
+          <p className="text-[10px] text-slate-500">{totalActiveDays} active days in the past year</p>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="text-[9px] text-slate-600">Less</span>
@@ -80,7 +111,7 @@ export default function PracticeHeatmap() {
                   className={`w-[11px] h-[11px] rounded-[2px] ${
                     day.count === -1 ? 'opacity-0' : `heatmap-${getLevel(day.count)}`
                   }`}
-                  title={day.date ? `${day.date}: ${day.count} sessions` : ''}
+                  title={day.date ? `${day.date}: ${day.count} quiz${day.count !== 1 ? 'zes' : ''}` : ''}
                 />
               ))}
             </div>

@@ -1,23 +1,56 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Star, ChevronUp } from 'lucide-react';
 import { useUser } from '@/lib/context/UserContext';
 import { LEVEL_THRESHOLDS, LEVEL_TITLES } from '@/lib/constants';
-import { xpHistory } from '@/lib/mock-data/dashboard';
+import { createClient } from '@/lib/supabase/client';
+
+type RecentAttempt = {
+  id: string;
+  xp_earned: number;
+  completed_at: string;
+  quizzes: { title: string } | null;
+};
 
 export default function XPLevel() {
   const { profile } = useUser();
+  const supabase = createClient();
+  const [recentActivity, setRecentActivity] = useState<RecentAttempt[]>([]);
+
   const level = profile?.level ?? 1;
   const xp = profile?.xp ?? 0;
-
   const currentThreshold = LEVEL_THRESHOLDS[level - 1] || 0;
   const nextThreshold = LEVEL_THRESHOLDS[level] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1];
   const progress = nextThreshold > currentThreshold
     ? ((xp - currentThreshold) / (nextThreshold - currentThreshold)) * 100
     : 100;
   const xpToNext = Math.max(0, nextThreshold - xp);
+
+  useEffect(() => {
+    async function fetchRecent() {
+      if (!profile?.id) return;
+      const { data } = await supabase
+        .from('quiz_attempts')
+        .select('id, xp_earned, completed_at, quizzes(title)')
+        .eq('student_id', profile.id)
+        .order('completed_at', { ascending: false })
+        .limit(4);
+
+      if (data) setRecentActivity(data as unknown as RecentAttempt[]);
+    }
+    fetchRecent();
+  }, [profile?.id, supabase]);
+
+  const timeAgo = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    return `${Math.floor(hrs / 24)}d ago`;
+  };
 
   return (
     <motion.div
@@ -53,29 +86,36 @@ export default function XPLevel() {
         </div>
       </div>
 
-      {/* Recent XP — uses mock until DB activity is wired */}
+      {/* Recent Activity */}
       <div className="space-y-2">
         <div className="text-[10px] text-slate-500 font-medium">Recent Activity</div>
-        {xpHistory.slice(0, 4).map((item, i) => (
-          <motion.div
-            key={i}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.6 + i * 0.05 }}
-            className="flex items-center justify-between py-1.5"
-          >
-            <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-full bg-purple-500/10 flex items-center justify-center">
-                <ChevronUp size={10} className="text-purple-400" />
+        {recentActivity.length > 0 ? (
+          recentActivity.map((item, i) => (
+            <motion.div
+              key={item.id}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.6 + i * 0.05 }}
+              className="flex items-center justify-between py-1.5"
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-5 h-5 rounded-full bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                  <ChevronUp size={10} className="text-purple-400" />
+                </div>
+                <span className="text-[11px] text-slate-300 truncate max-w-[130px]">
+                  {item.quizzes?.title ?? 'Quiz completed'}
+                </span>
+                <span className="text-[9px] text-slate-600 flex-shrink-0">{timeAgo(item.completed_at)}</span>
               </div>
-              <span className="text-[11px] text-slate-300 truncate max-w-[140px]">{item.action}</span>
-            </div>
-            <div className="flex items-center gap-1 text-purple-400">
-              <Star size={10} />
-              <span className="text-[11px] font-bold">+{item.xp}</span>
-            </div>
-          </motion.div>
-        ))}
+              <div className="flex items-center gap-1 text-purple-400 flex-shrink-0">
+                <Star size={10} />
+                <span className="text-[11px] font-bold">+{item.xp_earned}</span>
+              </div>
+            </motion.div>
+          ))
+        ) : (
+          <p className="text-[10px] text-slate-500 py-2">Take a quiz to earn XP!</p>
+        )}
       </div>
     </motion.div>
   );

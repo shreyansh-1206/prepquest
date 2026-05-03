@@ -1,76 +1,92 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Calendar } from 'lucide-react';
+import { Flame, Zap } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
+import { cn } from '@/lib/cn';
 
 export default function StreakTracker() {
   const { profile } = useUser();
+  const [activeDays, setActiveDays] = useState<Set<string>>(new Set());
+  const supabase = createClient();
 
-  // Last 14 days mock streak data
-  const days = Array.from({ length: 14 }, (_, i) => {
+  // Build last-14-days labels
+  const days14 = Array.from({ length: 14 }, (_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (13 - i));
-    return {
-      date: d,
-      active: i >= 2, // streak started 12 days ago
-      label: d.toLocaleDateString('en', { weekday: 'short' }).slice(0, 2),
-    };
+    return d.toISOString().split('T')[0];
   });
 
+  useEffect(() => {
+    async function fetchActivity() {
+      if (!profile?.id) return;
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 13);
+
+      const { data } = await supabase
+        .from('quiz_attempts')
+        .select('completed_at')
+        .eq('student_id', profile.id)
+        .gte('completed_at', cutoff.toISOString());
+
+      if (!data) return;
+      const set = new Set(data.map(a => new Date(a.completed_at).toISOString().split('T')[0]));
+      setActiveDays(set);
+    }
+    fetchActivity();
+  }, [profile?.id, supabase]);
+
+  const streak = profile?.streak ?? 0;
+  const longest = profile?.longest_streak ?? 0;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.45, duration: 0.5 }}
-      className="glass-card p-5"
-    >
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-5">
       <div className="flex items-center justify-between mb-4">
+        <h3 className="text-sm font-semibold flex items-center gap-2">
+          <Flame size={16} className="text-orange-400" /> Streak
+        </h3>
+        <span className="text-[10px] text-slate-500">Longest: {longest} days</span>
+      </div>
+
+      {/* Streak number */}
+      <div className="flex items-center gap-3 mb-5">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-orange-500/20 flex flex-col items-center justify-center">
+          <span className="text-xl font-bold text-orange-400">{streak}</span>
+          <span className="text-[8px] text-slate-500 uppercase">days</span>
+        </div>
         <div>
-          <h3 className="text-sm font-semibold">Streak</h3>
-          <p className="text-[10px] text-slate-500">Keep the fire burning!</p>
-        </div>
-        <motion.div
-          animate={{ scale: [1, 1.15, 1] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          className="text-3xl"
-        >
-          🔥
-        </motion.div>
-      </div>
-
-      <div className="flex items-center gap-4 mb-5">
-        <div className="text-center">
-          <div className="text-3xl font-bold text-amber-400">{profile?.streak ?? 0}</div>
-          <div className="text-[10px] text-slate-500">Current</div>
-        </div>
-        <div className="w-px h-10 bg-white/10" />
-        <div className="text-center">
-          <div className="text-3xl font-bold text-slate-400">{profile?.longest_streak ?? 0}</div>
-          <div className="text-[10px] text-slate-500">Best</div>
+          <p className="text-xs font-bold text-white">{streak > 0 ? 'Keep it up! 🔥' : 'Start your streak!'}</p>
+          <p className="text-[10px] text-slate-500 mt-0.5">
+            {streak > 0 ? `${streak} day${streak > 1 ? 's' : ''} in a row` : 'Take a quiz today'}
+          </p>
         </div>
       </div>
 
-      {/* Calendar Dots */}
-      <div className="grid grid-cols-7 gap-2">
-        {days.map((day, i) => (
-          <div key={i} className="flex flex-col items-center gap-1">
-            <span className="text-[8px] text-slate-600">{day.label}</span>
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.5 + i * 0.03 }}
-              className={`w-5 h-5 rounded-full flex items-center justify-center ${
-                day.active
-                  ? 'bg-amber-500/20 border border-amber-500/40'
-                  : 'bg-white/5 border border-white/10'
-              }`}
-            >
-              {day.active && <Flame size={9} className="text-amber-400" />}
-            </motion.div>
-          </div>
-        ))}
+      {/* Last 14 days dots */}
+      <div>
+        <p className="text-[10px] text-slate-500 mb-2">Last 14 days</p>
+        <div className="grid grid-cols-7 gap-1.5">
+          {days14.map(dateStr => {
+            const isActive = activeDays.has(dateStr);
+            const isToday = dateStr === new Date().toISOString().split('T')[0];
+            return (
+              <motion.div
+                key={dateStr}
+                whileHover={{ scale: 1.2 }}
+                title={dateStr}
+                className={cn(
+                  'w-6 h-6 rounded-md flex items-center justify-center transition-all cursor-default',
+                  isActive ? 'bg-orange-500/80 shadow-lg shadow-orange-500/20' : 'bg-white/5',
+                  isToday && !isActive && 'ring-1 ring-orange-500/40'
+                )}
+              >
+                {isActive && <Zap size={10} className="text-white" />}
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
     </motion.div>
   );

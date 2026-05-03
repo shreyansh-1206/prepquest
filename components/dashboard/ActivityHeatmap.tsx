@@ -1,22 +1,66 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronDown, Info } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { useUser } from '@/lib/context/UserContext';
 
 export default function ActivityHeatmap() {
-  const [selectedYear, setSelectedYear] = useState(2026);
-  
-  // Generate mock data for 52 weeks (364 days)
-  const weeks = Array.from({ length: 52 }).map((_, w) => 
-    Array.from({ length: 7 }).map((_, d) => ({
-      count: Math.random() > 0.8 ? Math.floor(Math.random() * 5) : 0,
-      day: d
-    }))
-  );
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [weeks, setWeeks] = useState<{count: number, day: number}[][]>([]);
+  const [totalContributions, setTotalContributions] = useState(0);
+  const { user } = useUser();
+  const supabase = createClient();
 
-  const months = ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'];
-  const years = [2026, 2025, 2024];
+  useEffect(() => {
+    async function loadData() {
+      if (!user) return;
+      
+      const startOfYear = new Date(selectedYear, 0, 1).toISOString();
+      const endOfYear = new Date(selectedYear, 11, 31, 23, 59, 59).toISOString();
+      
+      const { data, error } = await supabase
+        .from('quiz_attempts')
+        .select('completed_at')
+        .eq('student_id', user.id)
+        .gte('completed_at', startOfYear)
+        .lte('completed_at', endOfYear);
+        
+      if (error || !data) return;
+
+      const activityMap = new Map<string, number>();
+      data.forEach(attempt => {
+        const dateString = new Date(attempt.completed_at).toISOString().split('T')[0];
+        activityMap.set(dateString, (activityMap.get(dateString) || 0) + 1);
+      });
+      
+      setTotalContributions(data.length);
+
+      // Generate 52 weeks
+      const generatedWeeks = Array.from({ length: 52 }).map((_, w) => 
+        Array.from({ length: 7 }).map((_, d) => {
+          // Calculate the exact date for this cell (rough approximation for visual purposes)
+          const date = new Date(selectedYear, 0, 1 + (w * 7) + d);
+          const dateString = date.toISOString().split('T')[0];
+          const count = activityMap.get(dateString) || 0;
+          return {
+            count: count > 4 ? 4 : count, // max out color index at 4
+            day: d,
+            actualCount: count,
+            date: dateString
+          };
+        })
+      );
+      setWeeks(generatedWeeks);
+    }
+    
+    loadData();
+  }, [user, selectedYear, supabase]);
+
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const years = [currentYear, currentYear - 1, currentYear - 2];
 
   return (
     <motion.div 
@@ -25,7 +69,7 @@ export default function ActivityHeatmap() {
       className="w-full"
     >
       <div className="flex items-center justify-between mb-4 px-2">
-        <h2 className="text-sm font-medium text-slate-200">24 contributions in the last year</h2>
+        <h2 className="text-sm font-medium text-slate-200">{totalContributions} contributions in {selectedYear}</h2>
         <div className="flex items-center gap-1 text-[10px] text-slate-500 cursor-pointer hover:text-slate-300 transition-colors">
           Contribution settings <ChevronDown size={10} />
         </div>
