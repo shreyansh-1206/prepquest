@@ -114,6 +114,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
           filter: `id=eq.${user.id}`
         }, (payload) => {
           if (payload.new) {
+            // Only update if something actually changed to prevent rerender loops
             setProfile(current => {
               if (JSON.stringify(current) === JSON.stringify(payload.new)) return current;
               return payload.new as Profile;
@@ -127,7 +128,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       authSub.unsubscribe();
       if (profileSub) supabase.removeChannel(profileSub);
     };
-  }, [supabase, fetchProfile, user?.id]);
+  }, [supabase, fetchProfile, user?.id]); // Only re-run if userId changes, not the user object itself
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });

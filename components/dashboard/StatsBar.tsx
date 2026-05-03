@@ -7,18 +7,31 @@ import { useUser } from '@/lib/context/UserContext';
 
 function AnimatedNumber({ value, duration = 1.5 }: { value: number; duration?: number }) {
   const [display, setDisplay] = useState(0);
+  
   useEffect(() => {
-    const start = 0;
-    const startTime = Date.now();
-    const timer = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / (duration * 1000), 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(Math.floor(start + (value - start) * eased));
-      if (progress >= 1) clearInterval(timer);
-    }, 16);
-    return () => clearInterval(timer);
+    let startTimestamp: number | null = null;
+    let animationFrameId: number;
+    const startValue = display;
+
+    const step = (timestamp: number) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / (duration * 1000), 1);
+      
+      // Quartic ease-out for a very premium feel
+      const eased = 1 - Math.pow(1 - progress, 4);
+      const current = Math.floor(startValue + (value - startValue) * eased);
+      
+      setDisplay(current);
+
+      if (progress < 1) {
+        animationFrameId = requestAnimationFrame(step);
+      }
+    };
+
+    animationFrameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(animationFrameId);
   }, [value, duration]);
+  
   return <>{display.toLocaleString()}</>;
 }
 
