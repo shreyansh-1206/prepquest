@@ -310,15 +310,16 @@ export default function QuizPlayPage() {
           </div>
 
           <div className="flex flex-col gap-2">
+            <Link href={`/quiz/${quizId}/leaderboard`}
+              className="flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 rounded-xl text-sm font-bold border border-amber-500/20 hover:from-amber-500/30 hover:to-orange-500/30 transition-all">
+              <Trophy size={14} /> View Global Leaderboard
+            </Link>
             <button onClick={restartQuiz}
               className="flex items-center justify-center gap-2 py-3 bg-purple-500/20 text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-500/30 transition-all">
               <RotateCcw size={14} /> Play Again
             </button>
             <Link href="/quiz" className="flex items-center justify-center gap-2 py-3 bg-white/5 text-slate-400 rounded-xl text-sm hover:bg-white/10 transition-all">
               <Home size={14} /> Back to Quizzes
-            </Link>
-            <Link href="/dashboard" className="flex items-center justify-center gap-2 py-3 bg-white/5 text-slate-400 rounded-xl text-sm hover:bg-white/10 transition-all">
-              <BookOpen size={14} /> View Dashboard
             </Link>
           </div>
         </motion.div>

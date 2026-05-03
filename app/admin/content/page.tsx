@@ -89,7 +89,13 @@ function QuizTable() {
           <td className="px-4 py-3 text-xs font-medium">{c.title}</td>
           <td className="px-4 py-3 text-xs text-slate-400 capitalize">{c.company || 'General'}</td>
           <td className="px-4 py-3 font-mono text-[10px] text-cyan-400">{c.join_code || '---'}</td>
-          <td className="px-4 py-3 text-right">
+          <td className="px-4 py-3 text-right space-x-2">
+            <button 
+              onClick={() => router.push(`/admin/quizzes/${c.id}/analytics`)}
+              className="px-3 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 rounded-lg text-[10px] text-cyan-400 transition-all border border-cyan-500/10"
+            >
+              Analytics
+            </button>
             <button 
               onClick={() => router.push(`/admin/quizzes/${c.id}`)}
               className="px-3 py-1 bg-white/5 hover:bg-white/10 rounded-lg text-[10px] text-slate-300 transition-all border border-white/5"
