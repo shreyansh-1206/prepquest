@@ -35,6 +35,13 @@ export default function QuizPlayPage() {
   const [showXPPopup, setShowXPPopup] = useState(false);
   const [popupXP, setPopupXP] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  
+  // Adaptive state
+  const [isAdaptive, setIsAdaptive] = useState(false);
+  const [usedIndices, setUsedIndices] = useState<Set<number>>(new Set());
+  const [consecutiveWrong, setConsecutiveWrong] = useState(0);
+  const [questionsAnsweredCount, setQuestionsAnsweredCount] = useState(0);
+  
   const answersRef = useRef<AnswerRecord[]>([]);
   const startTimeRef = useRef(Date.now());
 
@@ -49,8 +56,12 @@ export default function QuizPlayPage() {
         .eq('id', quizId)
         .single();
 
+      let loadedQuestions: Question[] = [];
+      let loadedQuiz = dbQuiz as Quiz;
+
       if (dbQuiz) {
         setQuiz(dbQuiz as Quiz);
+        setIsAdaptive(dbQuiz.category === 'adaptive_quiz');
         // Fetch linked questions
         const { data: qLinks } = await supabase
           .from('quiz_questions')
@@ -63,30 +74,45 @@ export default function QuizPlayPage() {
           const { data: qs } = await supabase.from('questions').select('*').in('id', ids);
           if (qs) {
             // Re-sort by quiz_questions order
-            const sorted = ids.map(id => qs.find(q => q.id === id)!).filter(Boolean);
-            setQuestions(sorted as Question[]);
+            loadedQuestions = ids.map(id => qs.find(q => q.id === id)!).filter(Boolean) as Question[];
           }
         }
       } else {
         // Fallback: use mock data
         const mockQ = mockQuizzes.find(q => q.id === quizId);
         if (mockQ) {
-          setQuiz({ ...mockQ, xp_reward: mockQ.xpReward, coin_reward: mockQ.coinReward, passing_score: 60, status: 'active', class_id: null, scheduled_at: null, deadline: null, created_by: null, created_at: '', question_count: mockQ.questionCount } as unknown as Quiz);
+          loadedQuiz = { ...mockQ, xp_reward: mockQ.xpReward, coin_reward: mockQ.coinReward, passing_score: 60, status: 'active', class_id: null, scheduled_at: null, deadline: null, created_by: null, created_at: '', question_count: mockQ.questionCount } as unknown as Quiz;
+          setQuiz(loadedQuiz);
+          setIsAdaptive(false);
           const qs = getMockQuestions(quizId);
-          setQuestions(qs.map(q => ({
+          loadedQuestions = qs.map(q => ({
             id: q.id, text: q.text, options: q.options,
             correct_answer: q.correctAnswer, explanation: q.explanation,
             difficulty: q.difficulty, category: q.category, company: q.company,
             xp_reward: q.xpReward, coin_reward: q.coinReward,
             status: 'active', tags: [], created_by: null,
             created_at: '', updated_at: '',
-          })) as Question[]);
+          })) as Question[];
         }
       }
+      
+      setQuestions(loadedQuestions);
+      
+      // If adaptive, start with a medium question (or any if no medium)
+      if (loadedQuiz?.category === 'adaptive_quiz' && loadedQuestions.length > 0) {
+        let startIdx = loadedQuestions.findIndex(q => q.difficulty === 'medium');
+        if (startIdx === -1) startIdx = 0;
+        setCurrentQ(startIdx);
+        setUsedIndices(new Set([startIdx]));
+      } else {
+        setCurrentQ(0);
+        setUsedIndices(new Set([0]));
+      }
+      
       setLoading(false);
     }
     load();
-  }, [quizId]);
+  }, [quizId, supabase]);
 
   // Timer
   useEffect(() => {
@@ -100,6 +126,8 @@ export default function QuizPlayPage() {
     if (answered) return;
     setSelected(optionIdx);
     setAnswered(true);
+    setQuestionsAnsweredCount(c => c + 1);
+    
     const q = questions[currentQ];
     if (!q) return;
     const isCorrect = optionIdx === q.correct_answer;
@@ -120,46 +148,105 @@ export default function QuizPlayPage() {
       setXpEarned(x => x + xp);
       setCoinsEarned(c => c + coins);
       setStreak(s => s + 1);
+      setConsecutiveWrong(0);
       setPopupXP(xp);
       setShowXPPopup(true);
       setTimeout(() => setShowXPPopup(false), 1200);
     } else {
       setStreak(0);
+      setConsecutiveWrong(cw => cw + 1);
     }
   }, [answered, currentQ, questions, streak]);
 
-  const nextQuestion = async () => {
-    if (currentQ < questions.length - 1) {
-      setCurrentQ(c => c + 1);
-      setSelected(null);
-      setAnswered(false);
-      setTimeLeft(30);
-    } else {
-      // Submit to backend
-      setSubmitting(true);
-      const timeTaken = Math.floor((Date.now() - startTimeRef.current) / 1000);
-      const result = await submitQuizAttempt({
-        quizId,
-        answers: answersRef.current,
-        timeTaken,
-      });
+  const getNextAdaptiveQuestion = () => {
+    const currentDifficulty = questions[currentQ]?.difficulty || 'medium';
+    let targetDifficulty = currentDifficulty;
 
-      // Update context optimistically
-      addXP(xpEarned);
-      addCoins(coinsEarned);
-      await refreshProfile();
+    const isCorrect = answersRef.current[answersRef.current.length - 1]?.is_correct;
 
-      setDone(true);
-      setSubmitting(false);
+    if (isCorrect) {
+      if (currentDifficulty === 'easy') targetDifficulty = 'medium';
+      else if (currentDifficulty === 'medium') targetDifficulty = 'hard';
+    } else if (consecutiveWrong > 0) {
+      if (currentDifficulty === 'hard') targetDifficulty = 'medium';
+      else if (currentDifficulty === 'medium') targetDifficulty = 'easy';
     }
+
+    // Find unused questions with target difficulty
+    let candidates = questions.map((q, i) => ({ q, i }))
+      .filter(({ i, q }) => !usedIndices.has(i) && q.difficulty === targetDifficulty);
+
+    // Fallback if no questions of target difficulty exist
+    if (candidates.length === 0) {
+      candidates = questions.map((q, i) => ({ q, i })).filter(({ i }) => !usedIndices.has(i));
+    }
+
+    if (candidates.length > 0) {
+      // Pick random
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      return pick.i;
+    }
+    return -1;
+  };
+
+  const nextQuestion = async () => {
+    let nextIdx = -1;
+    const isEnd = isAdaptive 
+      ? (questionsAnsweredCount >= Math.min(10, questions.length)) || getNextAdaptiveQuestion() === -1
+      : currentQ >= questions.length - 1;
+
+    if (!isEnd) {
+      if (isAdaptive) {
+        nextIdx = getNextAdaptiveQuestion();
+      } else {
+        nextIdx = currentQ + 1;
+      }
+
+      if (nextIdx !== -1) {
+        setCurrentQ(nextIdx);
+        setUsedIndices(prev => new Set(prev).add(nextIdx));
+        setSelected(null);
+        setAnswered(false);
+        setTimeLeft(30);
+        return;
+      }
+    }
+
+    // Submit to backend
+    setSubmitting(true);
+    const timeTaken = Math.floor((Date.now() - startTimeRef.current) / 1000);
+    const result = await submitQuizAttempt({
+      quizId,
+      answers: answersRef.current,
+      timeTaken,
+    });
+
+    // Update context optimistically
+    addXP(xpEarned);
+    addCoins(coinsEarned);
+    await refreshProfile();
+
+    setDone(true);
+    setSubmitting(false);
   };
 
   const restartQuiz = () => {
-    setDone(false); setCurrentQ(0); setScore(0);
+    setDone(false); setScore(0);
     setXpEarned(0); setCoinsEarned(0); setStreak(0);
     setSelected(null); setAnswered(false); setTimeLeft(30);
+    setConsecutiveWrong(0); setQuestionsAnsweredCount(0);
     answersRef.current = [];
     startTimeRef.current = Date.now();
+    
+    if (isAdaptive && questions.length > 0) {
+      let startIdx = questions.findIndex(q => q.difficulty === 'medium');
+      if (startIdx === -1) startIdx = 0;
+      setCurrentQ(startIdx);
+      setUsedIndices(new Set([startIdx]));
+    } else {
+      setCurrentQ(0);
+      setUsedIndices(new Set([0]));
+    }
   };
 
   if (loading) {
@@ -175,7 +262,8 @@ export default function QuizPlayPage() {
   const timerColor = timeLeft > 15 ? 'text-emerald-400' : timeLeft > 5 ? 'text-amber-400' : 'text-rose-400';
 
   if (done) {
-    const pct = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+    const totalQuestions = answersRef.current.length;
+    const pct = totalQuestions > 0 ? Math.round((score / totalQuestions) * 100) : 0;
     const passed = pct >= (quiz.passing_score ?? 60);
     return (
       <div className="max-w-md mx-auto pt-8">
@@ -193,7 +281,7 @@ export default function QuizPlayPage() {
             {passed ? '✓ Passed' : '✗ Keep Practicing'}
           </div>
           <div className="text-5xl font-bold gradient-text mb-2">{pct}%</div>
-          <p className="text-sm text-slate-500 mb-6">{score}/{questions.length} correct</p>
+          <p className="text-sm text-slate-500 mb-6">{score}/{totalQuestions} correct</p>
 
           <div className="grid grid-cols-2 gap-3 mb-6">
             <div className="p-4 bg-purple-500/10 rounded-xl">
@@ -268,13 +356,13 @@ export default function QuizPlayPage() {
           <Clock size={14} />
           <span className="text-xs font-bold font-mono">{timeLeft}s</span>
         </div>
-        <span className="text-xs text-slate-500">{currentQ + 1}/{questions.length}</span>
+        <span className="text-xs text-slate-500">{isAdaptive ? questionsAnsweredCount + (answered ? 0 : 1) : currentQ + 1}/{isAdaptive ? Math.min(10, questions.length) : questions.length}</span>
       </div>
 
       {/* Progress */}
       <div className="h-1.5 bg-white/5 rounded-full mb-4 overflow-hidden">
         <motion.div className="h-full rounded-full progress-gradient"
-          animate={{ width: `${((currentQ + 1) / questions.length) * 100}%` }} />
+          animate={{ width: `${((isAdaptive ? questionsAnsweredCount + (answered ? 0 : 1) : currentQ + 1) / (isAdaptive ? Math.min(10, questions.length) : questions.length)) * 100}%` }} />
       </div>
 
       {/* Streak */}
@@ -337,7 +425,7 @@ export default function QuizPlayPage() {
               className="w-full py-3.5 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-xl text-white font-semibold hover:shadow-lg hover:shadow-purple-500/25 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {submitting ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> :
-                currentQ < questions.length - 1 ? 'Next Question →' : 'See Results 🏆'}
+                (isAdaptive ? questionsAnsweredCount < Math.min(10, questions.length) : currentQ < questions.length - 1) ? 'Next Question →' : 'See Results 🏆'}
             </motion.button>
           )}
         </motion.div>

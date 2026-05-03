@@ -6,6 +6,7 @@ import { generateHeatmapData } from '@/lib/mock-data/dashboard';
 
 export default function PracticeHeatmap() {
   const [mounted, setMounted] = React.useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   React.useEffect(() => setMounted(true), []);
 
   const data = useMemo(() => generateHeatmapData(), []);
@@ -14,23 +15,26 @@ export default function PracticeHeatmap() {
   const totalPracticed = data.filter(d => d.count > 0).length;
 
   // Group by week
-  const weeks: { date: string; count: number }[][] = [];
-  let currentWeek: { date: string; count: number }[] = [];
-  const startDayOfWeek = new Date(data[0]?.date).getDay();
+  const weeks = useMemo(() => {
+    const w: { date: string; count: number }[][] = [];
+    let currentWeek: { date: string; count: number }[] = [];
+    const startDayOfWeek = new Date(data[0]?.date).getDay();
 
-  // Pad the first week
-  for (let i = 0; i < startDayOfWeek; i++) {
-    currentWeek.push({ date: '', count: -1 });
-  }
-
-  data.forEach(d => {
-    currentWeek.push(d);
-    if (currentWeek.length === 7) {
-      weeks.push(currentWeek);
-      currentWeek = [];
+    // Pad the first week
+    for (let i = 0; i < startDayOfWeek; i++) {
+      currentWeek.push({ date: '', count: -1 });
     }
-  });
-  if (currentWeek.length > 0) weeks.push(currentWeek);
+
+    data.forEach(d => {
+      currentWeek.push(d);
+      if (currentWeek.length === 7) {
+        w.push(currentWeek);
+        currentWeek = [];
+      }
+    });
+    if (currentWeek.length > 0) w.push(currentWeek);
+    return w;
+  }, [data]);
 
   const getLevel = (count: number) => {
     if (count <= 0) return 0;

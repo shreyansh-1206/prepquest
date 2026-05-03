@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { skillTree, SkillNode } from '@/lib/mock-data/game';
-import { Lock, ChevronUp, Star, ArrowLeft, Zap } from 'lucide-react';
+import { Lock, ChevronUp, Star, ArrowLeft, Zap, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell';
+import { useGame } from '@/lib/context/GameContext';
+import { useUser } from '@/lib/context/UserContext';
+import { SkillNode } from '@/lib/mock-data/game';
 
 function SkillNodeCard({ node, onClick }: { node: SkillNode; onClick: () => void }) {
   const levelPct = (node.level / node.maxLevel) * 100;
@@ -40,7 +42,10 @@ function SkillNodeCard({ node, onClick }: { node: SkillNode; onClick: () => void
 }
 
 export default function SkillTreePage() {
+  const { skillTree, levelUpSkill } = useGame();
+  const { profile } = useUser();
   const [selected, setSelected] = useState<SkillNode | null>(null);
+  const [isLeveling, setIsLeveling] = useState(false);
 
   // Draw connections
   const connections = skillTree
@@ -134,8 +139,19 @@ export default function SkillTreePage() {
                 <div className="grid grid-cols-2 gap-2">
                   <button onClick={() => setSelected(null)} className="py-2.5 bg-white/5 text-slate-400 rounded-xl text-sm">Close</button>
                   {selected.level < selected.maxLevel && (
-                    <button className="py-2.5 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-xl text-sm font-medium">
-                      Level Up
+                    <button 
+                      onClick={async () => {
+                        setIsLeveling(true);
+                        const success = await levelUpSkill(selected.id);
+                        if (success) {
+                          // Update local selected node state to reflect new level
+                          setSelected(skillTree.find(n => n.id === selected.id) || null);
+                        }
+                        setIsLeveling(false);
+                      }}
+                      disabled={isLeveling || (profile?.xp ?? 0) < selected.xpCost}
+                      className="py-2.5 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-xl text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-2">
+                      {isLeveling ? <Loader2 size={14} className="animate-spin" /> : <>Level Up <Star size={12} /></>}
                     </button>
                   )}
                 </div>

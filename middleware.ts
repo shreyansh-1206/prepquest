@@ -7,7 +7,7 @@ const SUPER_ADMIN_ROUTES = ['/super-admin'];
 const PROTECTED_ROUTES = ['/dashboard', '/practice', '/quiz', '/store', '/battles', '/community', '/journey', '/rewards', '/skill-tree', '/ai-coach', '/resume', '/notifications', '/profile'];
 const AUTH_ROUTES = ['/login', '/signup'];
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

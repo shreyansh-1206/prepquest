@@ -48,24 +48,56 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No file or fileId provided' }, { status: 400 });
     }
 
-    // Read file content
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
     let textContent = '';
 
+    console.log(`Starting extraction for file: ${file.name}, size: ${buffer.length} bytes`);
+
+    let responseText = '';
+
     if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-      // Dynamic import to avoid SSR issues
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const pdfModule = await import('pdf-parse');
-      const pdfParse = (pdfModule as any).default ?? pdfModule;
-      const data = await pdfParse(buffer);
-      textContent = data.text;
-    } else if (file.name.endsWith('.docx')) {
-      const mammoth = await import('mammoth');
-      const result = await mammoth.extractRawText({ buffer });
-      textContent = result.value;
+      console.log('Processing as PDF...');
+      if (typeof global.DOMMatrix === 'undefined') {
+        (global as any).DOMMatrix = class DOMMatrix {
+          a=1; b=0; c=0; d=1; e=0; f=0;
+          constructor() {}
+        };
+      }
+      try {
+        const PDFParser = require('pdf2json');
+        
+        textContent = await new Promise<string>((resolve, reject) => {
+          const pdfParser = new PDFParser(null, 1);
+          
+          pdfParser.on('pdfParser_dataError', (errData: any) => {
+            console.error('pdf2json error:', errData.parserError);
+            reject(errData.parserError);
+          });
+          
+          pdfParser.on('pdfParser_dataReady', () => {
+            resolve(pdfParser.getRawTextContent());
+          });
+          
+          pdfParser.parseBuffer(buffer);
+        });
+
+        console.log(`PDF text extraction complete. Characters: ${textContent?.length}`);
+      } catch (pdfError: any) {
+        console.error('PDF extraction error:', pdfError);
+        return NextResponse.json({ error: `PDF extraction failed: ${pdfError.message}` }, { status: 500 });
+      }
     } else {
-      // Plain text
-      textContent = buffer.toString('utf-8');
+      if (file.name.endsWith('.docx')) {
+        console.log('Processing as DOCX...');
+        const mammoth = await import('mammoth');
+        const result = await mammoth.extractRawText({ buffer });
+        textContent = result.value;
+        console.log(`DOCX text extraction complete. Characters: ${textContent.length}`);
+      } else {
+        console.log('Processing as plain text...');
+        textContent = buffer.toString('utf-8');
+      }
     }
 
     if (!textContent || textContent.trim().length < 50) {
@@ -75,10 +107,33 @@ export async function POST(req: NextRequest) {
     // Truncate if too long for API
     const truncated = textContent.slice(0, 15000);
 
-    // Call Gemini
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-    const result = await model.generateContent(EXTRACTION_PROMPT + truncated);
-    const responseText = result.response.text();
+    // Call Gemini using native fetch
+    const apiKey = process.env.GEMINI_API_KEY ?? '';
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    
+    const geminiResponse = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{ text: EXTRACTION_PROMPT + truncated }]
+        }],
+        generationConfig: {
+          temperature: 0.2,
+        }
+      })
+    });
+
+    if (!geminiResponse.ok) {
+      const errText = await geminiResponse.text();
+      console.error('Gemini API Error:', geminiResponse.status, errText);
+      throw new Error(`Gemini API Error: ${geminiResponse.statusText}`);
+    }
+
+    const result = await geminiResponse.json();
+    responseText = result.candidates?.[0]?.content?.parts?.[0]?.text || '';
 
     // Parse JSON from response
     let extractedQuestions: object[] = [];
@@ -115,6 +170,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ questions: saved, count: saved?.length ?? 0 });
   } catch (error) {
     console.error('Extract questions error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    const msg = error instanceof Error ? error.message : 'Internal server error';
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

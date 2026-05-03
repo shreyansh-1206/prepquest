@@ -2,12 +2,16 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { journeyStages } from '@/lib/mock-data/game';
-import { Check, Lock, Swords, Star, ChevronRight, ArrowLeft, Map } from 'lucide-react';
+import { Check, Lock, Swords, Star, ChevronRight, ArrowLeft, Map, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell';
+import { useGame } from '@/lib/context/GameContext';
+import { useUser } from '@/lib/context/UserContext';
 
 export default function JourneyPage() {
+  const { journey, completeSubstage } = useGame();
+  const { profile } = useUser();
+
   return (
     <AppShell>
       <div className="max-w-3xl mx-auto">
@@ -25,7 +29,7 @@ export default function JourneyPage() {
           <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-emerald-500 via-purple-500 to-white/5" />
 
           <div className="space-y-6">
-            {journeyStages.map((stage, i) => {
+            {journey.map((stage, i) => {
               const isCompleted = stage.status === 'completed';
               const isCurrent = stage.status === 'current';
               const isLocked = stage.status === 'locked';
@@ -69,15 +73,21 @@ export default function JourneyPage() {
                     {/* Substages */}
                     <div className="space-y-1.5 mt-3">
                       {stage.substages.map((sub, si) => (
-                        <div key={si} className="flex items-center gap-2">
-                          <div className={`w-4 h-4 rounded-full flex items-center justify-center ${
+                        <button 
+                          key={si} 
+                          onClick={() => !sub.completed && isCurrent && completeSubstage(stage.id, si)}
+                          disabled={sub.completed || !isCurrent}
+                          className={`flex items-center gap-2 w-full text-left transition-all ${!sub.completed && isCurrent ? 'hover:bg-white/5 p-1 rounded-lg' : ''}`}
+                        >
+                          <div className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${
                             sub.completed ? 'bg-emerald-500/20' : 'bg-white/5'
                           }`}>
                             {sub.completed ? <Check size={9} className="text-emerald-400" /> :
                              <div className="w-1.5 h-1.5 rounded-full bg-slate-600" />}
                           </div>
                           <span className={`text-xs ${sub.completed ? 'text-slate-300 line-through' : 'text-slate-400'}`}>{sub.name}</span>
-                        </div>
+                          {!sub.completed && isCurrent && <ArrowRight size={10} className="ml-auto text-slate-600" />}
+                        </button>
                       ))}
                     </div>
 

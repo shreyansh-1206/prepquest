@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { UserProvider } from "@/lib/context/UserContext";
+import { GameProvider } from "@/lib/context/GameContext";
 
 export const metadata: Metadata = {
   title: "PrepQuest — Level Up Your Interview Game",
@@ -21,7 +22,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-[#0a0b14] text-slate-100">
         <UserProvider>
-          {children}
+          <GameProvider>
+            {children}
+          </GameProvider>
         </UserProvider>
       </body>
     </html>

@@ -3,7 +3,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { FileText, BarChart3, Upload, TrendingUp, BookOpen, HelpCircle } from 'lucide-react';
+import { FileText, BarChart3, Upload, TrendingUp, BookOpen, HelpCircle, Wand2 } from 'lucide-react';
+import Link from 'next/link';
 
 const contentStats = [
   { label: 'Total Questions', value: '12,400', change: '+240 this week', color: '#8b5cf6' },
@@ -24,9 +25,14 @@ export default function SuperAdminContentPage() {
   return (
     <AdminLayout role="super_admin">
       <div className="max-w-5xl mx-auto space-y-5">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl font-bold flex items-center gap-2"><BookOpen size={20} className="text-amber-400" /> Content Performance</h1>
-          <p className="text-sm text-slate-400">Track content metrics and identify top-performing materials</p>
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl font-bold flex items-center gap-2"><BookOpen size={20} className="text-amber-400" /> Content Performance</h1>
+            <p className="text-sm text-slate-400">Track content metrics and identify top-performing materials</p>
+          </div>
+          <Link href="/super-admin/content/create-quiz" className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl text-white text-sm font-medium hover:shadow-lg hover:shadow-cyan-500/25 transition-all">
+            <Wand2 size={16} /> Create Live Quiz
+          </Link>
         </motion.div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

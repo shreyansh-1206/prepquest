@@ -18,25 +18,19 @@ interface AdminLayoutProps {
 
 const adminNav = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { label: 'Question Bank', href: '/admin/questions', icon: HelpCircle },
-  { label: 'AI Upload', href: '/admin/upload', icon: Upload },
-  { label: 'Test Builder', href: '/admin/test-builder', icon: FlaskConical },
-  { label: 'Classes', href: '/admin/classes', icon: GraduationCap },
-  { label: 'Student Analytics', href: '/admin/analytics', icon: BarChart3 },
   { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Rewards', href: '/admin/rewards', icon: Trophy },
-  { label: 'Community', href: '/admin/community', icon: MessageSquare },
-  { label: 'AI Coach', href: '/admin/ai-coach', icon: Bot },
+  { label: 'Content', href: '/admin/content', icon: FileText },
+  { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { label: 'Notifications', href: '/admin/notifications', icon: Bell },
 ];
 
 const superAdminNav = [
   { label: 'Overview', href: '/super-admin', icon: LayoutDashboard },
-  { label: 'Admin Mgmt', href: '/super-admin/admins', icon: Shield },
-  { label: 'User Analytics', href: '/super-admin/analytics', icon: BarChart3 },
-  { label: 'Revenue', href: '/super-admin/revenue', icon: Trophy },
-  { label: 'Subscriptions', href: '/super-admin/subscriptions', icon: Users },
+  { label: 'Users', href: '/super-admin/users', icon: Users },
   { label: 'Content', href: '/super-admin/content', icon: FileText },
+  { label: 'Monetization', href: '/super-admin/monetization', icon: Trophy },
+  { label: 'Analytics', href: '/super-admin/analytics', icon: BarChart3 },
+  { label: 'Admin Mgmt', href: '/super-admin/admins', icon: Shield },
   { label: 'Notifications', href: '/super-admin/notifications', icon: Bell },
   { label: 'Settings', href: '/super-admin/settings', icon: Settings },
 ];

@@ -57,19 +57,25 @@ export default function UploadPage() {
     setUploadState('uploading');
     setCurrentFile(file.name);
 
-    // Upload file to Supabase Storage
+    // Upload file to Supabase Storage (gracefully fail if bucket doesn't exist)
     const path = `uploads/${user.id}/${Date.now()}_${file.name}`;
+    let finalPath = path;
     const { error: storageError } = await supabase.storage.from('question-files').upload(path, file);
     if (storageError) {
-      setError(`Upload failed: ${storageError.message}`);
-      setUploadState('error');
-      return;
+      if (storageError.message.includes('Bucket not found') || storageError.message.includes('bucket not found') || storageError.message.includes('404')) {
+        console.warn('Bucket "question-files" not found. Skipping file storage, proceeding with AI extraction.');
+        finalPath = `skipped/${path}`;
+      } else {
+        console.error('Storage upload error:', storageError);
+        // Continue anyway, extraction doesn't strictly need the file to be in Storage if we have the File object
+        finalPath = `local-fallback/${path}`;
+      }
     }
 
     // Create uploaded_file record
     const { data: fileRecord, error: fileError } = await supabase.from('uploaded_files').insert({
       filename: file.name,
-      storage_path: path,
+      storage_path: finalPath,
       file_type: file.type || 'application/octet-stream',
       admin_id: user.id,
       status: 'processing',
