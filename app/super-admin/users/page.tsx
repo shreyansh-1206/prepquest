@@ -9,6 +9,7 @@ import {
   ChevronRight, MoreVertical, Mail, Calendar, Zap, Star
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { skillTree as mockSkills } from '@/lib/mock-data/game';
 
 type UserProfile = {
   id: string;
@@ -34,7 +35,7 @@ export default function SuperAdminUsersPage() {
 
   // Initialize with mock data to ensure UI is always populated
   useEffect(() => {
-    const { skillTree: mockSkills } = require('@/lib/mock-data/game');
+    // Synchronizing platform skill tree architecture
     setSkillTree(mockSkills);
     fetchUsers();
   }, []);
