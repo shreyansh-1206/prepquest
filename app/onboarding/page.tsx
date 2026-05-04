@@ -8,14 +8,14 @@ import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
 
 const companies = [
-  { id: 'tcs', name: 'TCS', logo: '🔷', color: '#3b82f6' },
-  { id: 'amazon', name: 'Amazon', logo: '🔶', color: '#f59e0b' },
-  { id: 'infosys', name: 'Infosys', logo: '🟢', color: '#10b981' },
-  { id: 'google', name: 'Google', logo: '🟣', color: '#8b5cf6' },
-  { id: 'wipro', name: 'Wipro', logo: '🔴', color: '#f43f5e' },
-  { id: 'microsoft', name: 'Microsoft', logo: '🟦', color: '#3b82f6' },
-  { id: 'cognizant', name: 'Cognizant', logo: '🔵', color: '#06b6d4' },
-  { id: 'accenture', name: 'Accenture', logo: '🟡', color: '#a78bfa' },
+  { id: 'tcs', name: 'TCS', logo: '🔷' },
+  { id: 'amazon', name: 'Amazon', logo: '🔶' },
+  { id: 'infosys', name: 'Infosys', logo: '🟢' },
+  { id: 'google', name: 'Google', logo: '🟣' },
+  { id: 'wipro', name: 'Wipro', logo: '🔴' },
+  { id: 'microsoft', name: 'Microsoft', logo: '🟦' },
+  { id: 'cognizant', name: 'Cognizant', logo: '🔵' },
+  { id: 'accenture', name: 'Accenture', logo: '🟡' },
 ];
 
 const prepTypes = [
@@ -35,9 +35,9 @@ const goalOptions = [
 ];
 
 const slideVariants = {
-  enter: (direction: number) => ({ x: direction > 0 ? 300 : -300, opacity: 0 }),
+  enter: (direction: number) => ({ x: direction > 0 ? 50 : -50, opacity: 0 }),
   center: { x: 0, opacity: 1 },
-  exit: (direction: number) => ({ x: direction > 0 ? -300 : 300, opacity: 0 }),
+  exit: (direction: number) => ({ x: direction > 0 ? -50 : 50, opacity: 0 }),
 };
 
 export default function OnboardingPage() {
@@ -48,12 +48,10 @@ export default function OnboardingPage() {
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [selectedPrep, setSelectedPrep] = useState<string[]>([]);
   const [dailyGoal, setDailyGoal] = useState(30);
-  const [showConfetti, setShowConfetti] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const totalSteps = 5;
 
-  // If already onboarded, redirect
   if (onboardingComplete) {
     router.push('/dashboard');
     return null;
@@ -73,8 +71,8 @@ export default function OnboardingPage() {
       prepTypes: selectedPrep,
       dailyGoal,
     });
-    setShowConfetti(true);
-    setTimeout(() => { router.push('/dashboard'); router.refresh(); }, 2000);
+    router.push('/dashboard');
+    router.refresh();
   };
 
   const toggleCompany = (id: string) => {
@@ -87,61 +85,48 @@ export default function OnboardingPage() {
   const stepIcons = [Sparkles, Building2, BookOpen, Clock, Target];
 
   return (
-    <div className="min-h-screen bg-[#0a0b14] flex flex-col items-center justify-center px-4 relative overflow-hidden">
-      <div className="absolute top-0 left-1/3 w-[500px] h-[500px] bg-purple-500/8 rounded-full blur-[120px]" />
-      <div className="absolute bottom-0 right-1/3 w-[400px] h-[400px] bg-cyan-500/6 rounded-full blur-[120px]" />
+    <div className="min-h-screen bg-[var(--bg-deep)] flex flex-col items-center justify-center px-4 relative overflow-hidden font-bold">
+      {/* Decorative Background Elements */}
+      <div className="absolute top-10 left-10 w-32 h-32 bg-[var(--primary)] border-4 border-black -rotate-12 opacity-20" />
+      <div className="absolute bottom-10 right-10 w-48 h-48 bg-[var(--secondary)] border-8 border-black rotate-12 opacity-20" />
 
-      {/* Confetti */}
-      {showConfetti && (
-        <div className="fixed inset-0 z-50 pointer-events-none">
-          {Array.from({ length: 50 }).map((_, i) => (
-            <div
-              key={i}
-              className="absolute animate-confetti"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `-${Math.random() * 20}%`,
-                animationDelay: `${Math.random() * 2}s`,
-                width: '8px', height: '8px',
-                borderRadius: Math.random() > 0.5 ? '50%' : '0',
-                background: ['#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#f43f5e'][Math.floor(Math.random() * 5)],
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Progress Bar */}
+      {/* Progress Section */}
       <div className="w-full max-w-lg mb-8 relative z-10">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xs text-slate-500">Step {step + 1} of {totalSteps}</span>
-          <span className="text-xs text-purple-400 font-medium">{Math.round(((step + 1) / totalSteps) * 100)}%</span>
+        <div className="flex items-center justify-between mb-4">
+          <span className="text-xs font-black uppercase tracking-widest font-mono text-black/40">Step {step + 1} of {totalSteps}</span>
+          <span className="text-sm font-black text-black bg-white border-2 border-black px-2 py-0.5 shadow-[2px_2px_0px_#111111]">
+            {Math.round(((step + 1) / totalSteps) * 100)}%
+          </span>
         </div>
-        <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+        
+        <div className="h-4 bg-black/10 border-2 border-black rounded-none mb-6 overflow-hidden">
           <motion.div
-            className="h-full rounded-full progress-gradient"
+            className="h-full bg-[var(--primary)] border-r-2 border-black"
             animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
           />
         </div>
-        <div className="flex justify-between mt-3">
+
+        <div className="flex justify-between">
           {Array.from({ length: totalSteps }).map((_, i) => {
             const Icon = stepIcons[i];
+            const isDone = i < step;
+            const isCurrent = i === step;
             return (
               <div key={i} className={cn(
-                'w-8 h-8 rounded-full flex items-center justify-center text-xs transition-all duration-300',
-                i < step ? 'bg-purple-500 text-white' :
-                i === step ? 'bg-purple-500/20 text-purple-400 border border-purple-500/40' :
-                'bg-white/5 text-slate-600'
+                'w-10 h-10 border-2 border-black flex items-center justify-center transition-all duration-300 shadow-[2px_2px_0px_#111111]',
+                isDone ? 'bg-[#d1ff4d] text-black' :
+                isCurrent ? 'bg-black text-[var(--primary)] shadow-[4px_4px_0px_var(--primary)]' :
+                'bg-white text-black/20'
               )}>
-                {i < step ? <Check size={14} /> : <Icon size={14} />}
+                {isDone ? <Check size={18} strokeWidth={3} /> : <Icon size={18} strokeWidth={3} />}
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* Content */}
+      {/* Content Area */}
       <div className="w-full max-w-lg relative z-10">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div
@@ -151,18 +136,22 @@ export default function OnboardingPage() {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.3, ease: 'easeInOut' }}
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
           >
             {step === 0 && (
-              <div className="glass-card p-8 text-center">
-                <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }} className="text-6xl mb-6">🚀</motion.div>
-                <h2 className="text-2xl font-bold mb-3">Welcome to PrepQuest!</h2>
-                <p className="text-slate-400 mb-6 leading-relaxed">Let&apos;s set up your personalized interview preparation plan in just a few steps.</p>
-                <div className="grid grid-cols-3 gap-3 text-center">
-                  {[{ icon: '📚', label: 'Smart Practice' }, { icon: '🎮', label: 'Gamified Learning' }, { icon: '📊', label: 'Track Progress' }].map(item => (
-                    <div key={item.label} className="p-3 bg-white/5 rounded-xl">
+              <div className="bg-white border-4 border-black p-8 text-center shadow-[8px_8px_0px_#111111]">
+                <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }} className="text-7xl mb-8 drop-shadow-[4px_4px_0px_#111111]">🚀</motion.div>
+                <h2 className="text-3xl font-display font-bold mb-4 uppercase text-black tracking-tighter">Welcome to PrepQuest!</h2>
+                <p className="text-black font-mono font-bold text-sm mb-8 leading-relaxed">Let&apos;s build your elite interview preparation plan.</p>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { icon: '📚', label: 'SMART PRACTICE' },
+                    { icon: '🎮', label: 'GAMIFIED' },
+                    { icon: '📊', label: 'TRACKING' }
+                  ].map(item => (
+                    <div key={item.label} className="p-4 border-2 border-black bg-black/5 shadow-[2px_2px_0px_#111111]">
                       <div className="text-2xl mb-1">{item.icon}</div>
-                      <div className="text-[10px] text-slate-500">{item.label}</div>
+                      <div className="text-[9px] font-black tracking-widest text-black/60 uppercase font-mono">{item.label}</div>
                     </div>
                   ))}
                 </div>
@@ -170,21 +159,21 @@ export default function OnboardingPage() {
             )}
 
             {step === 1 && (
-              <div className="glass-card p-8">
-                <h2 className="text-xl font-bold mb-2">Choose Your Target Companies</h2>
-                <p className="text-slate-400 text-sm mb-6">Select the companies you&apos;re preparing for (pick at least 1)</p>
+              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
+                <h2 className="text-2xl font-display font-bold mb-2 uppercase text-black">Target Companies</h2>
+                <p className="font-bold font-mono text-black/60 text-xs mb-6 uppercase tracking-widest">Select your dream companies (pick at least 1)</p>
                 <div className="grid grid-cols-2 gap-3">
                   {companies.map(company => {
                     const isSelected = selectedCompanies.includes(company.id);
                     return (
                       <motion.button key={company.id} onClick={() => toggleCompany(company.id)}
                         whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                        className={cn('p-4 rounded-xl border-2 transition-all duration-300 text-left flex items-center gap-3',
-                          isSelected ? 'border-purple-500/60 bg-purple-500/10' : 'border-white/5 bg-white/[0.02] hover:bg-white/5')}>
+                        className={cn('p-4 border-2 transition-all duration-300 text-left flex items-center gap-3 shadow-[2px_2px_0px_#111111]',
+                          isSelected ? 'border-black bg-[var(--primary)] shadow-[4px_4px_0px_#111111]' : 'border-black bg-white hover:bg-black/5')}>
                         <span className="text-2xl">{company.logo}</span>
                         <div>
-                          <div className="font-semibold text-sm">{company.name}</div>
-                          {isSelected && <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="text-[10px] text-purple-400 mt-0.5">✓ Selected</motion.div>}
+                          <div className="font-bold text-xs text-black uppercase">{company.name}</div>
+                          {isSelected && <div className="text-[8px] font-black text-black/60 mt-0.5 uppercase tracking-tighter font-mono">✓ Selected</div>}
                         </div>
                       </motion.button>
                     );
@@ -194,23 +183,23 @@ export default function OnboardingPage() {
             )}
 
             {step === 2 && (
-              <div className="glass-card p-8">
-                <h2 className="text-xl font-bold mb-2">Choose Preparation Types</h2>
-                <p className="text-slate-400 text-sm mb-6">What areas do you want to focus on?</p>
+              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
+                <h2 className="text-2xl font-display font-bold mb-2 uppercase text-black">Focus Areas</h2>
+                <p className="font-bold font-mono text-black/60 text-xs mb-6 uppercase tracking-widest">What do you want to master?</p>
                 <div className="space-y-3">
                   {prepTypes.map(prep => {
                     const isSelected = selectedPrep.includes(prep.id);
                     return (
                       <motion.button key={prep.id} onClick={() => togglePrep(prep.id)}
                         whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}
-                        className={cn('w-full p-4 rounded-xl border-2 transition-all duration-300 text-left flex items-center gap-4',
-                          isSelected ? 'border-purple-500/60 bg-purple-500/10' : 'border-white/5 bg-white/[0.02] hover:bg-white/5')}>
-                        <span className="text-2xl">{prep.icon}</span>
+                        className={cn('w-full p-4 border-2 transition-all duration-300 text-left flex items-center gap-4 shadow-[2px_2px_0px_#111111]',
+                          isSelected ? 'border-black bg-[var(--secondary)] shadow-[4px_4px_0px_#111111]' : 'border-black bg-white hover:bg-black/5')}>
+                        <div className="w-10 h-10 bg-black border-2 border-black flex items-center justify-center text-xl flex-shrink-0 shadow-[2px_2px_0px_#ffffff]">{prep.icon}</div>
                         <div className="flex-1">
-                          <div className="font-semibold text-sm">{prep.label}</div>
-                          <div className="text-[11px] text-slate-500">{prep.description}</div>
+                          <div className="font-bold text-sm text-black uppercase">{prep.label}</div>
+                          <div className="text-[10px] font-bold font-mono text-black/60 uppercase">{prep.description}</div>
                         </div>
-                        {isSelected && <div className="w-6 h-6 rounded-full bg-purple-500 flex items-center justify-center"><Check size={14} className="text-white" /></div>}
+                        {isSelected && <div className="w-6 h-6 bg-black border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#ffffff]"><Check size={14} strokeWidth={3} className="text-[var(--primary)]" /></div>}
                       </motion.button>
                     );
                   })}
@@ -219,47 +208,47 @@ export default function OnboardingPage() {
             )}
 
             {step === 3 && (
-              <div className="glass-card p-8">
-                <h2 className="text-xl font-bold mb-2">Set Your Daily Goal</h2>
-                <p className="text-slate-400 text-sm mb-6">How much time can you commit each day?</p>
-                <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
+                <h2 className="text-2xl font-display font-bold mb-2 uppercase text-black">Daily Goal</h2>
+                <p className="font-bold font-mono text-black/60 text-xs mb-6 uppercase tracking-widest">How much time can you commit?</p>
+                <div className="grid grid-cols-2 gap-4">
                   {goalOptions.map(option => (
                     <motion.button key={option.value} onClick={() => setDailyGoal(option.value)}
                       whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                      className={cn('p-6 rounded-xl border-2 transition-all duration-300 text-center',
-                        dailyGoal === option.value ? 'border-purple-500/60 bg-purple-500/10' : 'border-white/5 bg-white/[0.02] hover:bg-white/5')}>
-                      <Clock size={24} className={cn('mx-auto mb-2', dailyGoal === option.value ? 'text-purple-400' : 'text-slate-500')} />
-                      <div className="text-2xl font-bold mb-1">{option.label}</div>
-                      <div className="text-xs text-slate-500">{option.desc}</div>
+                      className={cn('p-6 border-2 transition-all duration-300 text-center shadow-[4px_4px_0px_#111111]',
+                        dailyGoal === option.value ? 'border-black bg-[var(--primary)]' : 'border-black bg-white hover:bg-black/5')}>
+                      <Clock size={24} strokeWidth={3} className={cn('mx-auto mb-3', dailyGoal === option.value ? 'text-black' : 'text-black/20')} />
+                      <div className="text-2xl font-display font-black text-black">{option.label}</div>
+                      <div className="text-[10px] font-black text-black/60 font-mono uppercase tracking-widest">{option.desc}</div>
                     </motion.button>
                   ))}
                 </div>
-                <div className="mt-6 p-4 bg-purple-500/5 rounded-xl border border-purple-500/10">
-                  <p className="text-xs text-slate-400 text-center">💡 Consistency matters more than duration. Even 15 minutes daily will build strong habits!</p>
+                <div className="mt-8 p-4 bg-black border-2 border-black shadow-[4px_4px_0px_var(--primary)]">
+                  <p className="text-[10px] font-bold font-mono text-[var(--primary)] text-center uppercase tracking-widest">💡 HABIT {'>'} DURATION. STAY CONSISTENT.</p>
                 </div>
               </div>
             )}
 
             {step === 4 && (
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white border-4 border-black p-8 text-center shadow-[8px_8px_0px_#111111]">
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                  className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center mx-auto mb-6">
-                  <Target size={36} className="text-white" />
+                  className="w-24 h-24 bg-black border-4 border-black flex items-center justify-center mx-auto mb-8 shadow-[4px_4px_0px_var(--primary)]">
+                  <Target size={48} strokeWidth={3} className="text-[var(--primary)]" />
                 </motion.div>
-                <h2 className="text-2xl font-bold mb-3">You&apos;re All Set! 🎉</h2>
-                <p className="text-slate-400 mb-6 leading-relaxed">Your personalized study plan is ready. Let&apos;s start preparing to ace those interviews!</p>
-                <div className="space-y-3 text-left mb-6">
-                  <div className="flex items-center gap-3 p-3 bg-white/5 rounded-xl">
-                    <Building2 size={16} className="text-purple-400" />
-                    <span className="text-sm text-slate-300">{selectedCompanies.length || 0} companies selected</span>
+                <h2 className="text-3xl font-display font-bold mb-4 uppercase text-black">Elite Ready! 🎉</h2>
+                <p className="text-black font-mono font-bold text-sm mb-8 leading-relaxed">Your personalized battle plan is synchronized.</p>
+                <div className="space-y-3 text-left">
+                  <div className="flex items-center gap-4 p-4 bg-black/5 border-2 border-black">
+                    <Building2 size={20} strokeWidth={3} className="text-black" />
+                    <span className="text-xs font-black uppercase font-mono">{selectedCompanies.length || 0} Targets Locked</span>
                   </div>
-                  <div className="flex items-center gap-3 p-3 bg-white/5 rounded-xl">
-                    <BookOpen size={16} className="text-cyan-400" />
-                    <span className="text-sm text-slate-300">{selectedPrep.length || 0} prep areas chosen</span>
+                  <div className="flex items-center gap-4 p-4 bg-black/5 border-2 border-black">
+                    <BookOpen size={20} strokeWidth={3} className="text-black" />
+                    <span className="text-xs font-black uppercase font-mono">{selectedPrep.length || 0} Focus Modules</span>
                   </div>
-                  <div className="flex items-center gap-3 p-3 bg-white/5 rounded-xl">
-                    <Clock size={16} className="text-emerald-400" />
-                    <span className="text-sm text-slate-300">{dailyGoal} minutes daily goal</span>
+                  <div className="flex items-center gap-4 p-4 bg-black/5 border-2 border-black">
+                    <Clock size={20} strokeWidth={3} className="text-black" />
+                    <span className="text-xs font-black uppercase font-mono">{dailyGoal} Min Daily Drill</span>
                   </div>
                 </div>
               </div>
@@ -268,23 +257,23 @@ export default function OnboardingPage() {
         </AnimatePresence>
       </div>
 
-      {/* Navigation */}
-      <div className="w-full max-w-lg flex items-center justify-between mt-6 relative z-10">
-        <motion.button onClick={back} disabled={step === 0} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-          className={cn('flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all',
-            step === 0 ? 'opacity-0 pointer-events-none' : 'text-slate-400 hover:text-white bg-white/5 hover:bg-white/10')}>
-          <ArrowLeft size={16} /> Back
+      {/* Navigation Controls */}
+      <div className="w-full max-w-lg flex items-center justify-between mt-8 relative z-10">
+        <motion.button onClick={back} disabled={step === 0}
+          className={cn('flex items-center gap-2 px-6 py-3 bg-white border-2 border-black text-xs font-black uppercase transition-all shadow-[2px_2px_0px_#111111]',
+            step === 0 ? 'opacity-0 pointer-events-none' : 'hover:bg-black hover:text-white')}>
+          <ArrowLeft size={16} strokeWidth={3} /> Back
         </motion.button>
 
         {step < totalSteps - 1 ? (
-          <motion.button onClick={next} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-xl text-white text-sm font-semibold hover:shadow-lg hover:shadow-purple-500/25 transition-all">
-            Continue <ArrowRight size={16} />
+          <motion.button onClick={next}
+            className="flex items-center gap-2 px-8 py-4 bg-black border-2 border-black text-[var(--primary)] text-sm font-black uppercase hover:shadow-[4px_4px_0px_#ffffff] transition-all shadow-[4px_4px_0px_#111111]">
+            Next Phase <ArrowRight size={18} strokeWidth={3} />
           </motion.button>
         ) : (
-          <motion.button onClick={finish} disabled={saving} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl text-white text-sm font-semibold hover:shadow-lg hover:shadow-purple-500/25 transition-all disabled:opacity-60">
-            {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : 'Launch Dashboard 🚀'}
+          <motion.button onClick={finish} disabled={saving}
+            className="flex items-center gap-2 px-8 py-4 bg-[#d1ff4d] border-2 border-black text-black text-sm font-black uppercase hover:shadow-[4px_4px_0px_#111111] transition-all shadow-[4px_4px_0px_#111111]">
+            {saving ? <div className="w-5 h-5 border-4 border-black border-t-white rounded-none animate-spin" /> : 'Launch Arena 🚀'}
           </motion.button>
         )}
       </div>

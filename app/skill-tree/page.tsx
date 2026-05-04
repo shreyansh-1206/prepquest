@@ -70,7 +70,7 @@ export default function SkillTreePage() {
 
         {/* Tree Canvas */}
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
-          className="glass-card p-4 relative overflow-hidden" style={{ height: '520px' }}>
+          className="bg-white border-4 border-black p-4 relative overflow-hidden shadow-[8px_8px_0px_#111111]" style={{ height: '520px' }}>
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(black 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
 
           {/* SVG Connections */}

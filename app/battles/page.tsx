@@ -123,12 +123,12 @@ export default function BattlesPage() {
                           {/* HP Bar */}
                           {boss.unlocked && !boss.defeated && (
                             <div className="mb-3">
-                              <div className="flex justify-between text-[9px] text-slate-500 mb-1">
-                                <span className="flex items-center gap-1"><Heart size={9} className="text-rose-400" /> HP</span>
+                              <div className="flex justify-between text-[9px] font-bold font-mono text-black/60 mb-1">
+                                <span className="flex items-center gap-1"><Heart size={9} strokeWidth={3} className="text-[#ff6b6b]" /> BOSS HP</span>
                                 <span>{boss.hp}</span>
                               </div>
-                              <div className="h-2 bg-rose-500/10 rounded-full overflow-hidden">
-                                <motion.div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500"
+                              <div className="h-2 bg-black/10 border border-black rounded-none overflow-hidden">
+                                <motion.div className="h-full bg-[#ff6b6b] border-r border-black"
                                   initial={{ width: 0 }} animate={{ width: '100%' }}
                                   transition={{ duration: 1, delay: 0.3 + i * 0.1 }} />
                               </div>
@@ -178,7 +178,7 @@ export default function BattlesPage() {
               
               <div className="space-y-3">
                 {battles.length === 0 && !loading && (
-                  <div className="text-center py-10 text-slate-500">No active battles. Start one!</div>
+                  <div className="text-center py-10 text-black/40 font-bold font-mono uppercase tracking-widest">No active battles. Start one!</div>
                 )}
                 {battles.map((b, i) => {
                   const isP1 = b.player1_id === profile?.id;

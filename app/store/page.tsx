@@ -100,7 +100,7 @@ export default function StorePage() {
 
       {/* Items Grid */}
       {filtered.length === 0 ? (
-        <div className="text-center py-20 text-slate-500">No items available in the store yet.<br/>(Please run gamification_schema.sql in your Supabase dashboard to seed items)</div>
+        <div className="text-center py-20 text-black/40 font-bold font-mono uppercase tracking-widest leading-relaxed">No items available in the store yet.<br/>(Please run gamification_schema.sql in your Supabase dashboard to seed items)</div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((item, i) => {

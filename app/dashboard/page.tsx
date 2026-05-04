@@ -42,9 +42,6 @@ export default function DashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      {/* Background Decor */}
-      <div className="cosmic-bg" />
-
       {/* Top Section: Welcome & Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
@@ -59,7 +56,7 @@ export default function DashboardPage() {
                 </div>
                 <h3 className="font-bold">Next Journey Step</h3>
               </div>
-              <Link href="/journey" className="text-[10px] text-purple-400 font-bold hover:underline">VIEW MAP</Link>
+              <Link href="/journey" className="text-[10px] text-black font-bold border-b border-black hover:bg-[var(--primary)] transition-all">VIEW MAP</Link>
             </div>
             <div>
               <p className="text-sm font-bold mb-1 text-black">Project Build-Up</p>

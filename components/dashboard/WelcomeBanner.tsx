@@ -22,8 +22,8 @@ export default function WelcomeBanner() {
       className="col-span-full glass-card p-8 md:p-10 relative overflow-hidden group bg-white text-black"
     >
       {/* Decorative brutalist shapes */}
-      <div className="absolute -top-10 -right-10 w-40 h-40 bg-black rotate-12 opacity-5" />
-      <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-white rounded-full opacity-20" />
+      <div className="absolute -top-10 -right-10 w-40 h-40 bg-[var(--primary)] border-8 border-black rotate-12 opacity-10" />
+      <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-[var(--secondary)] border-4 border-black -rotate-6 opacity-20" />
 
       <div className="relative flex flex-col md:flex-row items-center justify-between gap-8">
         <div className="flex-1 text-center md:text-left">
