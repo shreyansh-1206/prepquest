@@ -54,9 +54,9 @@ export default function SuperAdminSettingsPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Settings size={48} strokeWidth={4} className="text-black" /> Core kernel
+              <Settings size={48} strokeWidth={4} className="text-black" /> System Settings
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">System variables & override Protocols [ROOT]</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Global Configuration & Environment Variables</p>
           </div>
           <div className="flex gap-4">
              <div className="bg-black text-[var(--primary)] border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
@@ -122,7 +122,7 @@ export default function SuperAdminSettingsPage() {
             whileTap={{ scale: 0.95 }}
             className="flex items-center gap-4 px-12 py-6 bg-black text-[var(--primary)] border-4 border-black text-lg font-black shadow-[12px_12px_0px_#111111] hover:shadow-none hover:translate-x-[6px] hover:translate-y-[6px] transition-all uppercase tracking-[0.25em]"
           >
-            <Save size={28} strokeWidth={4} /> COMMIT ALL CHANGES
+            <Save size={28} strokeWidth={4} /> SAVE ALL CHANGES
           </motion.button>
         </div>
       </div>

@@ -13,9 +13,9 @@ export default function SuperAdminNotificationsPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Bell size={48} strokeWidth={4} className="text-black" /> Signal beacon
+              <Bell size={48} strokeWidth={4} className="text-black" /> System Notifications
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Global Neural Broadcast & Override Alerts [READY]</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Send Platform-wide Announcements & Alerts</p>
           </div>
           <div className="flex gap-4">
              <div className="bg-black text-[var(--primary)] border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
@@ -28,17 +28,17 @@ export default function SuperAdminNotificationsPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
           className="bg-white border-4 border-black p-8 shadow-[16px_16px_0px_#111111]">
           <h3 className="text-2xl font-black text-black uppercase tracking-tighter mb-8 border-b-4 border-black pb-4 flex items-center gap-4">
-            <Send size={28} strokeWidth={4} /> Force injection broadcast
+            <Send size={28} strokeWidth={4} /> Send New Announcement
           </h3>
           <div className="space-y-8">
             <div className="space-y-3">
-              <label className="text-[11px] font-black text-black/40 uppercase tracking-[0.2em] font-mono ml-1">Logic Header [TITLE]</label>
-              <input type="text" placeholder="SYSTEM_OVERRIDE_01"
+              <label className="text-[11px] font-black text-black/40 uppercase tracking-[0.2em] font-mono ml-1">Announcement Title</label>
+              <input type="text" placeholder="Enter title..."
                 className="w-full px-6 py-4 bg-white border-4 border-black text-xs font-black text-black uppercase tracking-widest placeholder:text-black/20 focus:bg-black focus:text-white transition-all outline-none shadow-[6px_6px_0px_#000] focus:shadow-none" />
             </div>
             <div className="space-y-3">
-              <label className="text-[11px] font-black text-black/40 uppercase tracking-[0.2em] font-mono ml-1">Neural Payload [MESSAGE]</label>
-              <textarea placeholder="INJECTING_LOGIC_STREAM..." rows={5}
+              <label className="text-[11px] font-black text-black/40 uppercase tracking-[0.2em] font-mono ml-1">Announcement Message</label>
+              <textarea placeholder="Write your message here..." rows={5}
                 className="w-full px-6 py-4 bg-white border-4 border-black text-xs font-black text-black uppercase tracking-widest placeholder:text-black/20 focus:bg-black focus:text-white transition-all outline-none shadow-[6px_6px_0px_#000] focus:shadow-none resize-none" />
             </div>
             <div className="flex justify-end pt-4">
@@ -47,7 +47,7 @@ export default function SuperAdminNotificationsPage() {
                 whileTap={{ scale: 0.95 }}
                 className="flex items-center gap-4 px-12 py-6 bg-black text-[var(--primary)] border-4 border-black text-lg font-black shadow-[12px_12px_0px_#111111] hover:shadow-none hover:translate-x-[6px] hover:translate-y-[6px] transition-all uppercase tracking-[0.25em]"
               >
-                <Send size={24} strokeWidth={4} /> BROADCAST_PAYLOAD
+                <Send size={24} strokeWidth={4} /> SEND BROADCAST
               </motion.button>
             </div>
           </div>
@@ -56,7 +56,7 @@ export default function SuperAdminNotificationsPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
           className="bg-white border-4 border-black p-8 shadow-[16px_16px_0px_#111111]">
           <h3 className="text-2xl font-black text-black uppercase tracking-tighter mb-8 border-b-4 border-black pb-4 flex items-center gap-4">
-            <Bell size={28} strokeWidth={4} /> Pulse History
+            <Bell size={28} strokeWidth={4} /> Notification History
           </h3>
           <div className="space-y-6">
             {notifications.map((n, i) => (

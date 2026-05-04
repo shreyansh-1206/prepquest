@@ -15,11 +15,11 @@ const contentStats = [
 ];
 
 const popularContent = [
-  { title: 'TCS NQT 2026 Full Mock', type: 'Quiz', attempts: 3420, satisfaction: 92 },
-  { title: 'Probability & Statistics Guide', type: 'PDF', attempts: 2800, satisfaction: 88 },
-  { title: 'Amazon Coding Challenge', type: 'Quiz', attempts: 1280, satisfaction: 85 },
-  { title: 'Verbal Ability Master Class', type: 'PDF', attempts: 1100, satisfaction: 91 },
-  { title: 'System Design Interview Prep', type: 'PDF', attempts: 890, satisfaction: 94 },
+  { id: '1', title: 'TCS NQT 2026 Full Mock', type: 'Quiz', attempts: 3420, satisfaction: 92 },
+  { id: '2', title: 'Probability & Statistics Guide', type: 'PDF', attempts: 2800, satisfaction: 88 },
+  { id: '3', title: 'Amazon Coding Challenge', type: 'Quiz', attempts: 1280, satisfaction: 85 },
+  { id: '4', title: 'Verbal Ability Master Class', type: 'PDF', attempts: 1100, satisfaction: 91 },
+  { id: '5', title: 'System Design Interview Prep', type: 'PDF', attempts: 890, satisfaction: 94 },
 ];
 
 export default function SuperAdminContentPage() {
@@ -29,12 +29,12 @@ export default function SuperAdminContentPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <BookOpen size={48} strokeWidth={4} className="text-black" /> Logic performance
+              <BookOpen size={48} strokeWidth={4} className="text-black" /> Content Management
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Deployment Analytics & Metric Stream [ACTIVE]</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Manage Quizzes, Questions, and PDF Resources</p>
           </div>
           <Link href="/super-admin/content/create-quiz" className="flex items-center gap-3 px-8 py-5 bg-[var(--secondary)] border-4 border-black text-black text-sm font-black shadow-[8px_8px_0px_#000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest">
-            <Wand2 size={20} strokeWidth={4} /> Inject New Logic
+            <Plus size={20} strokeWidth={4} /> Create New Quiz
           </Link>
         </motion.div>
 
@@ -57,17 +57,18 @@ export default function SuperAdminContentPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
           className="bg-white border-4 border-black shadow-[16px_16px_0px_#111111] overflow-hidden">
           <div className="p-6 border-b-4 border-black bg-black text-white flex items-center justify-between">
-            <h3 className="text-xl font-black uppercase tracking-widest">Efficiency Ranking</h3>
-            <div className="text-[10px] font-black font-mono text-white/40 uppercase">Filter: Highest_Engagement</div>
+            <h3 className="text-xl font-black uppercase tracking-widest">Popular Content</h3>
+            <div className="text-[10px] font-black font-mono text-white/40 uppercase">Filter: Highest Engagement</div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className="border-b-4 border-black bg-black/5">
-                  <th className="text-left px-8 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Asset Identifier</th>
-                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Class</th>
-                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Invocations</th>
-                  <th className="text-center px-8 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono">Precision</th>
+                  <th className="text-left px-8 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Content Title</th>
+                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Category</th>
+                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Total Attempts</th>
+                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Success Rate</th>
+                  <th className="text-center px-8 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y-4 divide-black">
@@ -86,14 +87,21 @@ export default function SuperAdminContentPage() {
                     <td className="px-6 py-5 text-lg font-black font-mono text-black group-hover:text-white text-center border-r-4 border-black group-hover:border-white transition-colors">
                       {c.attempts.toLocaleString()}
                     </td>
+                    <td className="px-6 py-5 text-center border-r-4 border-black group-hover:border-white transition-colors">
+                       <span className={`text-xl font-black font-mono ${c.satisfaction >= 90 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                         {c.satisfaction}%
+                       </span>
+                    </td>
                     <td className="px-8 py-5 text-right">
-                      <div className="flex flex-col items-center">
-                        <span className={`text-xl font-black font-mono ${c.satisfaction >= 90 ? 'text-emerald-500' : 'text-amber-500'}`}>
-                          {c.satisfaction}%
-                        </span>
-                        <div className="w-full h-1 bg-black/10 mt-1 rounded-full overflow-hidden border border-black group-hover:border-white">
-                           <div className="h-full bg-emerald-500" style={{ width: `${c.satisfaction}%` }} />
-                        </div>
+                      <div className="flex items-center gap-3">
+                        {c.type === 'Quiz' && (
+                          <Link href={`/quiz/${c.id}/leaderboard`} className="text-[10px] font-black uppercase bg-[var(--primary)] border-4 border-black px-4 py-2 shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all text-black">
+                            Leaderboard
+                          </Link>
+                        )}
+                        <button className="text-[10px] font-black uppercase bg-white border-4 border-black px-4 py-2 shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all text-black">
+                          Edit
+                        </button>
                       </div>
                     </td>
                   </motion.tr>

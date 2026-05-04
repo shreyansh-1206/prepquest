@@ -78,9 +78,9 @@ export default function SuperAdminUsersPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Users size={48} strokeWidth={4} className="text-black" /> User Intelligence
+              <Users size={48} strokeWidth={4} className="text-black" /> User Management
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Personnel Analytics & Permission Node [ROOT]</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Global User Directory & Role Control</p>
           </div>
           <div className="flex gap-4">
              <div className="bg-white border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
@@ -105,9 +105,9 @@ export default function SuperAdminUsersPage() {
           
           <div className="flex items-center gap-3 self-end md:self-center overflow-x-auto pb-2 md:pb-0 scrollbar-hide">
             {[
-              { id: 'all', label: 'GLOBAL' },
-              { id: 'student', label: 'OPERATIVES' },
-              { id: 'admin', label: 'COMMAND' }
+              { id: 'all', label: 'ALL' },
+              { id: 'student', label: 'STUDENTS' },
+              { id: 'admin', label: 'ADMINS' }
             ].map((f) => (
               <button 
                 key={f.id}
@@ -185,7 +185,7 @@ export default function SuperAdminUsersPage() {
             ) : (
               <div className="bg-black/5 border-4 border-dashed border-black p-24 text-center text-black/20 shadow-[12px_12px_0px_#111111]">
                 <Users size={64} strokeWidth={4} className="mx-auto mb-6 opacity-10" />
-                <p className="text-sm font-black uppercase tracking-[0.25em] font-mono">No nodes detected in filtered sector.</p>
+                <p className="text-sm font-black uppercase tracking-[0.25em] font-mono">No users found in this category.</p>
               </div>
             )}
           </div>
@@ -213,25 +213,25 @@ export default function SuperAdminUsersPage() {
 
                   <div className="grid grid-cols-1 gap-4 mb-10">
                     <div className="p-6 bg-[var(--primary)] border-4 border-black shadow-[6px_6px_0px_#000] flex items-center justify-between">
-                      <div className="text-[10px] text-black font-black uppercase tracking-[0.2em] font-mono">Power_Accumulated</div>
+                      <div className="text-[10px] text-black font-black uppercase tracking-[0.2em] font-mono">Total XP</div>
                       <div className="text-3xl font-black text-black leading-none">{selectedUser.xp} XP</div>
                     </div>
                     <div className="p-6 bg-[var(--secondary)] border-4 border-black shadow-[6px_6px_0px_#000] flex items-center justify-between">
-                      <div className="text-[10px] text-black font-black uppercase tracking-[0.2em] font-mono">Liquid_Assets</div>
+                      <div className="text-[10px] text-black font-black uppercase tracking-[0.2em] font-mono">Gold Balance</div>
                       <div className="text-3xl font-black text-black leading-none">{selectedUser.coins} C</div>
                     </div>
                   </div>
 
                   <div className="space-y-8">
                     <div>
-                      <h4 className="text-[11px] font-black text-black uppercase tracking-[0.25em] mb-6 border-b-4 border-black pb-2">Control Protocols</h4>
+                      <h4 className="text-[11px] font-black text-black uppercase tracking-[0.25em] mb-6 border-b-4 border-black pb-2">Management Actions</h4>
                       <div className="space-y-6">
                         <div className="flex flex-col gap-3">
-                           <label className="text-[9px] font-black text-black/40 uppercase tracking-widest font-mono ml-1">Clearance_Level</label>
+                           <label className="text-[9px] font-black text-black/40 uppercase tracking-widest font-mono ml-1">Account Role</label>
                            <div className="flex items-center justify-between p-5 bg-black text-white border-4 border-black shadow-[6px_6px_0px_#111111]">
                              <div className="flex items-center gap-4">
                                <Shield size={20} strokeWidth={4} className="text-[var(--primary)]" />
-                               <span className="text-xs font-black uppercase tracking-widest">Auth_Node</span>
+                               <span className="text-xs font-black uppercase tracking-widest">Role</span>
                              </div>
                              <select 
                                value={selectedUser.role}
@@ -248,10 +248,38 @@ export default function SuperAdminUsersPage() {
                         <button className="w-full flex items-center justify-between p-6 bg-white border-4 border-black shadow-[6px_6px_0px_#ff6b6b] hover:bg-[#ff6b6b] hover:text-white group transition-all">
                           <div className="flex items-center gap-4">
                             <UserX size={24} strokeWidth={4} className="group-hover:text-white" />
-                            <span className="text-xs font-black uppercase tracking-widest">Terminate Access</span>
+                            <span className="text-xs font-black uppercase tracking-widest">Suspend User</span>
                           </div>
                           <ChevronRight size={20} strokeWidth={4} className="group-hover:translate-x-2 transition-all" />
                         </button>
+                      </div>
+                    </div>
+
+                    </div>
+
+                    <div className="pt-8 border-t-4 border-black">
+                      <h4 className="text-[11px] font-black text-black uppercase tracking-[0.25em] mb-6 border-b-4 border-black pb-2 flex items-center gap-2">
+                        <TrendingUp size={16} strokeWidth={4} /> Recent Performance
+                      </h4>
+                      <div className="space-y-3">
+                        {[
+                          { title: 'TCS NQT Mock', score: 85, date: '2 days ago' },
+                          { title: 'Amazon Coding', score: 72, date: '5 days ago' },
+                          { title: 'Aptitude Test', score: 94, date: '1 week ago' },
+                        ].map((q, i) => (
+                          <div key={i} className="p-4 border-4 border-black bg-black/5 hover:bg-black hover:text-white transition-all group/q">
+                            <div className="flex justify-between items-start mb-1">
+                              <span className="text-[10px] font-black uppercase tracking-tight">{q.title}</span>
+                              <span className="text-[10px] font-black font-mono text-black/40 group-hover/q:text-white/40">{q.date}</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <div className="flex-1 h-2 bg-white border-2 border-black overflow-hidden">
+                                <div className="h-full bg-[var(--primary)]" style={{ width: `${q.score}%` }} />
+                              </div>
+                              <span className="text-xs font-black font-mono">{q.score}%</span>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
 
@@ -273,7 +301,7 @@ export default function SuperAdminUsersPage() {
                     <MoreVertical size={40} strokeWidth={4} className="text-[var(--primary)] -rotate-45" />
                   </div>
                   <p className="text-xs font-black text-black/20 uppercase tracking-[0.3em] font-mono leading-loose max-w-[250px]">
-                    INTERCEPT A NODE TO VIEW DATA STREAM & MANAGE CLEARANCE.
+                    SELECT A USER TO VIEW THEIR DETAILED PROFILE AND PERFORMANCE DATA.
                   </p>
                 </div>
               )}

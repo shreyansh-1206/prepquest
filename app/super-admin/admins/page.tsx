@@ -41,23 +41,23 @@ export default function AdminManagementPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Shield size={48} strokeWidth={4} className="text-black" /> Personnel clearance
+              <Shield size={48} strokeWidth={4} className="text-black" /> Admin Management
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Access Authorization Terminal [ROOT]</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Global Staff Access Control</p>
           </div>
           <motion.button 
             whileHover={{ scale: 1.05, y: -2 }} 
             whileTap={{ scale: 0.95 }}
             className="flex items-center gap-3 px-8 py-5 bg-[var(--primary)] border-4 border-black text-black text-sm font-black shadow-[8px_8px_0px_#000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest"
           >
-            <Plus size={20} strokeWidth={4} /> Grant clearance
+            <Plus size={20} strokeWidth={4} /> Invite Admin
           </motion.button>
         </motion.div>
 
         {loading ? (
           <div className="flex flex-col items-center justify-center p-32 space-y-6">
             <Loader2 className="animate-spin text-black" size={64} strokeWidth={4} />
-            <span className="text-xs font-black font-mono uppercase tracking-widest">Scanning Network...</span>
+            <span className="text-xs font-black font-mono uppercase tracking-widest">Fetching Staff Records...</span>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -82,7 +82,7 @@ export default function AdminManagementPage() {
                   <button className="p-3 border-4 border-black bg-white hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_#111111] active:shadow-none"><Settings size={20} strokeWidth={4} /></button>
                 </div>
 
-                <div className="text-[10px] font-black text-black/40 mb-4 uppercase tracking-[0.2em] font-mono border-l-4 border-black pl-3">Privilege list</div>
+                <div className="text-[10px] font-black text-black/40 mb-4 uppercase tracking-[0.2em] font-mono border-l-4 border-black pl-3">Current Permissions</div>
                 <div className="flex flex-wrap gap-3">
                   {(rolePermissions[admin.role || 'admin'] || []).slice(0, 6).map(perm => (
                     <span key={perm} className="text-[9px] px-2 py-1 bg-black/5 border-2 border-black font-black text-black uppercase tracking-widest">{perm.replace(/_/g, ' ')}</span>
@@ -100,14 +100,14 @@ export default function AdminManagementPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
           className="bg-white border-4 border-black shadow-[16px_16px_0px_#111111] overflow-hidden">
           <div className="p-6 border-b-4 border-black bg-black text-white flex items-center justify-between">
-            <h3 className="text-xl font-black uppercase tracking-widest">Authorization Matrix</h3>
+            <h3 className="text-xl font-black uppercase tracking-widest">Permissions Registry</h3>
             <div className="text-[10px] font-black font-mono text-white/40 uppercase">System Integrity: 100%</div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-black border-collapse">
               <thead>
                 <tr className="border-b-4 border-black bg-black/5">
-                  <th className="text-left px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Permission Node</th>
+                  <th className="text-left px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Role / Module</th>
                   <th className="text-center px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black bg-[#d1ff4d]/20">Student</th>
                   <th className="text-center px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black bg-[#ffda4d]/20">Admin</th>
                   <th className="text-center px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono bg-[#b68cf2]/20">S-Admin</th>

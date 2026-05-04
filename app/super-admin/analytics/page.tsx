@@ -64,9 +64,9 @@ export default function SuperAdminAnalyticsPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Globe size={48} strokeWidth={4} className="text-black" /> Global analytics
+              <Globe size={48} strokeWidth={4} className="text-black" /> Platform Analytics
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Platform Wide Neural Net Performance [LIVE]</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Comprehensive Performance Data & User Metrics</p>
           </div>
           <div className="flex gap-4">
              <div className="bg-black text-[var(--primary)] border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
@@ -87,8 +87,8 @@ export default function SuperAdminAnalyticsPage() {
             <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
               className="bg-white border-4 border-black p-8 shadow-[16px_16px_0px_#111111]">
               <div className="flex items-center justify-between mb-10 border-b-4 border-black pb-4">
-                <h3 className="text-2xl font-black text-black uppercase tracking-tighter">Growth trajectory</h3>
-                <div className="text-[10px] font-black font-mono text-black/40 uppercase">Mode: Cumulative_Uplink</div>
+                <h3 className="text-2xl font-black text-black uppercase tracking-tighter">User Growth</h3>
+                <div className="text-[10px] font-black font-mono text-black/40 uppercase">Mode: Cumulative Users</div>
               </div>
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
@@ -128,7 +128,7 @@ export default function SuperAdminAnalyticsPage() {
               {/* Category Performance */}
               <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
                 className="bg-white border-4 border-black p-8 shadow-[12px_12px_0px_var(--primary)]">
-                <h3 className="text-xl font-black text-black uppercase tracking-widest mb-8 border-b-4 border-black pb-2">Cluster Performance</h3>
+                <h3 className="text-xl font-black text-black uppercase tracking-widest mb-8 border-b-4 border-black pb-2">Category Performance</h3>
                 <div className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={stats.categories} barSize={60}>
@@ -148,18 +148,18 @@ export default function SuperAdminAnalyticsPage() {
             <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
               className="bg-white border-4 border-black shadow-[16px_16px_0px_#111111] overflow-hidden">
               <div className="p-6 border-b-4 border-black bg-black text-white flex items-center justify-between">
-                <h3 className="text-xl font-black uppercase tracking-widest">Enterprise insights</h3>
-                <div className="text-[10px] font-black font-mono text-white/40 uppercase">Tracking: Top_Performers</div>
+                <h3 className="text-xl font-black uppercase tracking-widest">Company-Specific Data</h3>
+                <div className="text-[10px] font-black font-mono text-white/40 uppercase">Tracking: Top Performers</div>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-black border-collapse">
                   <thead>
                     <tr className="border-b-4 border-black bg-black/5">
-                      <th className="text-left px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Organization</th>
-                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Nodes</th>
-                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Avg Precision</th>
-                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Packages</th>
-                      <th className="text-center px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono">Efficiency</th>
+                      <th className="text-left px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Company</th>
+                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Total Students</th>
+                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Avg Score</th>
+                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Test Papers</th>
+                      <th className="text-center px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono">Overall Rating</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y-4 divide-black">
@@ -177,7 +177,7 @@ export default function SuperAdminAnalyticsPage() {
                             <div className="w-40 h-5 bg-black/10 border-4 border-black overflow-hidden group-hover:border-white transition-colors">
                               <div className="h-full border-r-4 border-black" style={{ background: c.color, width: `${c.avgScore}%` }} />
                             </div>
-                            <span className="text-[10px] font-black mt-2 font-mono" style={{ color: c.color }}>{c.avgScore}% PRECISION</span>
+                            <span className="text-[10px] font-black mt-2 font-mono" style={{ color: c.color }}>{c.avgScore}% SCORE</span>
                           </div>
                         </td>
                       </tr>

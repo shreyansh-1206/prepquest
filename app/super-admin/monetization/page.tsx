@@ -58,9 +58,9 @@ export default function MonetizationPage() {
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <DollarSign size={48} strokeWidth={4} className="text-black" /> Capital flow
+              <DollarSign size={48} strokeWidth={4} className="text-black" /> Revenue & Monetization
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Treasury Streams & Subscription Node [ACTIVE]</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Platform Earnings & Subscription Tiers</p>
           </div>
           <div className="flex gap-4">
              <div className="bg-black text-[var(--primary)] border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
@@ -104,7 +104,7 @@ export default function MonetizationPage() {
           >
             <div className="flex items-center justify-between mb-10 border-b-4 border-black pb-4">
               <h3 className="text-2xl font-black text-black flex items-center gap-4 uppercase tracking-tighter">
-                <TrendingUp size={32} strokeWidth={4} className="text-black" /> Growth vector
+                <TrendingUp size={32} strokeWidth={4} className="text-black" /> Revenue Growth
               </h3>
               <select className="bg-black text-white border-4 border-black text-[10px] font-black uppercase tracking-widest px-4 py-2 outline-none shadow-[4px_4px_0px_var(--primary)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] transition-all cursor-pointer">
                 <option>Last 6 Months</option>
@@ -128,7 +128,7 @@ export default function MonetizationPage() {
           {/* Subscription Tiers */}
           <div className="space-y-8">
             <h3 className="font-black text-xl flex items-center gap-4 uppercase tracking-tighter text-black border-b-4 border-black pb-2">
-              <Package size={24} strokeWidth={4} className="text-black" /> Tier efficiency
+              <Package size={24} strokeWidth={4} className="text-black" /> Subscription Tiers
             </h3>
             {tiers.map((tier, i) => (
               <motion.div 
@@ -143,7 +143,7 @@ export default function MonetizationPage() {
               >
                 {tier.popular && (
                   <div className="absolute -top-6 -right-6 px-4 py-2 bg-black border-4 border-black text-[10px] font-black text-[var(--primary)] shadow-[6px_6px_0px_#000] tracking-[0.2em] rotate-[10deg]">
-                    ELITE_TIER
+                    BEST VALUE
                   </div>
                 )}
                 <div className="flex justify-between items-start mb-6">
@@ -157,7 +157,7 @@ export default function MonetizationPage() {
                   <div className="flex-1 h-4 bg-black/5 border-4 border-black overflow-hidden group-hover:border-white transition-colors">
                     <div className="h-full bg-black group-hover:bg-white transition-colors" style={{ width: '70%' }} />
                   </div>
-                  <div className="text-[10px] text-black/60 group-hover:text-white/40 font-black font-mono uppercase">{tier.users} nodes</div>
+                  <div className="text-[10px] text-black/60 group-hover:text-white/40 font-black font-mono uppercase">{tier.users} users</div>
                 </div>
                 <div className="space-y-3 border-t-2 border-black/10 group-hover:border-white/10 pt-4">
                   {tier.features.slice(0, 2).map(f => (
@@ -178,17 +178,17 @@ export default function MonetizationPage() {
           className="bg-white border-4 border-black shadow-[16px_16px_0px_#111111] overflow-hidden"
         >
           <div className="p-6 border-b-4 border-black flex items-center justify-between bg-black text-white">
-            <h3 className="text-xl font-black uppercase tracking-widest">Recent Node Uplinks</h3>
-            <button className="text-[10px] font-black uppercase tracking-widest text-black bg-[var(--primary)] border-4 border-black px-4 py-2 shadow-[4px_4px_0px_#fff] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">Export_Stream</button>
+            <h3 className="text-xl font-black uppercase tracking-widest">Recent Transactions</h3>
+            <button className="text-[10px] font-black uppercase tracking-widest text-black bg-[var(--primary)] border-4 border-black px-4 py-2 shadow-[4px_4px_0px_#fff] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">Export CSV</button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-black border-collapse">
               <thead>
                 <tr className="border-b-4 border-black bg-black/5">
-                  <th className="text-left px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Origin Node</th>
-                  <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Protocol</th>
+                  <th className="text-left px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">User</th>
+                  <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Tier</th>
                   <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Timestamp</th>
-                  <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Volume</th>
+                  <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Amount</th>
                   <th className="text-center px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono">Status</th>
                 </tr>
               </thead>
