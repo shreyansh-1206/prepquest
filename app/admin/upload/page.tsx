@@ -155,10 +155,14 @@ export default function UploadPage() {
 
   return (
     <AdminLayout role="admin">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="max-w-5xl mx-auto space-y-8">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl font-bold flex items-center gap-2"><Sparkles size={20} className="text-cyan-400" /> AI Question Extractor</h1>
-          <p className="text-sm text-slate-400">Upload a PDF or DOCX file — AI will extract MCQs for your review</p>
+          <h1 className="text-4xl font-black uppercase tracking-tighter text-black flex items-center gap-3">
+            <Sparkles size={32} strokeWidth={4} /> AI Extraction Engine
+          </h1>
+          <p className="text-xs font-black font-mono text-black/40 mt-2 uppercase tracking-widest bg-black/5 inline-block px-3 py-1 border-2 border-black">
+            Status: <span className="text-black">Ready for ingestion</span>
+          </p>
         </motion.div>
 
         {/* Upload Area */}
@@ -169,17 +173,19 @@ export default function UploadPage() {
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={cn(
-              'glass-card p-12 text-center cursor-pointer border-2 border-dashed transition-all',
-              dragOver ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-white/10 hover:border-cyan-500/30 hover:bg-white/[0.02]'
+              'bg-white border-4 border-black p-16 text-center cursor-pointer shadow-[12px_12px_0px_#000] transition-all group',
+              dragOver ? 'bg-[var(--primary)] shadow-none translate-x-[4px] translate-y-[4px]' : 'hover:bg-black/5'
             )}
           >
             <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={handleFileChange} />
-            <Upload size={40} className="mx-auto text-slate-500 mb-4" />
-            <p className="text-sm font-medium text-slate-300 mb-1">Drop your file here, or click to browse</p>
-            <p className="text-xs text-slate-500">Supports PDF, DOCX, TXT — max 10MB</p>
+            <div className="w-20 h-20 bg-black border-4 border-black flex items-center justify-center mx-auto mb-6 shadow-[4px_4px_0px_var(--primary)] rotate-[-3deg] group-hover:rotate-0 transition-transform">
+              <Upload size={32} strokeWidth={4} className="text-white" />
+            </div>
+            <p className="text-lg font-black uppercase tracking-widest text-black mb-2">Initialize Data Feed</p>
+            <p className="text-xs font-black font-mono text-black/40 uppercase">Supports: PDF, DOCX, TXT · Limit: 10MB</p>
             {error && (
-              <div className="mt-4 flex items-center justify-center gap-2 text-rose-400 text-sm">
-                <AlertCircle size={16} /> {error}
+              <div className="mt-8 flex items-center justify-center gap-3 bg-[#ff6b6b] border-4 border-black p-4 text-white text-xs font-black uppercase tracking-widest shadow-[4px_4px_0px_#000]">
+                <AlertCircle size={20} strokeWidth={4} /> {error}
               </div>
             )}
           </motion.div>
@@ -187,93 +193,101 @@ export default function UploadPage() {
 
         {/* Processing State */}
         {(uploadState === 'uploading' || uploadState === 'extracting') && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-12 text-center">
-            <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }} className="inline-block mb-4">
-              <Loader2 size={40} className="text-cyan-400" />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white border-4 border-black p-20 text-center shadow-[12px_12px_0px_#000]">
+            <motion.div animate={{ rotate: 360, scale: [1, 1.1, 1] }} transition={{ rotate: { duration: 1, repeat: Infinity, ease: 'linear' }, scale: { duration: 2, repeat: Infinity } }} className="inline-block mb-8">
+              <Loader2 size={64} strokeWidth={4} className="text-black" />
             </motion.div>
-            <p className="font-semibold mb-1">{uploadState === 'uploading' ? 'Uploading file...' : '🤖 AI is extracting questions...'}</p>
-            <p className="text-sm text-slate-400">{currentFile}</p>
+            <h2 className="text-3xl font-black uppercase tracking-tighter mb-2">
+              {uploadState === 'uploading' ? 'Committing bits...' : 'Neural extraction active...'}
+            </h2>
+            <p className="text-xs font-black font-mono text-black/40 uppercase tracking-widest bg-black/5 inline-block px-4 py-2 border-2 border-black mb-4">File: {currentFile}</p>
             {uploadState === 'extracting' && (
-              <p className="text-xs text-slate-500 mt-2">This may take 10–30 seconds depending on document size</p>
+              <div className="max-w-xs mx-auto space-y-2 mt-4">
+                <div className="h-4 border-4 border-black bg-black/5 overflow-hidden">
+                  <motion.div className="h-full bg-[var(--primary)]" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 20, ease: 'linear' }} />
+                </div>
+                <p className="text-[10px] font-black uppercase text-black/40">AI is parsing syntax trees...</p>
+              </div>
             )}
           </motion.div>
         )}
 
         {/* Results */}
         {uploadState === 'done' && extractedQuestions.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
             {/* Summary Bar */}
-            <div className="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white border-4 border-black p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-[8px_8px_0px_#000]">
               <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 text-emerald-400">
-                  <CheckCircle size={16} />
-                  <span className="text-sm font-medium">{extractedQuestions.length} questions extracted from {currentFile}</span>
+                <div className="w-12 h-12 bg-[#d1ff4d] border-4 border-black flex items-center justify-center shadow-[4px_4px_0px_#000]">
+                  <CheckCircle size={24} strokeWidth={4} className="text-black" />
                 </div>
-                {savedCount > 0 && (
-                  <span className="text-xs text-cyan-400">✓ {savedCount} saved to Question Bank</span>
-                )}
+                <div>
+                  <div className="text-sm font-black uppercase tracking-tight">{extractedQuestions.length} Items Extracted</div>
+                  <div className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">Source: {currentFile}</div>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-3">
                 <button onClick={() => setSelected(new Set(extractedQuestions.filter(q => q.status === 'pending').map(q => q.id)))}
-                  className="text-xs text-slate-400 hover:text-white transition-colors px-3 py-1.5 bg-white/5 rounded-lg">Select All</button>
+                  className="px-4 py-2 border-4 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black/5 transition-all">Select All</button>
                 <button onClick={() => setSelected(new Set())}
-                  className="text-xs text-slate-400 hover:text-white transition-colors px-3 py-1.5 bg-white/5 rounded-lg">Clear</button>
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  className="px-4 py-2 border-4 border-black text-[10px] font-black uppercase tracking-widest hover:bg-black/5 transition-all">Clear</button>
+                <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                   onClick={handleApprove} disabled={saving || selected.size === 0}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-xs font-medium disabled:opacity-50">
-                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
+                  className="px-6 py-3 bg-black text-white border-4 border-black text-xs font-black uppercase tracking-widest disabled:opacity-50 shadow-[4px_4px_0px_#d1ff4d] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all flex items-center gap-2">
+                  {saving ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} strokeWidth={4} />}
                   Approve {selected.size} Selected
                 </motion.button>
                 <button onClick={() => { setUploadState('idle'); setExtractedQuestions([]); }}
-                  className="px-4 py-2 bg-white/5 text-slate-400 rounded-xl text-xs hover:bg-white/10 transition-all">
-                  Upload Another
+                  className="px-4 py-3 border-4 border-black bg-white hover:bg-black/5 text-xs font-black uppercase tracking-widest transition-all">
+                  New Feed
                 </button>
               </div>
             </div>
 
             {/* Question Cards */}
-            <div className="space-y-3">
+            <div className="space-y-4">
               {extractedQuestions.map((eq, i) => (
                 <motion.div key={eq.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-                  className={cn('glass-card overflow-hidden', eq.status === 'approved' && 'opacity-60')}>
-                  <div className="flex items-start gap-3 p-4">
+                  className={cn('bg-white border-4 border-black shadow-[6px_6px_0px_#000] overflow-hidden group transition-all', eq.status === 'approved' && 'opacity-40 grayscale')}>
+                  <div className="flex items-start gap-4 p-6">
                     {/* Checkbox */}
                     <button
                       onClick={() => eq.status === 'pending' && toggleSelect(eq.id)}
                       disabled={eq.status !== 'pending'}
-                      className={cn('w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all',
-                        eq.status === 'approved' ? 'bg-emerald-500 border-emerald-500' :
-                        selected.has(eq.id) ? 'bg-cyan-500 border-cyan-500' : 'border-white/20 hover:border-cyan-500/50'
+                      className={cn('w-8 h-8 border-4 border-black flex items-center justify-center flex-shrink-0 mt-0.5 transition-all shadow-[2px_2px_0px_#000]',
+                        eq.status === 'approved' ? 'bg-[#d1ff4d] border-black' :
+                        selected.has(eq.id) ? 'bg-[var(--primary)] border-black' : 'bg-white hover:bg-black/5'
                       )}
                     >
-                      {(selected.has(eq.id) || eq.status === 'approved') && <Check size={12} className="text-white" />}
+                      {(selected.has(eq.id) || eq.status === 'approved') && <Check size={18} strokeWidth={4} className="text-black" />}
                     </button>
 
                     {/* Content */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2 flex-wrap">
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${difColors[eq.question_data.difficulty] ?? 'bg-slate-500/15 text-slate-400'}`}>
+                      <div className="flex items-center gap-3 mb-3 flex-wrap">
+                        <span className={cn('text-[9px] px-2 py-1 border-2 border-black font-black uppercase shadow-[2px_2px_0px_#000]', 
+                          eq.question_data.difficulty === 'easy' ? 'bg-[#d1ff4d] text-black' : 
+                          eq.question_data.difficulty === 'medium' ? 'bg-[#ffda4d] text-black' : 'bg-[#ff6b6b] text-white')}>
                           {eq.question_data.difficulty}
                         </span>
-                        <span className="text-[10px] text-slate-500 capitalize">{eq.question_data.category}</span>
-                        <span className="text-[10px] text-slate-500">·</span>
-                        <span className="text-[10px] text-slate-500 capitalize">{eq.question_data.company}</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-black/40">{eq.question_data.category}</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-black/40">{eq.question_data.company}</span>
                         {eq.status === 'approved' && (
-                          <span className="text-[10px] text-emerald-400 flex items-center gap-0.5"><CheckCircle size={10} /> Saved</span>
+                          <span className="text-[10px] bg-black text-white px-2 py-1 font-black uppercase tracking-widest">Saved</span>
                         )}
                       </div>
-                      <p className="text-sm text-slate-200 leading-relaxed mb-2">{eq.question_data.text}</p>
+                      <p className="text-base font-black uppercase tracking-tight text-black leading-tight mb-4">{eq.question_data.text}</p>
 
                       {/* Options preview */}
-                      <div className="grid grid-cols-2 gap-1.5 mb-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                         {eq.question_data.options.map((opt, oi) => (
                           <div key={oi} className={cn(
-                            'text-xs px-3 py-1.5 rounded-lg',
+                            'text-xs font-black uppercase tracking-widest px-4 py-3 border-4 border-black transition-all',
                             oi === eq.question_data.correct_answer
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                              : 'bg-white/[0.03] text-slate-400'
+                              ? 'bg-[var(--primary)] shadow-[4px_4px_0px_#000]'
+                              : 'bg-white group-hover:bg-black/5'
                           )}>
-                            <span className="opacity-50 mr-1">{String.fromCharCode(65 + oi)}.</span> {opt}
+                            <span className="opacity-40 mr-2">{String.fromCharCode(65 + oi)}.</span> {opt}
                           </div>
                         ))}
                       </div>
@@ -281,8 +295,8 @@ export default function UploadPage() {
 
                     {/* Expand toggle */}
                     <button onClick={() => setExpanded(expanded === eq.id ? null : eq.id)}
-                      className="text-slate-500 hover:text-white transition-colors p-1">
-                      {expanded === eq.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      className="w-10 h-10 border-4 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]">
+                      {expanded === eq.id ? <ChevronUp size={20} strokeWidth={4} /> : <ChevronDown size={20} strokeWidth={4} />}
                     </button>
                   </div>
 
@@ -290,38 +304,41 @@ export default function UploadPage() {
                   <AnimatePresence>
                     {expanded === eq.id && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                        className="border-t border-white/5 p-4 space-y-3 bg-white/[0.01]">
-                        <p className="text-xs text-slate-500 font-medium">Edit before approving</p>
+                        className="border-t-4 border-black p-6 space-y-4 bg-black/5">
+                        <div className="flex items-center gap-2 mb-2">
+                          <AlertCircle size={14} strokeWidth={4} />
+                          <span className="text-[10px] font-black uppercase tracking-widest">Refinement Mode</span>
+                        </div>
                         <textarea value={eq.question_data.text} onChange={e => updateQuestion(eq.id, 'text', e.target.value)}
-                          rows={2} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-200 resize-none focus:outline-none focus:border-cyan-500/30" />
-                        <div className="grid grid-cols-2 gap-2">
+                          rows={3} className="w-full bg-white border-4 border-black p-4 text-sm font-black uppercase focus:outline-none focus:bg-[var(--primary)]" />
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                           <select value={eq.question_data.difficulty} onChange={e => updateQuestion(eq.id, 'difficulty', e.target.value)}
-                            className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-slate-400 focus:outline-none">
+                            className="p-3 bg-white border-4 border-black text-[10px] font-black uppercase focus:outline-none">
                             <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
                           </select>
                           <select value={eq.question_data.category} onChange={e => updateQuestion(eq.id, 'category', e.target.value)}
-                            className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-slate-400 focus:outline-none">
+                            className="p-3 bg-white border-4 border-black text-[10px] font-black uppercase focus:outline-none">
                             <option value="aptitude">Aptitude</option><option value="coding">Coding</option>
                             <option value="reasoning">Reasoning</option><option value="verbal">Verbal</option>
                             <option value="technical">Technical</option>
                           </select>
                           <select value={eq.question_data.company} onChange={e => updateQuestion(eq.id, 'company', e.target.value)}
-                            className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-slate-400 focus:outline-none">
+                            className="p-3 bg-white border-4 border-black text-[10px] font-black uppercase focus:outline-none">
                             <option value="general">General</option><option value="tcs">TCS</option>
                             <option value="amazon">Amazon</option><option value="infosys">Infosys</option>
                             <option value="google">Google</option><option value="wipro">Wipro</option>
                             <option value="microsoft">Microsoft</option>
                           </select>
                           <select value={eq.question_data.correct_answer} onChange={e => updateQuestion(eq.id, 'correct_answer', parseInt(e.target.value))}
-                            className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-slate-400 focus:outline-none">
+                            className="p-3 bg-white border-4 border-black text-[10px] font-black uppercase focus:outline-none">
                             {eq.question_data.options.map((_, oi) => (
-                              <option key={oi} value={oi}>Correct: Option {String.fromCharCode(65 + oi)}</option>
+                              <option key={oi} value={oi}>Key: {String.fromCharCode(65 + oi)}</option>
                             ))}
                           </select>
                         </div>
-                        {eq.question_data.explanation && (
+                        {eq.question_data.explanation !== undefined && (
                           <textarea value={eq.question_data.explanation} onChange={e => updateQuestion(eq.id, 'explanation', e.target.value)}
-                            rows={2} placeholder="Explanation..." className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-slate-400 resize-none focus:outline-none focus:border-cyan-500/30" />
+                            rows={2} placeholder="EXPLAIN THE LOGIC..." className="w-full bg-white border-4 border-black p-4 text-[10px] font-black uppercase focus:outline-none" />
                         )}
                       </motion.div>
                     )}
@@ -333,11 +350,11 @@ export default function UploadPage() {
         )}
 
         {uploadState === 'done' && extractedQuestions.length === 0 && (
-          <div className="glass-card p-12 text-center">
-            <XCircle size={40} className="mx-auto text-rose-400 mb-4" />
-            <p className="font-medium mb-1">No questions found</p>
-            <p className="text-sm text-slate-400 mb-4">The document didn&apos;t contain any recognizable MCQ format.</p>
-            <button onClick={() => setUploadState('idle')} className="px-4 py-2 bg-white/5 rounded-xl text-sm text-slate-400 hover:bg-white/10">Try Another File</button>
+          <div className="bg-white border-4 border-black p-20 text-center shadow-[12px_12px_0px_#ff6b6b]">
+            <XCircle size={64} strokeWidth={4} className="mx-auto text-[#ff6b6b] mb-6" />
+            <h2 className="text-3xl font-black uppercase tracking-tighter mb-2">Extraction Failed</h2>
+            <p className="text-xs font-black font-mono text-black/40 uppercase tracking-widest mb-8">No recognizable MCQs were detected in this stream.</p>
+            <button onClick={() => setUploadState('idle')} className="px-8 py-4 bg-black text-white border-4 border-black text-xs font-black uppercase tracking-widest hover:bg-[var(--primary)] hover:text-black transition-all">Retry Feed</button>
           </div>
         )}
       </div>

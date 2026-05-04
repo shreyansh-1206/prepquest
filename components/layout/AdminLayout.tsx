@@ -39,76 +39,79 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
   const pathname = usePathname();
   const navItems = role === 'super_admin' ? superAdminNav : adminNav;
   const roleLabel = role === 'super_admin' ? 'Super Admin' : 'Admin Panel';
-  const roleColor = role === 'super_admin' ? 'from-amber-500 to-rose-500' : 'from-cyan-500 to-blue-500';
 
   return (
     <div className="min-h-screen bg-[var(--bg-deep)]">
       {/* Sidebar */}
-      <aside className="hidden lg:flex flex-col w-60 h-screen bg-[var(--sidebar)] border-r-2 border-black fixed left-0 top-0 z-40 text-white">
+      <aside className="hidden lg:flex flex-col w-64 h-screen bg-[var(--sidebar)] border-r-4 border-black fixed left-0 top-0 z-40 text-white">
         {/* Logo */}
-        <div className="p-5 pb-3">
-          <Link href={role === 'super_admin' ? '/super-admin' : '/admin'} className="flex items-center gap-2.5">
-            <div className={`w-9 h-9 rounded-none bg-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#ffffff] flex items-center justify-center text-black font-bold text-sm`}>
+        <div className="p-6 pb-4">
+          <Link href={role === 'super_admin' ? '/super-admin' : '/admin'} className="flex items-center gap-3">
+            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-4 border-black shadow-[3px_3px_0px_#ffffff] flex items-center justify-center text-black font-black text-lg rotate-[-3deg]`}>
               {role === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <div>
-              <h1 className="text-sm font-bold text-[var(--primary)] uppercase tracking-tight">PrepQuest</h1>
-              <p className="text-[9px] text-white font-mono font-bold tracking-widest">{roleLabel}</p>
+              <h1 className="text-base font-black text-[var(--primary)] uppercase tracking-tighter leading-none">PrepQuest</h1>
+              <p className="text-[10px] text-white font-black font-mono tracking-widest uppercase mt-1 opacity-60">{roleLabel}</p>
             </div>
           </Link>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-4 space-y-1 mt-4 overflow-y-auto">
           {navItems.map(item => {
             const isActive = pathname === item.href || (item.href !== '/admin' && item.href !== '/super-admin' && pathname.startsWith(item.href));
             const Icon = item.icon;
             return (
               <Link key={item.href} href={item.href}
                 className={cn(
-                  'flex items-center gap-2.5 px-3 py-2.5 transition-all duration-200 relative text-sm border-l-4 border-transparent',
-                  isActive ? 'text-black bg-[var(--primary)] font-bold border-black' : 'text-white hover:text-[var(--primary)] hover:bg-white/5'
+                  'flex items-center gap-3 px-4 py-3.5 transition-all relative text-sm border-2 border-transparent',
+                  isActive 
+                    ? 'text-black bg-[var(--primary)] font-black border-black shadow-[4px_4px_0px_#ffffff] translate-x-[-2px] translate-y-[-2px]' 
+                    : 'text-white/70 hover:text-[var(--primary)] hover:bg-white/5 uppercase tracking-widest font-black text-[10px]'
                 )}>
-                <Icon size={16} strokeWidth={isActive ? 3 : 2} className="relative z-10" />
-                <span className="text-xs relative z-10">{item.label}</span>
+                <Icon size={18} strokeWidth={isActive ? 4 : 2} className="relative z-10" />
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
         {/* Footer */}
-        <div className="p-3 border-t-2 border-white/20 mt-auto bg-white/5">
-          <Link href="/dashboard" className="flex items-center gap-2 text-white/90 hover:text-[var(--primary)] transition-colors px-3 py-2">
-            <ChevronLeft size={14} strokeWidth={3} />
-            <span className="text-xs font-mono font-bold uppercase">Student View</span>
+        <div className="p-4 border-t-4 border-black mt-auto bg-black/40">
+          <Link href="/dashboard" className="flex items-center justify-center gap-3 bg-white text-black border-4 border-black px-4 py-3 hover:bg-[var(--primary)] transition-all font-black uppercase text-xs tracking-widest shadow-[4px_4px_0px_#ffffff] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+            <ChevronLeft size={16} strokeWidth={4} />
+            STUDENT VIEW
           </Link>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="lg:ml-60 min-h-screen">
+      <main className="lg:ml-64 min-h-screen">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-[var(--bg-deep)] border-b-2 border-black px-6 py-3 flex items-center justify-between text-black">
-          <div className="flex items-center gap-3 lg:hidden">
-            <div className={`w-8 h-8 rounded-none bg-[var(--primary)] border-2 border-black flex items-center justify-center text-black text-xs font-bold`}>
+        <header className="sticky top-0 z-30 bg-white border-b-4 border-black px-8 py-4 flex items-center justify-between text-black">
+          <div className="flex items-center gap-4 lg:hidden">
+            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-4 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center text-black font-black`}>
               {role === 'super_admin' ? '⚡' : '🛡️'}
             </div>
-            <span className="text-sm font-bold">{roleLabel}</span>
+            <span className="text-sm font-black uppercase tracking-widest">{roleLabel}</span>
           </div>
-          <div className="hidden lg:block text-sm text-black/60 font-bold font-mono">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
-          <div className="flex items-center gap-3">
-            <button className="w-8 h-8 rounded-none bg-white border-2 border-black flex items-center justify-center text-black hover:bg-[var(--primary)] transition-colors relative shadow-[2px_2px_0px_#111111]">
-              <Bell size={16} strokeWidth={3} />
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 border-2 border-black rounded-none bg-rose-500" />
+          <div className="hidden lg:block text-xs text-black font-black font-mono uppercase tracking-widest bg-black/5 px-4 py-2 border-2 border-black">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="w-11 h-11 bg-white border-4 border-black flex items-center justify-center text-black hover:bg-[var(--primary)] transition-colors relative shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+              <Bell size={20} strokeWidth={4} />
+              <span className="absolute -top-2 -right-2 w-6 h-6 border-4 border-black bg-[#ff6b6b] text-[10px] font-black flex items-center justify-center">3</span>
             </button>
-            <div className="w-8 h-8 rounded-none bg-black border-2 border-black flex items-center justify-center text-sm shadow-[2px_2px_0px_#111111]">
+            <div className="w-11 h-11 bg-black border-4 border-black flex items-center justify-center text-xl shadow-[4px_4px_0px_#d1ff4d] rotate-[3deg]">
               {role === 'super_admin' ? '👑' : '🛡️'}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <div className="p-4 md:p-6">{children}</div>
+        <div className="p-6 lg:p-10">{children}</div>
       </main>
     </div>
   );

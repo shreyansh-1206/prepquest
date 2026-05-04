@@ -52,12 +52,9 @@ export async function POST(req: NextRequest) {
     const buffer = Buffer.from(arrayBuffer);
     let textContent = '';
 
-    console.log(`Starting extraction for file: ${file.name}, size: ${buffer.length} bytes`);
-
     let responseText = '';
 
     if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-      console.log('Processing as PDF...');
       if (typeof global.DOMMatrix === 'undefined') {
         (global as any).DOMMatrix = class DOMMatrix {
           a=1; b=0; c=0; d=1; e=0; f=0;
@@ -82,20 +79,16 @@ export async function POST(req: NextRequest) {
           pdfParser.parseBuffer(buffer);
         });
 
-        console.log(`PDF text extraction complete. Characters: ${textContent?.length}`);
       } catch (pdfError: any) {
         console.error('PDF extraction error:', pdfError);
         return NextResponse.json({ error: `PDF extraction failed: ${pdfError.message}` }, { status: 500 });
       }
     } else {
       if (file.name.endsWith('.docx')) {
-        console.log('Processing as DOCX...');
         const mammoth = await import('mammoth');
         const result = await mammoth.extractRawText({ buffer });
         textContent = result.value;
-        console.log(`DOCX text extraction complete. Characters: ${textContent.length}`);
       } else {
-        console.log('Processing as plain text...');
         textContent = buffer.toString('utf-8');
       }
     }

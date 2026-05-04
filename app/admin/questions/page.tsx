@@ -104,16 +104,20 @@ export default function QuestionBankPage() {
 
   return (
     <AdminLayout role="admin">
-      <div className="max-w-7xl mx-auto space-y-5">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold flex items-center gap-2"><BookOpen size={20} className="text-cyan-400" /> Question Bank</h1>
-            <p className="text-sm text-slate-400">{totalCount} questions total</p>
+            <h1 className="text-4xl font-black uppercase tracking-tighter text-black flex items-center gap-3">
+              <BookOpen size={32} strokeWidth={4} /> Question Bank
+            </h1>
+            <p className="text-xs font-black font-mono text-black/40 mt-2 uppercase tracking-widest bg-black/5 inline-block px-3 py-1 border-2 border-black">
+              Inventory: <span className="text-black">{totalCount}</span> validated items
+            </p>
           </div>
-          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
             onClick={openAdd}
-            className="flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-sm font-medium">
-            <Plus size={16} /> Add Question
+            className="flex items-center justify-center gap-2 px-6 py-4 bg-[var(--primary)] border-4 border-black text-black text-xs font-black uppercase tracking-widest shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
+            <Plus size={18} strokeWidth={4} /> Add Question
           </motion.button>
         </motion.div>
 
@@ -121,106 +125,94 @@ export default function QuestionBankPage() {
         <AnimatePresence>
           {showForm && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/80 backdrop-blur-sm"
               onClick={closeForm}>
-              <motion.div initial={{ scale: 0.95, y: 10 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95 }}
-                onClick={e => e.stopPropagation()} className="glass-card p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between mb-5">
-                  <h3 className="font-semibold">{editingId ? 'Edit Question' : 'Add New Question'}</h3>
-                  <button onClick={closeForm} className="text-slate-500 hover:text-white"><X size={18} /></button>
+              <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }}
+                onClick={e => e.stopPropagation()} className="bg-white border-4 border-black p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-[12px_12px_0px_#000]">
+                <div className="flex items-center justify-between mb-8 border-b-4 border-black pb-4">
+                  <h3 className="text-xl font-black uppercase tracking-widest">{editingId ? 'Edit Question' : 'Add New Question'}</h3>
+                  <button onClick={closeForm} className="w-10 h-10 border-4 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all"><X size={20} strokeWidth={4} /></button>
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-2 p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-sm mb-4">
-                    <AlertCircle size={14} /> {error}
+                  <div className="flex items-center gap-3 p-4 bg-[#ff6b6b] border-4 border-black text-white text-xs font-black uppercase tracking-widest mb-6 shadow-[4px_4px_0px_#000]">
+                    <AlertCircle size={18} strokeWidth={4} /> {error}
                   </div>
                 )}
 
-                <div className="space-y-4">
+                <div className="space-y-6">
                   <div>
-                    <label className="text-xs text-slate-400 mb-1.5 block">Question *</label>
-                    <textarea value={form.text} onChange={e => setForm(f => ({ ...f, text: e.target.value }))} rows={3}
-                      placeholder="Enter the question..."
-                      className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/30 resize-none" />
+                    <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 block">Question Text *</label>
+                    <textarea value={form.text} onChange={e => setForm(f => ({ ...f, text: e.target.value }))} rows={4}
+                      placeholder="ENTER THE QUESTION..."
+                      className="w-full px-4 py-3 bg-white border-4 border-black text-sm font-black text-black placeholder:text-black/20 focus:outline-none focus:bg-[var(--primary)] transition-all uppercase" />
                   </div>
 
                   <div>
-                    <label className="text-xs text-slate-400 mb-1.5 block">Options (select the correct one)</label>
-                    <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-3 block">Options & Key</label>
+                    <div className="space-y-3">
                       {form.options.map((opt, oi) => (
-                        <div key={oi} className="flex items-center gap-2">
+                        <div key={oi} className="flex items-center gap-3">
                           <button onClick={() => setForm(f => ({ ...f, correct_answer: oi }))}
-                            className={cn('w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all',
-                              form.correct_answer === oi ? 'bg-emerald-500 border-emerald-500' : 'border-white/20 hover:border-emerald-500/50')}>
-                            {form.correct_answer === oi && <Check size={12} className="text-white" />}
+                            className={cn('w-10 h-10 border-4 border-black flex items-center justify-center transition-all shadow-[2px_2px_0px_#000]',
+                              form.correct_answer === oi ? 'bg-[var(--primary)]' : 'bg-white hover:bg-black/5')}>
+                            {form.correct_answer === oi && <Check size={20} strokeWidth={4} className="text-black" />}
                           </button>
                           <input value={opt} onChange={e => setOption(oi, e.target.value)}
-                            placeholder={`Option ${String.fromCharCode(65 + oi)}`}
-                            className={cn('flex-1 px-3 py-2 bg-white/5 border rounded-lg text-sm text-white placeholder:text-slate-500 focus:outline-none',
-                              form.correct_answer === oi ? 'border-emerald-500/40 focus:border-emerald-500/60' : 'border-white/10 focus:border-cyan-500/30')} />
+                            placeholder={`OPTION ${String.fromCharCode(65 + oi)}`}
+                            className={cn('flex-1 px-4 py-3 bg-white border-4 border-black text-sm font-black uppercase placeholder:text-black/20 focus:outline-none transition-all',
+                              form.correct_answer === oi ? 'bg-[var(--primary)]' : '')} />
                         </div>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-xs text-slate-400 mb-1.5 block">Explanation (optional)</label>
+                    <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 block">Explanation (Strategic Context)</label>
                     <textarea value={form.explanation} onChange={e => setForm(f => ({ ...f, explanation: e.target.value }))} rows={2}
-                      placeholder="Explain why the correct answer is correct..."
-                      className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-slate-300 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/30 resize-none" />
+                      placeholder="WHY IS THIS THE CORRECT CHOICE?"
+                      className="w-full px-4 py-3 bg-white border-4 border-black text-xs font-black text-black placeholder:text-black/20 focus:outline-none focus:bg-black/5 transition-all uppercase" />
                   </div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {[
+                      { label: 'Difficulty', key: 'difficulty', opts: ['easy', 'medium', 'hard'] },
+                      { label: 'Category', key: 'category', opts: ['aptitude', 'coding', 'reasoning', 'verbal', 'technical'] },
+                      { label: 'Company', key: 'company', opts: ['general', 'tcs', 'amazon', 'infosys', 'google'] },
+                    ].map(field => (
+                      <div key={field.key}>
+                        <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">{field.label}</label>
+                        <select value={(form as any)[field.key]} onChange={e => setForm(f => ({ ...f, [field.key]: e.target.value }))}
+                          className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black uppercase tracking-widest focus:outline-none focus:bg-[var(--primary)] transition-all">
+                          {field.opts.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                      </div>
+                    ))}
                     <div>
-                      <label className="text-xs text-slate-400 mb-1 block">Difficulty</label>
-                      <select value={form.difficulty} onChange={e => setForm(f => ({ ...f, difficulty: e.target.value as any }))}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-400 focus:outline-none">
-                        <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-xs text-slate-400 mb-1 block">Category</label>
-                      <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-400 focus:outline-none">
-                        <option value="aptitude">Aptitude</option><option value="coding">Coding</option>
-                        <option value="reasoning">Reasoning</option><option value="verbal">Verbal</option>
-                        <option value="technical">Technical</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-xs text-slate-400 mb-1 block">Company</label>
-                      <select value={form.company} onChange={e => setForm(f => ({ ...f, company: e.target.value }))}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-400 focus:outline-none">
-                        <option value="general">General</option><option value="tcs">TCS</option>
-                        <option value="amazon">Amazon</option><option value="infosys">Infosys</option>
-                        <option value="google">Google</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-xs text-slate-400 mb-1 block">XP Reward</label>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">XP Reward</label>
                       <input type="number" value={form.xp_reward} onChange={e => setForm(f => ({ ...f, xp_reward: +e.target.value }))}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none" />
+                        className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black focus:outline-none focus:bg-[var(--primary)]" />
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 mb-1 block">Coin Reward</label>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">Coin Reward</label>
                       <input type="number" value={form.coin_reward} onChange={e => setForm(f => ({ ...f, coin_reward: +e.target.value }))}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none" />
+                        className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black focus:outline-none focus:bg-[var(--primary)]" />
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 mb-1 block">Status</label>
+                      <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">Status</label>
                       <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value as any }))}
-                        className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-slate-400 focus:outline-none">
+                        className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black uppercase tracking-widest focus:outline-none focus:bg-[var(--primary)] transition-all">
                         <option value="draft">Draft</option><option value="active">Active</option>
                       </select>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex gap-2 mt-6">
-                  <button onClick={closeForm} className="flex-1 py-2.5 bg-white/5 rounded-xl text-sm text-slate-400">Cancel</button>
+                <div className="flex flex-col sm:flex-row gap-4 mt-10">
+                  <button onClick={closeForm} className="flex-1 py-4 border-4 border-black text-xs font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all">Cancel</button>
                   <button onClick={handleSave} disabled={saving}
-                    className="flex-1 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-sm font-medium disabled:opacity-60 flex items-center justify-center gap-2">
-                    {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Question'}
+                    className="flex-1 py-4 bg-black text-white border-4 border-black text-xs font-black uppercase tracking-widest disabled:opacity-60 flex items-center justify-center gap-2 hover:bg-[var(--primary)] hover:text-black transition-all shadow-[6px_6px_0px_var(--primary)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                    {saving ? 'Processing...' : editingId ? 'Update Record' : 'Commit to Database'}
                   </button>
                 </div>
               </motion.div>
@@ -228,68 +220,82 @@ export default function QuestionBankPage() {
           )}
         </AnimatePresence>
 
-        {/* List & Filters */}
-        <div className="flex flex-wrap gap-3 items-center">
-          <div className="flex-1 min-w-[200px] relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+        {/* Search & Filters */}
+        <div className="flex flex-col lg:flex-row gap-4 items-stretch">
+          <div className="flex-1 relative">
+            <Search size={20} strokeWidth={4} className="absolute left-4 top-1/2 -translate-y-1/2 text-black" />
             <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search questions..." className="w-full pl-9 pr-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm text-white outline-none focus:border-cyan-500/30" />
+              placeholder="SEARCH THE QUESTION REPOSITORY..." 
+              className="w-full pl-12 pr-6 py-4 bg-white border-4 border-black text-xs font-black uppercase tracking-widest placeholder:text-black/30 outline-none focus:bg-[var(--primary)] shadow-[4px_4px_0px_#000] transition-all" />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {['all', 'active', 'draft'].map(f => (
               <button key={f} onClick={() => setFilterStatus(f)}
-                className={cn('px-3 py-2 rounded-lg text-[10px] font-medium capitalize', 
-                  filterStatus === f ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' : 'bg-white/5 text-slate-400')}>
+                className={cn('px-4 py-2 border-4 border-black text-[10px] font-black uppercase tracking-widest transition-all shadow-[3px_3px_0px_#000]', 
+                  filterStatus === f ? 'bg-black text-white shadow-none translate-x-[2px] translate-y-[2px]' : 'bg-white hover:bg-black/5')}>
                 {f}
               </button>
             ))}
+            <button onClick={loadQuestions} className="p-3 border-4 border-black bg-white hover:bg-black hover:text-white transition-all shadow-[3px_3px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+              <RefreshCcw size={18} strokeWidth={4} className={loading ? 'animate-spin' : ''} />
+            </button>
           </div>
-          <button onClick={loadQuestions} className="p-2.5 bg-white/5 rounded-xl text-slate-400 hover:text-white">
-            <RefreshCcw size={14} className={loading ? 'animate-spin' : ''} />
-          </button>
         </div>
 
-        <div className="glass-card overflow-hidden">
+        {/* Table Container */}
+        <div className="bg-white border-4 border-black shadow-[8px_8px_0px_#000] overflow-hidden">
           {loading ? (
-            <div className="p-12 text-center"><div className="w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto" /></div>
+            <div className="p-24 text-center">
+              <div className="w-12 h-12 border-8 border-black border-t-[var(--primary)] animate-spin mx-auto mb-4" />
+              <p className="text-xs font-black uppercase tracking-widest text-black/40">Synchronizing data...</p>
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
+              <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/5 text-[10px] text-slate-500 font-medium uppercase tracking-wider">
-                    <th className="px-4 py-3">Question</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Difficulty</th>
-                    <th className="px-4 py-3">Company</th>
-                    <th className="px-4 py-3">Rewards</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Actions</th>
+                  <tr className="bg-black text-white text-[10px] font-black uppercase tracking-widest">
+                    <th className="px-6 py-4 border-r-2 border-white/20">Item Description</th>
+                    <th className="px-6 py-4 border-r-2 border-white/20">Classification</th>
+                    <th className="px-6 py-4 border-r-2 border-white/20">Intensity</th>
+                    <th className="px-6 py-4 border-r-2 border-white/20">Entity</th>
+                    <th className="px-6 py-4 border-r-2 border-white/20">Value</th>
+                    <th className="px-6 py-4 border-r-2 border-white/20">Status</th>
+                    <th className="px-6 py-4">Action</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="font-black font-mono">
                   {questions.map((q, i) => (
-                    <tr key={q.id} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
-                      <td className="px-4 py-3 max-w-[300px] truncate text-slate-300 text-xs">{q.text}</td>
-                      <td className="px-4 py-3 capitalize text-slate-400 text-xs">{q.category}</td>
-                      <td className="px-4 py-3">
-                        <span className={cn('text-[10px] px-2 py-0.5 rounded-full capitalize', DIFFICULTY_COLORS[q.difficulty].bg, DIFFICULTY_COLORS[q.difficulty].text)}>
+                    <tr key={q.id} className="border-b-4 border-black hover:bg-black/5 transition-all group">
+                      <td className="px-6 py-5 max-w-[320px] truncate uppercase tracking-tight text-black">{q.text}</td>
+                      <td className="px-6 py-5 capitalize text-black/60 tracking-widest">{q.category}</td>
+                      <td className="px-6 py-5">
+                        <span className={cn('text-[9px] px-2 py-1 border-2 border-black font-black uppercase shadow-[2px_2px_0px_#000]', 
+                          q.difficulty === 'easy' ? 'bg-[#d1ff4d] text-black' : 
+                          q.difficulty === 'medium' ? 'bg-[#ffda4d] text-black' : 'bg-[#ff6b6b] text-white')}>
                           {q.difficulty}
                         </span>
                       </td>
-                      <td className="px-4 py-3 capitalize text-slate-400 text-xs">{q.company}</td>
-                      <td className="px-4 py-3">
-                        <span className="text-[10px] text-purple-400">+{q.xp_reward}XP</span>
-                        <span className="text-[10px] text-yellow-400 ml-2">+{q.coin_reward}🪙</span>
+                      <td className="px-6 py-5 uppercase tracking-widest text-black/60">{q.company}</td>
+                      <td className="px-6 py-5">
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[10px] text-purple-600">+{q.xp_reward} XP</span>
+                          <span className="text-[10px] text-amber-500">+{q.coin_reward} COINS</span>
+                        </div>
                       </td>
-                      <td className="px-4 py-3 capitalize">
-                        <span className={cn('text-[10px] px-2 py-0.5 rounded-full', q.status === 'active' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400')}>
+                      <td className="px-6 py-5">
+                        <span className={cn('text-[9px] px-2 py-1 border-2 border-black font-black uppercase shadow-[2px_2px_0px_#000]', 
+                          q.status === 'active' ? 'bg-[var(--primary)] text-black' : 'bg-black text-white')}>
                           {q.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-1">
-                          <button onClick={() => openEdit(q)} className="p-1.5 hover:bg-white/5 text-slate-500 hover:text-cyan-400"><Edit size={13} /></button>
-                          <button onClick={() => setDeleteConfirm(q.id)} className="p-1.5 hover:bg-white/5 text-slate-500 hover:text-rose-400"><Trash2 size={13} /></button>
+                      <td className="px-6 py-5">
+                        <div className="flex gap-2">
+                          <button onClick={() => openEdit(q)} className="w-8 h-8 border-4 border-black flex items-center justify-center hover:bg-[var(--primary)] transition-all shadow-[2px_2px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]">
+                            <Edit size={14} strokeWidth={4} />
+                          </button>
+                          <button onClick={() => setDeleteConfirm(q.id)} className="w-8 h-8 border-4 border-black flex items-center justify-center hover:bg-[#ff6b6b] hover:text-white transition-all shadow-[2px_2px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]">
+                            <Trash2 size={14} strokeWidth={4} />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -303,13 +309,17 @@ export default function QuestionBankPage() {
 
       <AnimatePresence>
         {deleteConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card p-6 max-w-sm text-center">
-              <h3 className="font-bold mb-2">Delete Question?</h3>
-              <p className="text-sm text-slate-400 mb-6">This action cannot be undone.</p>
-              <div className="flex gap-2">
-                <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2 bg-white/5 rounded-lg text-sm">Cancel</button>
-                <button onClick={() => handleDelete(deleteConfirm)} className="flex-1 py-2 bg-rose-500/20 text-rose-400 rounded-lg text-sm">Delete</button>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }}
+              className="bg-white border-8 border-black p-10 max-w-md text-center shadow-[16px_16px_0px_#ff6b6b]">
+              <div className="w-16 h-16 bg-[#ff6b6b] border-4 border-black flex items-center justify-center mx-auto mb-6 rotate-[5deg] shadow-[4px_4px_0px_#000]">
+                <AlertCircle size={32} strokeWidth={4} className="text-white" />
+              </div>
+              <h3 className="text-2xl font-black uppercase tracking-tighter mb-3 text-black">Wipe Record?</h3>
+              <p className="text-xs font-black font-mono text-black/40 mb-8 uppercase tracking-widest">This item will be permanently purged from the question bank. Proceed with extreme caution.</p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-4 border-4 border-black text-xs font-black uppercase tracking-widest hover:bg-black/5 transition-all">Abort</button>
+                <button onClick={() => handleDelete(deleteConfirm)} className="flex-1 py-4 bg-[#ff6b6b] text-white border-4 border-black text-xs font-black uppercase tracking-widest shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">Confirm Purge</button>
               </div>
             </motion.div>
           </div>

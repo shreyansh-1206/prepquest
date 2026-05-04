@@ -51,62 +51,62 @@ export default function SuperAdminPage() {
 
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="max-w-7xl mx-auto space-y-8">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-bold font-display text-black flex items-center gap-2">
-            <Crown size={24} className="text-black" strokeWidth={3} /> Platform Overview
+          <h1 className="text-4xl font-black font-display text-black flex items-center gap-3 uppercase tracking-tighter">
+            <Crown size={32} className="text-black" strokeWidth={4} /> Platform Overview
           </h1>
-          <p className="text-sm font-bold font-mono text-black/60 mt-1">Enterprise control center — real-time data</p>
+          <p className="text-xs font-black font-mono text-black/40 mt-2 uppercase tracking-widest bg-black/5 inline-block px-3 py-1 border-2 border-black">Enterprise control center — real-time data feeds</p>
         </motion.div>
 
         {loading ? (
-          <div className="flex justify-center p-20"><Loader2 className="animate-spin text-black" size={40} /></div>
+          <div className="flex justify-center p-32"><Loader2 className="animate-spin text-black" size={48} strokeWidth={4} /></div>
         ) : (
           <>
             {/* 4 KPIs */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
               {kpis.map((kpi, i) => (
                 <motion.div key={kpi.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 + i * 0.05 }}
-                  className="bg-white border-2 border-black p-5 hover:bg-[var(--primary)] shadow-[4px_4px_0px_#111111] transition-all">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="p-2 border-2 border-black bg-white shadow-[2px_2px_0px_#111111] rounded-none">{kpi.icon}</div>
+                  className="bg-white border-4 border-black p-6 hover:bg-[var(--primary)] shadow-[8px_8px_0px_#111111] transition-all group hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[10px_10px_0px_#111111]">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="p-3 border-4 border-black bg-white shadow-[4px_4px_0px_#111111] group-hover:shadow-none transition-all">{kpi.icon}</div>
                   </div>
-                  <div className="text-3xl font-display font-bold mb-1 text-black">{kpi.value.toLocaleString()}</div>
-                  <div className="text-xs text-black/60 font-bold uppercase tracking-wider font-mono">{kpi.label}</div>
+                  <div className="text-4xl font-black font-mono mb-1 text-black tracking-tighter">{kpi.value.toLocaleString()}</div>
+                  <div className="text-[10px] text-black/60 font-black uppercase tracking-widest font-mono">{kpi.label}</div>
                 </motion.div>
               ))}
             </div>
 
             {/* Content Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white border-2 border-black p-6 shadow-[4px_4px_0px_#111111]">
-                <h3 className="text-base font-bold text-black mb-4 flex items-center gap-2">
-                  <BookOpen size={18} strokeWidth={3} className="text-black" /> Content & Questions
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
+                <h3 className="text-xl font-black text-black mb-6 flex items-center gap-3 uppercase tracking-tight">
+                  <BookOpen size={24} strokeWidth={4} className="text-black" /> Content & Questions
                 </h3>
-                <p className="text-sm font-bold font-mono text-black/60 mb-4">
-                  Currently managing <span className="bg-[var(--primary)] text-black px-1 border border-black">{stats.totalQuestions}</span> questions across <span className="bg-[var(--secondary)] text-black px-1 border border-black">{stats.activeQuizzes}</span> active quizzes.
+                <p className="text-sm font-black font-mono text-black/60 mb-8 leading-relaxed uppercase">
+                  Currently managing <span className="bg-[var(--primary)] text-black px-2 py-0.5 border-2 border-black shadow-[2px_2px_0px_#000]">{stats.totalQuestions}</span> questions across <span className="bg-[var(--secondary)] text-black px-2 py-0.5 border-2 border-black shadow-[2px_2px_0px_#000]">{stats.activeQuizzes}</span> active quizzes.
                 </p>
-                <div className="flex gap-3">
-                  <Link href="/super-admin/content/create-quiz" className="px-4 py-2 bg-black text-[var(--primary)] border-2 border-black rounded-none text-xs font-bold hover:bg-[var(--primary)] hover:text-black transition-all shadow-[2px_2px_0px_#ffffff]">
+                <div className="flex flex-wrap gap-4">
+                  <Link href="/super-admin/content/create-quiz" className="px-6 py-3 bg-black text-[var(--primary)] border-4 border-black rounded-none text-xs font-black hover:bg-[var(--primary)] hover:text-black transition-all shadow-[4px_4px_0px_#d1ff4d] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] uppercase tracking-widest">
                     Create New Quiz
                   </Link>
-                  <Link href="/super-admin/content" className="px-4 py-2 bg-white text-black border-2 border-black rounded-none text-xs font-bold hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_#111111]">
+                  <Link href="/super-admin/content" className="px-6 py-3 bg-white text-black border-4 border-black rounded-none text-xs font-black hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_#111111] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] uppercase tracking-widest">
                     Manage Content
                   </Link>
                 </div>
               </div>
 
-              <div className="bg-white border-2 border-black p-6 shadow-[4px_4px_0px_#111111]">
-                <h3 className="text-base font-bold text-black mb-4 flex items-center gap-2">
-                  <Shield size={18} strokeWidth={3} className="text-black" /> Platform Access
+              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
+                <h3 className="text-xl font-black text-black mb-6 flex items-center gap-3 uppercase tracking-tight">
+                  <Shield size={24} strokeWidth={4} className="text-black" /> Platform Access
                 </h3>
-                <p className="text-sm font-bold font-mono text-black/60 mb-4">
-                  There are {stats.adminUsers} administrative users. You can grant or revoke access in the admin management section.
+                <p className="text-sm font-black font-mono text-black/60 mb-8 leading-relaxed uppercase">
+                  There are <span className="text-black font-black underline decoration-4 decoration-[var(--primary)] underline-offset-4">{stats.adminUsers} administrative users</span>. You can grant or revoke access in the admin management section.
                 </p>
-                <div className="flex gap-3">
-                  <Link href="/super-admin/admins" className="px-4 py-2 bg-[var(--primary)] text-black border-2 border-black rounded-none text-xs font-bold hover:bg-black hover:text-[var(--primary)] transition-all shadow-[2px_2px_0px_#111111]">
+                <div className="flex gap-4">
+                  <Link href="/super-admin/admins" className="px-6 py-3 bg-[var(--primary)] text-black border-4 border-black rounded-none text-xs font-black hover:bg-black hover:text-[var(--primary)] transition-all shadow-[4px_4px_0px_#111111] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] uppercase tracking-widest">
                     Manage Admins
                   </Link>
                 </div>
@@ -114,20 +114,20 @@ export default function SuperAdminPage() {
             </div>
 
             {/* Quick Links */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                {[
                 { label: 'User Analytics', href: '/super-admin/analytics', icon: Users, color: '#b68cf2' },
-                { label: 'System Settings', href: '/super-admin/settings', icon: Activity, color: '#ff6b6b' },
+                { label: 'System Settings', href: '/super-admin/settings', icon: Settings, color: '#ff6b6b' },
                 { label: 'Audit Logs', href: '/super-admin/analytics', icon: Activity, color: '#d1ff4d' },
               ].map((item, i) => (
-                <Link key={item.label} href={item.href} className="bg-white border-2 border-black p-4 flex items-center justify-between group hover:bg-[var(--primary)] shadow-[2px_2px_0px_#111111] transition-all">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 border-2 border-black bg-white" style={{ background: item.color }}>
-                      <item.icon size={16} strokeWidth={3} className="text-black" />
+                <Link key={item.label} href={item.href} className="bg-white border-4 border-black p-5 flex items-center justify-between group hover:bg-[var(--primary)] shadow-[4px_4px_0px_#111111] transition-all hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+                  <div className="flex items-center gap-4">
+                    <div className="p-2.5 border-4 border-black bg-white shadow-[3px_3px_0px_#000] group-hover:shadow-none transition-all" style={{ background: item.color }}>
+                      <item.icon size={20} strokeWidth={4} className="text-black" />
                     </div>
-                    <span className="text-sm font-bold text-black">{item.label}</span>
+                    <span className="text-xs font-black text-black uppercase tracking-widest">{item.label}</span>
                   </div>
-                  <ChevronRight size={14} strokeWidth={3} className="text-black opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                  <ChevronRight size={18} strokeWidth={4} className="text-black opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                 </Link>
               ))}
             </div>
