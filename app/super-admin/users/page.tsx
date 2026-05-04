@@ -255,7 +255,7 @@ export default function SuperAdminUsersPage() {
                       </div>
                     </div>
 
-                    </div>
+
 
                     <div className="pt-8 border-t-4 border-black">
                       <h4 className="text-[11px] font-black text-black uppercase tracking-[0.25em] mb-6 border-b-4 border-black pb-2 flex items-center gap-2">
