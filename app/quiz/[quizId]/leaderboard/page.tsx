@@ -23,6 +23,7 @@ type Attempt = {
 
 export default function StudentLeaderboardPage() {
   const { quizId } = useParams();
+  const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
   const [quiz, setQuiz] = useState<any>(null);
@@ -52,36 +53,53 @@ export default function StudentLeaderboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#080915] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500" />
+      <div className="min-h-screen bg-[#f0ffd4] flex items-center justify-center">
+        <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }}>
+          <Trophy size={48} strokeWidth={4} className="text-black" />
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#080915] text-white p-4 md:p-8">
-      <div className="max-w-3xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[#f0ffd4] text-black p-4 md:p-12 font-mono">
+      <div className="max-w-4xl mx-auto space-y-12">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <Link href={`/quiz/${quizId}`} className="p-2 bg-white/5 rounded-xl text-slate-400 hover:text-white transition-colors">
-            <ArrowLeft size={20} />
-          </Link>
-          <div className="text-center">
-            <h1 className="text-xl font-bold">{quiz?.title} Leaderboard</h1>
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Global Rankings</p>
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b-8 border-black pb-8">
+          <div className="flex items-center gap-6">
+            <button 
+              onClick={() => router.back()} 
+              className="p-4 bg-white border-4 border-black shadow-[6px_6px_0px_#000] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+            >
+              <ArrowLeft size={24} strokeWidth={4} />
+            </button>
+            <div>
+              <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter leading-none">{quiz?.title}</h1>
+              <div className="flex items-center gap-3 mt-2">
+                <span className="bg-black text-white px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em]">Live rankings</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-black/40">[SYNCHRONIZED]</span>
+              </div>
+            </div>
           </div>
-          <div className="w-10" /> {/* Spacer */}
+          <div className="bg-white border-4 border-black px-8 py-4 shadow-[8px_8px_0px_#000] flex flex-col items-center">
+            <span className="text-[10px] font-black uppercase text-black/40 mb-1 leading-none">Participants</span>
+            <span className="text-2xl font-black uppercase leading-none">{attempts.length}</span>
+          </div>
         </div>
 
         {/* Podium for Top 3 */}
-        {attempts.length >= 3 && (
-          <div className="flex items-end justify-center gap-2 md:gap-4 mb-12 h-48">
+        {attempts.length >= 1 && (
+          <div className="flex items-end justify-center gap-0 md:gap-4 mb-16 pt-12">
             {/* 2nd Place */}
-            <PodiumItem attempt={attempts[1]} rank={2} height="h-32" color="bg-slate-400" delay={0.1} />
+            {attempts.length >= 2 && (
+              <PodiumItem attempt={attempts[1]} rank={2} height="h-48" color="#b68cf2" delay={0.1} />
+            )}
             {/* 1st Place */}
-            <PodiumItem attempt={attempts[0]} rank={1} height="h-40" color="bg-amber-400" delay={0} />
+            <PodiumItem attempt={attempts[0]} rank={1} height="h-64" color="#d1ff4d" delay={0} />
             {/* 3rd Place */}
-            <PodiumItem attempt={attempts[2]} rank={3} height="h-28" color="bg-orange-400" delay={0.2} />
+            {attempts.length >= 3 && (
+              <PodiumItem attempt={attempts[2]} rank={3} height="h-32" color="#ffda4d" delay={0.2} />
+            )}
           </div>
         )}
 
@@ -89,45 +107,48 @@ export default function StudentLeaderboardPage() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass-card overflow-hidden"
+          className="bg-white border-8 border-black shadow-[16px_16px_0px_#111111]"
         >
-          <div className="p-4 border-b border-white/5 flex items-center gap-2 font-bold text-sm">
-            <Users size={16} className="text-cyan-400" /> All Participants
+          <div className="p-6 border-b-8 border-black bg-black text-white flex items-center justify-between font-black uppercase tracking-[0.25em]">
+            <div className="flex items-center gap-3 text-lg">
+               <Users size={24} strokeWidth={4} /> All agents
+            </div>
+            <div className="text-xs">TOP_20_FEED</div>
           </div>
-          <div className="divide-y divide-white/5">
+          <div className="divide-y-4 divide-black">
             {attempts.map((attempt, i) => (
-              <div key={attempt.id} className="flex items-center gap-4 p-4 hover:bg-white/[0.02] transition-colors">
-                <div className="w-6 text-center text-xs font-bold text-slate-500">
-                  {i + 1}
+              <div key={attempt.id} className="flex items-center gap-6 p-6 hover:bg-black/5 transition-all group">
+                <div className="w-12 text-center text-2xl font-black text-black/20 group-hover:text-black">
+                  #{i + 1}
                 </div>
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/20 to-blue-500/20 flex items-center justify-center font-bold text-sm text-purple-400 border border-white/5">
+                <div className="w-16 h-16 border-4 border-black bg-white shadow-[4px_4px_0px_#000] flex items-center justify-center font-black text-2xl group-hover:rotate-[-5deg] transition-transform">
                   {attempt.profiles.full_name?.charAt(0) || 'U'}
                 </div>
                 <div className="flex-1">
-                  <div className="text-sm font-bold">{attempt.profiles.full_name}</div>
-                  <div className="text-[10px] text-slate-500 flex items-center gap-2">
-                    <Clock size={10} /> {Math.floor(attempt.time_taken / 60)}m {attempt.time_taken % 60}s
+                  <div className="text-xl font-black uppercase tracking-tighter group-hover:translate-x-2 transition-transform">{attempt.profiles.full_name}</div>
+                  <div className="text-[11px] font-black text-black/40 flex items-center gap-3 mt-1 uppercase tracking-widest">
+                    <Clock size={12} strokeWidth={3} /> {Math.floor(attempt.time_taken / 60)}m {attempt.time_taken % 60}s [EXECUTION_TIME]
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-sm font-bold text-cyan-400">{attempt.score}%</div>
-                  <div className="text-[9px] text-slate-600 uppercase tracking-tighter">Score</div>
+                  <div className="text-3xl font-black text-black group-hover:text-[var(--primary)] transition-colors">{attempt.score}%</div>
+                  <div className="text-[10px] font-black text-black/40 uppercase tracking-[0.2em] leading-none mt-1">Accuracy</div>
                 </div>
               </div>
             ))}
             {attempts.length === 0 && (
-              <div className="p-12 text-center text-slate-500 italic">No one has taken this quiz yet. Be the first!</div>
+              <div className="p-20 text-center text-black/20 font-black text-2xl uppercase tracking-widest animate-pulse">Waiting for initial transmission...</div>
             )}
           </div>
         </motion.div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-3 mt-8">
-          <Link href="/dashboard" className="flex items-center justify-center gap-2 py-3 bg-white/5 hover:bg-white/10 rounded-xl text-sm font-medium text-slate-400 transition-all">
-            <Home size={16} /> Home
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12 pb-20">
+          <Link href="/dashboard" className="flex items-center justify-center gap-4 py-6 bg-black text-white border-4 border-black text-lg font-black uppercase tracking-[0.3em] shadow-[8px_8px_0px_#b68cf2] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all">
+            <Home size={20} strokeWidth={4} /> Return to hub
           </Link>
-          <Link href="/quiz" className="flex items-center justify-center gap-2 py-3 bg-purple-500/10 hover:bg-purple-500/20 rounded-xl text-sm font-medium text-purple-400 transition-all border border-purple-500/20">
-            <BookOpen size={16} /> More Quizzes
+          <Link href="/quiz" className="flex items-center justify-center gap-4 py-6 bg-white text-black border-4 border-black text-lg font-black uppercase tracking-[0.3em] shadow-[8px_8px_0px_#d1ff4d] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all">
+            <BookOpen size={20} strokeWidth={4} /> Next mission
           </Link>
         </div>
       </div>
@@ -138,25 +159,28 @@ export default function StudentLeaderboardPage() {
 function PodiumItem({ attempt, rank, height, color, delay }: { attempt: Attempt, rank: number, height: string, color: string, delay: number }) {
   return (
     <motion.div 
-      initial={{ opacity: 0, y: 50 }}
+      initial={{ opacity: 0, y: 100 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.5, type: 'spring' }}
-      className="flex flex-col items-center flex-1 max-w-[120px]"
+      transition={{ delay, duration: 0.6, type: 'spring', damping: 15 }}
+      className="flex flex-col items-center flex-1 max-w-[160px]"
     >
-      <div className="relative mb-2">
-        <div className="w-12 h-12 md:w-16 md:h-16 rounded-full border-2 border-white/10 overflow-hidden bg-white/5">
-          <div className="w-full h-full flex items-center justify-center font-bold text-xl text-white/50">
+      <div className="relative mb-6">
+        <div className="w-16 h-16 md:w-24 md:h-24 border-4 border-black bg-white shadow-[6px_6px_0px_#000] overflow-hidden flex items-center justify-center rotate-[-3deg]">
+          <div className="w-full h-full flex items-center justify-center font-black text-3xl md:text-4xl text-black">
             {attempt.profiles.full_name?.charAt(0)}
           </div>
         </div>
-        <div className={`absolute -bottom-1 -right-1 w-6 h-6 rounded-full ${color} flex items-center justify-center shadow-lg`}>
-          <Medal size={14} className="text-white" />
+        <div className="absolute -top-4 -right-4 w-10 h-10 border-4 border-black bg-black text-white flex items-center justify-center shadow-[4px_4px_0px_#fff] z-10">
+          <Medal size={20} strokeWidth={4} />
         </div>
       </div>
-      <div className="text-[10px] md:text-xs font-bold text-center truncate w-full mb-1">{attempt.profiles.full_name}</div>
-      <div className="text-[10px] font-bold text-cyan-400 mb-2">{attempt.score}%</div>
-      <div className={`w-full ${height} ${color} rounded-t-xl opacity-20 flex items-center justify-center font-bold text-2xl text-white/40`}>
-        {rank}
+      
+      <div className="text-xs font-black text-center uppercase tracking-tighter w-full mb-1 bg-black text-white py-1 border-2 border-black truncate px-2">{attempt.profiles.full_name}</div>
+      <div className="text-xl font-black text-black mb-4 border-b-4 border-black w-full text-center">{attempt.score}%</div>
+      
+      <div className={`w-full ${height} border-4 border-black shadow-[8px_8px_0px_#000] flex flex-col items-center justify-center font-black text-4xl md:text-6xl text-black/20`} style={{ backgroundColor: color }}>
+        <span className="text-black/40 leading-none">#{rank}</span>
+        {rank === 1 && <Trophy size={48} strokeWidth={4} className="text-black/10 mt-4" />}
       </div>
     </motion.div>
   );
