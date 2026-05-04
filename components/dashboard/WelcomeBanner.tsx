@@ -11,7 +11,8 @@ export default function WelcomeBanner() {
   const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
 
   const dailyGoal = profile?.daily_goal ?? 30;
-  const goalProgress = Math.min(Math.round((profile?.streak ?? 0) * 10), 100);
+  const minutesSpent = profile?.daily_minutes_spent ?? 0;
+  const goalProgress = Math.min(Math.round((minutesSpent / dailyGoal) * 100), 100);
   const firstName = profile?.full_name?.split(' ')[0] ?? 'Student';
 
   return (
@@ -82,7 +83,7 @@ export default function WelcomeBanner() {
              <div className="flex items-center justify-center gap-2 text-xs font-black text-black uppercase tracking-widest">
                <Target size={16} strokeWidth={4} /> Daily Target
              </div>
-             <p className="text-[10px] text-black font-black mt-1 font-mono uppercase tracking-tighter">{dailyGoal} MINS OF STUDY</p>
+             <p className="text-[10px] text-black font-black mt-1 font-mono uppercase tracking-tighter">{minutesSpent} / {dailyGoal} MINS COMPLETED</p>
           </div>
         </div>
       </div>

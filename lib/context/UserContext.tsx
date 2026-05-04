@@ -53,7 +53,9 @@ const DEFAULT_PROFILE: Profile = {
   target_companies: [],
   prep_types: [],
   daily_goal: 30,
+  daily_minutes_spent: 0,
   onboarding_complete: false,
+  last_streak_update: new Date().toISOString(),
   last_active: new Date().toISOString(),
   created_at: new Date().toISOString(),
 };
@@ -114,7 +116,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
           filter: `id=eq.${user.id}`
         }, (payload) => {
           if (payload.new) {
-            // Only update if something actually changed to prevent rerender loops
             setProfile(current => {
               if (JSON.stringify(current) === JSON.stringify(payload.new)) return current;
               return payload.new as Profile;
@@ -128,7 +129,78 @@ export function UserProvider({ children }: { children: ReactNode }) {
       authSub.unsubscribe();
       if (profileSub) supabase.removeChannel(profileSub);
     };
-  }, [supabase, fetchProfile, user?.id]); // Only re-run if userId changes, not the user object itself
+  }, [supabase, fetchProfile, user?.id]);
+
+  // 1. Daily Reset & Streak Logic
+  useEffect(() => {
+    if (!profile?.id || !user) return;
+
+    const checkDailyReset = async () => {
+      const lastActive = new Date(profile.last_active);
+      const now = new Date();
+      
+      const isNewDay = lastActive.getUTCDate() !== now.getUTCDate() || 
+                       lastActive.getUTCMonth() !== now.getUTCMonth() ||
+                       lastActive.getUTCFullYear() !== now.getUTCFullYear();
+
+      if (isNewDay) {
+        const updates: Partial<Profile> = {
+          daily_minutes_spent: 0,
+          last_active: now.toISOString()
+        };
+
+        const diffTime = Math.abs(now.getTime() - lastActive.getTime());
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 1) {
+          updates.streak = 0;
+        }
+
+        await supabase.from('profiles').update(updates).eq('id', user.id);
+        setProfile(prev => prev ? { ...prev, ...updates } : prev);
+      }
+    };
+
+    checkDailyReset();
+  }, [profile?.id, user?.id, supabase]);
+
+  // 2. Active Session Study Timer
+  useEffect(() => {
+    if (!profile?.id || !user || !profile?.onboarding_complete) return;
+
+    const timer = setInterval(async () => {
+      if (document.visibilityState === 'visible') {
+        const newMinutes = (profile.daily_minutes_spent || 0) + 1;
+        const updates: Partial<Profile> = {
+          daily_minutes_spent: newMinutes,
+          last_active: new Date().toISOString()
+        };
+
+        // Check if goal just reached
+        if (newMinutes === profile.daily_goal) {
+          updates.streak = (profile.streak || 0) + 1;
+          updates.longest_streak = Math.max(profile.longest_streak || 0, (profile.streak || 0) + 1);
+          updates.last_streak_update = updates.last_active;
+          
+          // Send goal achievement notification
+          await supabase.from('notifications').insert({
+            user_id: user.id,
+            title: 'Daily Goal Reached! 🎯',
+            body: `Amazing! You've hit your ${profile.daily_goal} minute target and extended your streak!`,
+            type: 'streak'
+          });
+        }
+
+        // Optimistic update
+        setProfile(prev => prev ? { ...prev, ...updates } : prev);
+        
+        // Persist to DB (Sync every minute to ensure accuracy)
+        await supabase.from('profiles').update(updates).eq('id', user.id);
+      }
+    }, 60000);
+
+    return () => clearInterval(timer);
+  }, [profile?.id, user?.id, profile?.daily_minutes_spent, profile?.daily_goal, profile?.streak, profile?.onboarding_complete, profile?.longest_streak, supabase]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });

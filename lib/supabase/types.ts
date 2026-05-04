@@ -16,7 +16,9 @@ export interface Profile {
   target_companies: string[];
   prep_types: string[];
   daily_goal: number;
+  daily_minutes_spent: number;
   onboarding_complete: boolean;
+  last_streak_update: string;
   last_active: string;
   created_at: string;
 }

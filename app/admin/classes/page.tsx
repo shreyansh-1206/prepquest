@@ -99,16 +99,18 @@ export default function ClassesPage() {
 
   return (
     <AdminLayout role="admin">
-      <div className="max-w-6xl mx-auto space-y-5">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between">
+      <div className="max-w-6xl mx-auto space-y-8">
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <h1 className="text-xl font-bold flex items-center gap-2"><Users size={20} className="text-cyan-400" /> Class Management</h1>
-            <p className="text-sm text-slate-400">Create classes, share invite codes, and track your students</p>
+            <h1 className="text-4xl font-black uppercase tracking-tighter text-black flex items-center gap-3">
+              <Users size={32} strokeWidth={4} /> Network Nodes
+            </h1>
+            <p className="text-xs font-black font-mono text-black/40 mt-1 uppercase tracking-widest bg-black/5 inline-block px-3 py-1 border-2 border-black">Classroom Management System [ACTIVE]</p>
           </div>
-          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
             onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-sm font-medium">
-            <Plus size={16} /> New Class
+            className="flex items-center gap-2 px-6 py-4 bg-black text-[var(--primary)] border-4 border-black text-xs font-black uppercase tracking-widest shadow-[6px_6px_0px_var(--primary)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
+            <Plus size={18} strokeWidth={4} /> Initialize Node
           </motion.button>
         </motion.div>
 
@@ -116,25 +118,25 @@ export default function ClassesPage() {
         <AnimatePresence>
           {showCreate && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm"
+              className="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-black/80 backdrop-blur-sm"
               onClick={() => setShowCreate(false)}>
               <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9 }}
-                onClick={e => e.stopPropagation()} className="glass-card p-6 w-full max-w-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">Create New Class</h3>
-                  <button onClick={() => setShowCreate(false)} className="text-slate-500 hover:text-white"><X size={18} /></button>
+                onClick={e => e.stopPropagation()} className="bg-white border-4 border-black p-8 w-full max-w-sm shadow-[12px_12px_0px_var(--primary)]">
+                <div className="flex items-center justify-between mb-8 border-b-4 border-black pb-4">
+                  <h3 className="font-black uppercase tracking-widest text-sm">New Node Configuration</h3>
+                  <button onClick={() => setShowCreate(false)} className="text-black hover:text-[#ff6b6b] transition-colors"><X size={24} strokeWidth={4} /></button>
                 </div>
                 <input type="text" value={newClassName} onChange={e => setNewClassName(e.target.value)}
-                  placeholder="Class name (e.g., Batch A 2025)" autoFocus
+                  placeholder="NODE IDENTIFIER (E.G. BATCH A 2025)" autoFocus
                   onKeyDown={e => e.key === 'Enter' && createClass()}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/30 mb-4" />
-                <p className="text-xs text-slate-500 mb-4">An invite code will be auto-generated for students to join.</p>
-                <div className="flex gap-2">
-                  <button onClick={() => setShowCreate(false)} className="flex-1 py-2.5 bg-white/5 rounded-xl text-sm text-slate-400">Cancel</button>
+                  className="w-full px-4 py-4 bg-black/5 border-4 border-black text-sm font-black uppercase tracking-widest placeholder:text-black/20 focus:outline-none focus:bg-white transition-all mb-6" />
+                <p className="text-[10px] font-black font-mono text-black/40 mb-8 uppercase tracking-tight leading-tight">An encrypted access protocol will be auto-generated for student uplink.</p>
+                <div className="flex gap-4">
+                  <button onClick={() => setShowCreate(false)} className="flex-1 py-4 bg-white border-4 border-black text-xs font-black uppercase tracking-widest hover:bg-black/5 transition-all shadow-[4px_4px_0px_#000]">Abort</button>
                   <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                     onClick={createClass} disabled={creating || !newClassName.trim()}
-                    className="flex-1 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-sm font-medium disabled:opacity-60">
-                    {creating ? 'Creating...' : 'Create Class'}
+                    className="flex-1 py-4 bg-black text-white text-xs font-black uppercase tracking-widest disabled:opacity-50 shadow-[4px_4px_0px_#ff6b6b]">
+                    {creating ? 'SYNCING...' : 'CONFIRM'}
                   </motion.button>
                 </div>
               </motion.div>
@@ -142,48 +144,50 @@ export default function ClassesPage() {
           )}
         </AnimatePresence>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           {/* Classes List */}
-          <div className="lg:col-span-2 space-y-3">
+          <div className="lg:col-span-2 space-y-4">
             {loading ? (
-              <div className="glass-card p-8 text-center">
-                <div className="w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto" />
+              <div className="bg-white border-4 border-black p-12 text-center shadow-[8px_8px_0px_#000]">
+                <Zap size={32} className="mx-auto animate-pulse" />
               </div>
             ) : classes.length === 0 ? (
-              <div className="glass-card p-8 text-center">
-                <BookOpen size={32} className="mx-auto text-slate-600 mb-3" />
-                <p className="text-sm text-slate-400 mb-4">No classes yet</p>
-                <button onClick={() => setShowCreate(true)} className="text-cyan-400 text-sm hover:text-cyan-300">Create your first class →</button>
+              <div className="bg-white border-4 border-black p-12 text-center shadow-[8px_8px_0px_#000]">
+                <BookOpen size={48} strokeWidth={3} className="mx-auto text-black/10 mb-6" />
+                <p className="text-sm font-black uppercase tracking-widest text-black/40 mb-6 font-mono">No active nodes detected</p>
+                <button onClick={() => setShowCreate(true)} className="text-black font-black uppercase tracking-widest text-xs underline decoration-4 decoration-[var(--primary)] underline-offset-4 hover:text-[var(--primary)]">Initialize first node →</button>
               </div>
             ) : (
               classes.map((cls, i) => (
                 <motion.div key={cls.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                   onClick={() => { setSelectedClass(cls); loadMembers(cls.id); }}
-                  className={`glass-card p-4 cursor-pointer transition-all hover:bg-white/[0.04] ${selectedClass?.id === cls.id ? 'border-cyan-500/30 bg-white/[0.04]' : ''}`}>
-                  <div className="flex items-start justify-between mb-3">
+                  className={`bg-white border-4 border-black p-6 cursor-pointer transition-all hover:translate-x-[2px] hover:translate-y-[2px] ${selectedClass?.id === cls.id ? 'bg-[var(--primary)] shadow-none translate-x-[4px] translate-y-[4px]' : 'shadow-[8px_8px_0px_#000]'}`}>
+                  <div className="flex items-start justify-between mb-6">
                     <div>
-                      <h3 className="font-semibold text-sm">{cls.name}</h3>
-                      <div className="flex items-center gap-1 text-[10px] text-slate-500 mt-0.5">
-                        <Users size={10} /> {cls.member_count} students
+                      <h3 className="text-xl font-black uppercase tracking-tight text-black leading-none mb-2">{cls.name}</h3>
+                      <div className="flex items-center gap-2 text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">
+                        <Users size={12} strokeWidth={3} /> {cls.member_count} Terminals Linked
                       </div>
                     </div>
-                    <ChevronRight size={14} className={`text-slate-600 transition-colors ${selectedClass?.id === cls.id ? 'text-cyan-400' : ''}`} />
+                    <ChevronRight size={20} strokeWidth={4} className={`text-black transition-transform ${selectedClass?.id === cls.id ? 'rotate-90' : ''}`} />
                   </div>
                   {/* Invite Code */}
-                  <div className="flex items-center gap-2 p-2 bg-white/5 rounded-lg">
-                    <code className="text-sm font-mono font-bold tracking-wider text-cyan-400 flex-1">{cls.invite_code}</code>
-                    <button onClick={e => { e.stopPropagation(); copyCode(cls.invite_code, cls.id); }}
-                      className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white transition-colors">
-                      {copied === cls.id ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
-                    </button>
-                    <button onClick={e => { e.stopPropagation(); regenerateCode(cls.id); }}
-                      className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-white transition-colors">
-                      <RefreshCcw size={13} />
-                    </button>
-                    <button onClick={e => { e.stopPropagation(); deleteClass(cls.id); }}
-                      className="p-1.5 hover:bg-white/10 rounded text-slate-400 hover:text-rose-400 transition-colors">
-                      <Trash2 size={13} />
-                    </button>
+                  <div className="flex items-center gap-2 p-3 bg-black/5 border-2 border-black">
+                    <code className="text-sm font-black font-mono tracking-[0.2em] text-black flex-1 uppercase">{cls.invite_code}</code>
+                    <div className="flex gap-1">
+                      <button onClick={e => { e.stopPropagation(); copyCode(cls.invite_code, cls.id); }}
+                        className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+                        {copied === cls.id ? <Check size={14} strokeWidth={4} className="text-emerald-500" /> : <Copy size={14} strokeWidth={4} />}
+                      </button>
+                      <button onClick={e => { e.stopPropagation(); regenerateCode(cls.id); }}
+                        className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
+                        <RefreshCcw size={14} strokeWidth={4} />
+                      </button>
+                      <button onClick={e => { e.stopPropagation(); deleteClass(cls.id); }}
+                        className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-[#ff6b6b] hover:text-white transition-all">
+                        <Trash2 size={14} strokeWidth={4} />
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               ))
@@ -193,56 +197,59 @@ export default function ClassesPage() {
           {/* Class Detail */}
           <div className="lg:col-span-3">
             {!selectedClass ? (
-              <div className="glass-card p-12 text-center h-full flex flex-col items-center justify-center">
-                <Users size={40} className="text-slate-700 mb-3" />
-                <p className="text-slate-500 text-sm">Select a class to view its students</p>
+              <div className="bg-white border-4 border-dashed border-black p-12 text-center h-full flex flex-col items-center justify-center shadow-[10px_10px_0px_#000]">
+                <Users size={64} strokeWidth={3} className="text-black/10 mb-6" />
+                <p className="text-black/40 font-black uppercase tracking-widest text-xs font-mono">Select node to view uplink status</p>
               </div>
             ) : (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-5">
-                <div className="flex items-center justify-between mb-4">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white border-4 border-black p-8 shadow-[12px_12px_0px_var(--secondary)]">
+                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8 border-b-4 border-black pb-8">
                   <div>
-                    <h3 className="font-semibold">{selectedClass.name}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">{members.length} enrolled students</p>
+                    <h3 className="text-3xl font-black uppercase tracking-tighter text-black leading-none mb-2">{selectedClass.name}</h3>
+                    <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest bg-black/5 inline-block px-2 py-1">{members.length} ENROLLED TERMINALS</p>
                   </div>
-                  <div className="flex items-center gap-2 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1.5 rounded-lg">
-                    <span className="text-xs text-slate-400">Code:</span>
-                    <code className="text-sm font-bold font-mono text-cyan-400">{selectedClass.invite_code}</code>
+                  <div className="flex items-center gap-3 bg-[var(--primary)] border-4 border-black px-5 py-3 shadow-[6px_6px_0px_#000]">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-black/60 font-mono">PROTOCOL:</span>
+                    <code className="text-lg font-black font-mono text-black uppercase tracking-[0.2em]">{selectedClass.invite_code}</code>
                     <button onClick={() => copyCode(selectedClass.invite_code, 'detail')}
-                      className="text-slate-400 hover:text-white transition-colors">
-                      {copied === 'detail' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+                      className="text-black hover:scale-110 transition-transform">
+                      {copied === 'detail' ? <Check size={18} strokeWidth={4} className="text-emerald-600" /> : <Copy size={18} strokeWidth={4} />}
                     </button>
                   </div>
                 </div>
 
                 {loadingMembers ? (
-                  <div className="py-8 text-center"><div className="w-5 h-5 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin mx-auto" /></div>
+                  <div className="py-12 text-center"><Zap size={32} className="mx-auto animate-pulse" /></div>
                 ) : members.length === 0 ? (
-                  <div className="py-8 text-center text-slate-500 text-sm">
-                    No students yet. Share the invite code: <code className="text-cyan-400 font-bold">{selectedClass.invite_code}</code>
+                  <div className="py-12 text-center border-4 border-dashed border-black bg-black/5">
+                    <p className="text-xs font-black uppercase tracking-widest text-black/40 font-mono mb-4">No active students in this node.</p>
+                    <code className="text-sm font-black text-black bg-white px-4 py-2 border-2 border-black">INVITE: {selectedClass.invite_code}</code>
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-4 gap-3 text-[10px] text-slate-500 font-medium px-3 pb-1">
-                      <span>STUDENT</span><span>XP</span><span>STREAK</span><span>LAST ACTIVE</span>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-4 gap-4 text-[11px] font-black text-black uppercase tracking-widest px-4 pb-2 border-b-2 border-black/5">
+                      <span>TERMINAL</span><span>CREDITS</span><span>STREAK</span><span>SYNC</span>
                     </div>
-                    {members.map((m, i) => (
-                      <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-                        className="grid grid-cols-4 gap-3 items-center p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] transition-colors">
-                        <div className="min-w-0">
-                          <p className="text-xs font-medium truncate">{m.full_name ?? 'Unknown'}</p>
-                          <p className="text-[10px] text-slate-500 truncate">{m.email}</p>
-                        </div>
-                        <span className="text-xs text-purple-400 font-medium">{m.xp.toLocaleString()}</span>
-                        <span className="text-xs text-amber-400">🔥 {m.streak}</span>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] text-slate-500">{m.last_active ? new Date(m.last_active).toLocaleDateString() : '—'}</span>
-                          <button onClick={() => removeStudent(selectedClass.id, m.id)} disabled={removingId === m.id}
-                            className="p-1 hover:bg-white/10 rounded text-slate-600 hover:text-rose-400 transition-colors disabled:opacity-50">
-                            <X size={12} />
-                          </button>
-                        </div>
-                      </motion.div>
-                    ))}
+                    <div className="space-y-3">
+                      {members.map((m, i) => (
+                        <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
+                          className="grid grid-cols-4 gap-4 items-center p-4 bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+                          <div className="min-w-0">
+                            <p className="text-xs font-black uppercase truncate text-black leading-none mb-1">{m.full_name ?? 'UNKNOWN NODE'}</p>
+                            <p className="text-[9px] text-black/40 font-black font-mono truncate uppercase">{m.email}</p>
+                          </div>
+                          <span className="text-xs font-black font-mono text-[var(--secondary)]">{m.xp.toLocaleString()} XP</span>
+                          <span className="text-xs font-black font-mono text-[#ff6b6b]">🔥 {m.streak} DAYS</span>
+                          <div className="flex items-center justify-between">
+                            <span className="text-[9px] font-black font-mono text-black/40 uppercase">{m.last_active ? new Date(m.last_active).toLocaleDateString().toUpperCase() : '—'}</span>
+                            <button onClick={() => removeStudent(selectedClass.id, m.id)} disabled={removingId === m.id}
+                              className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-[#ff6b6b] hover:text-white transition-all disabled:opacity-50">
+                              <X size={14} strokeWidth={4} />
+                            </button>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </motion.div>
