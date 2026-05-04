@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { Settings, Globe, Shield, Database, Bell, Palette, Mail, Server, Save, ToggleLeft, ToggleRight } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
 const settingsGroups = [
   {

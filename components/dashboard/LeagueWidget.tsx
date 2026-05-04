@@ -44,7 +44,7 @@ export default function LeagueWidget() {
       {/* League Tiers */}
       <div className="grid grid-cols-5 gap-2 mb-4">
         {leagues.map((league, i) => (
-          <div key={league.id}
+          <motion.div key={league.id}
             className={`flex flex-col items-center gap-1 p-2 border-2 border-black transition-all ${
               league.name === currentLeague.name ? 'bg-[var(--primary)]' : 'bg-white opacity-40'
             }`}>

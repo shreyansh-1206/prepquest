@@ -7,6 +7,7 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell, Tooltip } from 
 import { TrendingUp, TrendingDown, FileText, Users, HelpCircle, BarChart3, Clock, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
+import { cn } from '@/lib/cn';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState({
@@ -230,5 +231,4 @@ export default function AdminDashboardPage() {
       </div>
     </AdminLayout>
   );
-}
 }

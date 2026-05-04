@@ -9,7 +9,7 @@ import { useUser } from '@/lib/context/UserContext';
 export default function ActivityHeatmap() {
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [weeks, setWeeks] = useState<{count: number, day: number}[]>([]);
+  const [weeks, setWeeks] = useState<{count: number, day: number, actualCount: number, date: string}[]>([]);
   const [totalContributions, setTotalContributions] = useState(0);
   const { user } = useUser();
   const supabase = createClient();
