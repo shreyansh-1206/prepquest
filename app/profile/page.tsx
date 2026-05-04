@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useUser } from '@/lib/context/UserContext';
-import { Star, Coins, Flame, Trophy, Calendar, Target, BookOpen, Zap, Settings, LogOut, ChevronRight } from 'lucide-react';
+import { Star, Coins, Flame, Trophy, Calendar, Target, BookOpen, Zap, Settings, LogOut, ChevronRight, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { achievements } from '@/lib/mock-data/dashboard';
 import { LEVEL_TITLES, LEVEL_THRESHOLDS } from '@/lib/constants';
