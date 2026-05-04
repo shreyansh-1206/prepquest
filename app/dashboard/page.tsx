@@ -124,19 +124,19 @@ export default function DashboardPage() {
               <h2 className="text-sm font-black uppercase tracking-widest">Live Arena</h2>
             </div>
             <p className="text-[10px] font-black text-black/70 mb-6 font-mono uppercase tracking-tight leading-tight">Enter the 6-digit session code from your mentor to enter the live arena.</p>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <input 
                 type="text" 
                 maxLength={6}
                 placeholder="000-000"
                 value={joinCode}
                 onChange={e => setJoinCode(e.target.value.toUpperCase())}
-                className="flex-1 bg-white border-4 border-black px-4 py-3 text-lg font-mono font-black tracking-[0.2em] uppercase focus:outline-none shadow-[4px_4px_0px_#000]"
+                className="w-full sm:flex-1 bg-white border-4 border-black px-4 py-3 text-lg font-mono font-black tracking-[0.2em] uppercase focus:outline-none shadow-[4px_4px_0px_#000]"
               />
               <button 
                 onClick={() => joinCode.length === 6 && router.push(`/live/${joinCode}`)}
                 disabled={joinCode.length !== 6}
-                className="px-6 py-3 bg-black text-white font-black uppercase tracking-widest border-4 border-black disabled:opacity-50 hover:bg-white hover:text-black transition-colors"
+                className="w-full sm:w-auto px-6 py-3 bg-black text-white font-black uppercase tracking-widest border-4 border-black disabled:opacity-50 hover:bg-white hover:text-black transition-colors shadow-[4px_4px_0px_#000] sm:shadow-none active:shadow-none"
               >
                 JOIN
               </button>
