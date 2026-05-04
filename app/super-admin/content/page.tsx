@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { FileText, BarChart3, Upload, TrendingUp, BookOpen, HelpCircle, Wand2 } from 'lucide-react';
+import { FileText, BarChart3, Upload, TrendingUp, BookOpen, HelpCircle, Wand2, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 
