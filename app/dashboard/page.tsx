@@ -60,7 +60,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <p className="text-sm font-bold mb-1 text-black">Project Build-Up</p>
-              <p className="text-[10px] text-black/60 font-mono line-clamp-2 mb-3">Complete your first React project to unlock the "Advanced Frontend" stage.</p>
+              <p className="text-[10px] text-black/80 font-mono font-bold line-clamp-2 mb-3">Complete your first React project to unlock the "Advanced Frontend" stage.</p>
               <div className="h-1.5 bg-black/10 rounded-none border border-black overflow-hidden">
                 <motion.div className="h-full bg-[var(--primary)] border-r border-black" initial={{ width: 0 }} animate={{ width: '65%' }} transition={{ duration: 1 }} />
               </div>
@@ -98,7 +98,7 @@ export default function DashboardPage() {
               ].map((skill) => (
                 <div key={skill.name} className={`p-4 ${skill.color} border-2 border-black rounded-none shadow-[2px_2px_0px_#111111]`}>
                   <div className="text-xl mb-2">{skill.icon}</div>
-                  <div className="text-xs font-bold mb-1 uppercase tracking-wider">{skill.name}</div>
+                  <div className="text-xs font-bold mb-1 uppercase tracking-wider drop-shadow-[1px_1px_0px_rgba(0,0,0,0.5)]">{skill.name}</div>
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((lvl) => (
                       <div key={lvl} className={`h-1 flex-1 border border-black ${lvl <= skill.level ? 'bg-black' : 'bg-transparent'}`} />
@@ -138,7 +138,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="glass-card p-6 bg-[var(--accent)] text-white group">
+          <div className="border-4 border-black p-6 bg-[var(--accent)] text-white shadow-[8px_8px_0px_#111111] group">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Swords size={18} strokeWidth={3} />
@@ -146,30 +146,30 @@ export default function DashboardPage() {
               </div>
               <span className="px-2 py-0.5 bg-black border-2 border-black text-[10px] font-bold text-[var(--primary)] rounded-none">BETA</span>
             </div>
-            <p className="text-xs font-mono text-white/80 mb-4">Challenge other students to a 5-minute lightning quiz battle.</p>
-            <Link href="/battles" className="brutalist-btn bg-black text-[var(--primary)] w-full py-3 flex items-center justify-center hover:bg-white hover:text-black hover:border-black">
+            <p className="text-xs font-mono text-white font-bold mb-4">Challenge other students to a 5-minute lightning quiz battle.</p>
+            <Link href="/battles" className="bg-black text-[var(--primary)] border-2 border-black w-full py-3 flex items-center justify-center font-bold hover:bg-white hover:text-black transition-all shadow-[4px_4px_0px_#ffffff] hover:shadow-none">
               Find Opponent
             </Link>
           </div>
 
-          <div className="glass-card p-6 flex-1">
+          <div className="bg-white border-4 border-black p-6 flex-1 shadow-[8px_8px_0px_#111111]">
             <div className="flex items-center gap-2 mb-4">
-              <Clock size={18} className="text-cyan-400" />
+              <Clock size={18} className="text-black" />
               <h2 className="font-bold">Recent Activity</h2>
             </div>
 
             {loading ? (
               <div className="space-y-3">
-                {[1, 2, 3].map(i => <div key={i} className="h-14 bg-black/10 animate-pulse rounded-none border-2 border-black" />)}
+                {[1, 2, 3].map(i => <div key={i} className="h-14 bg-black/5 animate-pulse rounded-none border-2 border-black" />)}
               </div>
             ) : recentAttempts.length > 0 ? (
               <div className="space-y-3">
                 {recentAttempts.map((attempt, i) => (
                   <motion.div key={attempt.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
-                    className="flex items-center justify-between p-3 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] hover:bg-[var(--primary)] transition-colors">
+                    className="flex items-center justify-between p-3 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] hover:bg-[var(--primary)] transition-colors group">
                     <div className="min-w-0">
                       <h3 className="text-xs font-bold text-black truncate">{attempt.quizzes?.title || 'Unknown Quiz'}</h3>
-                      <p className="text-[10px] text-black/60 font-mono mt-0.5">{new Date(attempt.completed_at).toLocaleDateString()}</p>
+                      <p className="text-[10px] text-black/80 font-mono font-bold mt-0.5">{new Date(attempt.completed_at).toLocaleDateString()}</p>
                     </div>
                     <div className="text-right flex-shrink-0 ml-2 border-l-2 border-black pl-2">
                       <div className="text-sm font-bold text-black">{attempt.score}%</div>

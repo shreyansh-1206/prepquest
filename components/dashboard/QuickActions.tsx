@@ -43,7 +43,7 @@ export default function QuickActions() {
                   <Icon size={18} strokeWidth={3} />
                 </div>
                 <div className="text-xs font-bold text-black">{action.label}</div>
-                <div className="text-[9px] text-black/60 font-mono font-bold mt-0.5">{action.description}</div>
+                <div className="text-[9px] text-black/80 font-mono font-bold mt-0.5">{action.description}</div>
               </Link>
             </motion.div>
           );
