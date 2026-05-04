@@ -6,7 +6,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
 import { 
   Users, Search, Filter, Shield, UserX, UserCheck, 
-  ChevronRight, MoreVertical, Mail, Calendar, Zap, Star
+  ChevronRight, MoreVertical, Mail, Calendar, Zap, Star, TrendingUp
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { skillTree as mockSkills } from '@/lib/mock-data/game';
