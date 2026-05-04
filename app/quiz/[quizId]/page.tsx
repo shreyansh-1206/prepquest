@@ -241,14 +241,14 @@ export default function QuizPlayPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="w-8 h-8 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" />
+        <div className="w-12 h-12 border-4 border-black border-t-[var(--primary)] rounded-none animate-spin shadow-[4px_4px_0px_#111111]" />
       </div>
     );
   }
 
-  if (!quiz) return <div className="text-center py-20 text-slate-400">Quiz not found.</div>;
+  if (!quiz) return <div className="text-center py-20 font-bold font-mono text-black/40">Quiz not found.</div>;
 
-  const timerColor = timeLeft > 15 ? 'text-emerald-400' : timeLeft > 5 ? 'text-amber-400' : 'text-rose-400';
+  const timerColor = timeLeft > 15 ? 'text-black' : timeLeft > 5 ? 'text-[#eab308]' : 'text-[#ef4444]';
 
   if (done) {
     const totalQuestions = answersRef.current.length;
@@ -256,59 +256,59 @@ export default function QuizPlayPage() {
     const passed = pct >= (quiz.passing_score ?? 60);
     return (
       <div className="max-w-md mx-auto pt-8">
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="glass-card p-8 text-center">
+        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="bg-white border-4 border-black p-8 text-center shadow-[8px_8px_0px_#111111] text-black">
           <motion.div
             initial={{ scale: 0 }} animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-            className="text-6xl mb-4"
+            className="text-7xl mb-6 drop-shadow-[4px_4px_0px_#111111]"
           >
             {pct >= 80 ? '🏆' : pct >= 60 ? '⭐' : '💪'}
           </motion.div>
-          <h2 className="text-2xl font-bold mb-1">Quiz Complete!</h2>
-          <p className="text-slate-400 text-sm mb-2">{quiz.title}</p>
-          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium mb-6 ${passed ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
+          <h2 className="text-3xl font-display font-bold mb-2">Quiz Complete!</h2>
+          <p className="text-black/60 font-bold font-mono text-sm mb-4">{quiz.title}</p>
+          <div className={`inline-flex items-center gap-1.5 px-3 py-1 border-2 border-black rounded-none shadow-[2px_2px_0px_#111111] text-xs font-bold uppercase tracking-wider mb-6 text-black ${passed ? 'bg-[#d1ff4d]' : 'bg-[#ff6b6b]'}`}>
             {passed ? '✓ Passed' : '✗ Keep Practicing'}
           </div>
-          <div className="text-5xl font-bold gradient-text mb-2">{pct}%</div>
-          <p className="text-sm text-slate-500 mb-6">{score}/{totalQuestions} correct</p>
+          <div className="text-6xl font-display font-bold text-black drop-shadow-[2px_2px_0px_#111111] mb-2">{pct}%</div>
+          <p className="text-sm font-bold font-mono text-black/60 mb-8">{score}/{totalQuestions} correct</p>
 
-          <div className="grid grid-cols-2 gap-3 mb-6">
-            <div className="p-4 bg-purple-500/10 rounded-xl">
-              <div className="flex items-center justify-center gap-1 text-purple-400 mb-1">
-                <Star size={16} /><span className="text-lg font-bold">+{xpEarned}</span>
+          <div className="grid grid-cols-2 gap-4 mb-8">
+            <div className="p-4 bg-[#b68cf2] border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none">
+              <div className="flex items-center justify-center gap-1 text-black mb-1">
+                <Star size={18} strokeWidth={3} /><span className="text-2xl font-display font-bold">+{xpEarned}</span>
               </div>
-              <div className="text-[10px] text-slate-500">XP Earned</div>
+              <div className="text-[10px] font-bold font-mono text-black/80 uppercase">XP Earned</div>
             </div>
-            <div className="p-4 bg-yellow-500/10 rounded-xl">
-              <div className="flex items-center justify-center gap-1 text-yellow-400 mb-1">
-                <Coins size={16} /><span className="text-lg font-bold">+{coinsEarned}</span>
+            <div className="p-4 bg-[#ffda4d] border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none">
+              <div className="flex items-center justify-center gap-1 text-black mb-1">
+                <Coins size={18} strokeWidth={3} /><span className="text-2xl font-display font-bold">+{coinsEarned}</span>
               </div>
-              <div className="text-[10px] text-slate-500">Coins Earned</div>
+              <div className="text-[10px] font-bold font-mono text-black/80 uppercase">Coins Earned</div>
             </div>
           </div>
 
           {/* Answer breakdown */}
-          <div className="mb-6 text-left space-y-1.5">
-            <p className="text-xs text-slate-500 mb-2">Answer Breakdown</p>
+          <div className="mb-8 text-left space-y-2">
+            <p className="text-xs font-bold font-mono text-black/60 mb-3 uppercase tracking-widest">Answer Breakdown</p>
             {answersRef.current.map((ans, i) => (
-              <div key={i} className={`flex items-center justify-between p-2 rounded-lg text-xs ${ans.is_correct ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>
+              <div key={i} className={`flex items-center justify-between p-3 border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none text-xs font-bold text-black ${ans.is_correct ? 'bg-[#d1ff4d]' : 'bg-[#ff6b6b]'}`}>
                 <span>Q{i + 1}</span>
                 <span>{ans.is_correct ? '✓ Correct' : '✗ Wrong'}</span>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <Link href={`/quiz/${quizId}/leaderboard`}
-              className="flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-400 rounded-xl text-sm font-bold border border-amber-500/20 hover:from-amber-500/30 hover:to-orange-500/30 transition-all">
-              <Trophy size={14} /> View Global Leaderboard
+              className="flex items-center justify-center gap-2 py-3 bg-white text-black rounded-none text-sm font-bold border-2 border-black shadow-[2px_2px_0px_#111111] hover:shadow-[4px_4px_0px_#111111] transition-all">
+              <Trophy size={16} strokeWidth={3} /> View Global Leaderboard
             </Link>
             <button onClick={restartQuiz}
-              className="flex items-center justify-center gap-2 py-3 bg-purple-500/20 text-purple-400 rounded-xl text-sm font-medium hover:bg-purple-500/30 transition-all">
-              <RotateCcw size={14} /> Play Again
+              className="flex items-center justify-center gap-2 py-3 bg-[var(--primary)] text-black rounded-none text-sm font-bold border-2 border-black shadow-[2px_2px_0px_#111111] hover:shadow-[4px_4px_0px_#111111] transition-all">
+              <RotateCcw size={16} strokeWidth={3} /> Play Again
             </button>
-            <Link href="/quiz" className="flex items-center justify-center gap-2 py-3 bg-white/5 text-slate-400 rounded-xl text-sm hover:bg-white/10 transition-all">
-              <Home size={14} /> Back to Quizzes
+            <Link href="/quiz" className="flex items-center justify-center gap-2 py-3 bg-black text-[var(--primary)] border-2 border-black rounded-none text-sm font-bold hover:shadow-[2px_2px_0px_#ffffff] transition-all">
+              <Home size={16} strokeWidth={3} /> Back to Quizzes
             </Link>
           </div>
         </motion.div>
@@ -324,58 +324,59 @@ export default function QuizPlayPage() {
       {/* XP Popup */}
       <AnimatePresence>
         {showXPPopup && (
-          <motion.div
-            initial={{ opacity: 0, y: 0, scale: 0.5 }}
-            animate={{ opacity: 1, y: -40, scale: 1 }}
-            exit={{ opacity: 0, y: -80 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 bg-purple-500/90 backdrop-blur px-4 py-2 rounded-full shadow-lg shadow-purple-500/30"
-          >
-            <Star size={16} className="text-white" />
-            <span className="text-white font-bold">+{popupXP} XP</span>
-            {streak >= 3 && <span className="text-amber-300 font-bold ml-1">🔥 2x!</span>}
-          </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 0, scale: 0.5 }}
+              animate={{ opacity: 1, y: -40, scale: 1 }}
+              exit={{ opacity: 0, y: -80 }}
+              className="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 bg-black border-2 border-black text-[var(--primary)] font-bold px-4 py-2 rounded-none shadow-[4px_4px_0px_#d1ff4d]"
+            >
+              <Star size={18} strokeWidth={3} className="text-[var(--primary)]" />
+              <span className="text-[var(--primary)] text-lg">+{popupXP} XP</span>
+              {streak >= 3 && <span className="text-white bg-black border border-white px-1 ml-2 text-xs">🔥 2x!</span>}
+            </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Top Bar */}
       <div className="flex items-center justify-between mb-4">
-        <Link href="/quiz" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">
-          <ArrowLeft size={14} /> Exit
+        <Link href="/quiz" className="text-sm font-bold font-mono text-black/60 hover:text-black transition-colors flex items-center gap-1 border-b-2 border-transparent hover:border-black pb-0.5">
+          <ArrowLeft size={16} strokeWidth={3} /> Exit
         </Link>
-        <div className={`flex items-center gap-1.5 bg-white/5 rounded-full px-3 py-1.5 ${timerColor}`}>
-          <Clock size={14} />
-          <span className="text-xs font-bold font-mono">{timeLeft}s</span>
+        <div className={`flex items-center gap-2 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none px-4 py-2 ${timerColor}`}>
+          <Clock size={16} strokeWidth={3} />
+          <span className="text-sm font-bold font-mono">{timeLeft}s</span>
         </div>
-        <span className="text-xs text-slate-500">{isAdaptive ? questionsAnsweredCount + (answered ? 0 : 1) : currentQ + 1}/{isAdaptive ? Math.min(10, questions.length) : questions.length}</span>
+        <span className="text-xs font-bold font-mono text-black/60 bg-black/5 border border-black/10 px-2 py-1">{isAdaptive ? questionsAnsweredCount + (answered ? 0 : 1) : currentQ + 1}/{isAdaptive ? Math.min(10, questions.length) : questions.length}</span>
       </div>
 
       {/* Progress */}
-      <div className="h-1.5 bg-white/5 rounded-full mb-4 overflow-hidden">
-        <motion.div className="h-full rounded-full progress-gradient"
+      <div className="h-3 bg-black/10 border-2 border-black rounded-none mb-6 overflow-hidden">
+        <motion.div className="h-full border-r-2 border-black bg-[var(--primary)]"
           animate={{ width: `${((isAdaptive ? questionsAnsweredCount + (answered ? 0 : 1) : currentQ + 1) / (isAdaptive ? Math.min(10, questions.length) : questions.length)) * 100}%` }} />
       </div>
 
       {/* Streak */}
       {streak >= 2 && (
-        <motion.div initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center justify-center gap-1.5 mb-4">
-          <Zap size={14} className="text-amber-400" />
-          <span className="text-xs font-bold text-amber-400">{streak} Streak{streak >= 3 ? ' · 2x XP!' : ''}</span>
+        <motion.div initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }} className="flex items-center justify-center gap-2 mb-6">
+          <div className="flex items-center gap-1.5 bg-[#ffda4d] text-black border-2 border-black px-3 py-1 shadow-[2px_2px_0px_#111111]">
+            <Zap size={16} strokeWidth={3} className="text-black" />
+            <span className="text-sm font-bold text-black uppercase tracking-wider">{streak} Streak{streak >= 3 ? ' · 2x XP!' : ''}</span>
+          </div>
         </motion.div>
       )}
 
       {/* Question */}
       <AnimatePresence mode="wait">
         <motion.div key={currentQ} initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.25 }}>
-          <div className="glass-card p-6 mb-4">
-            <div className="flex items-center justify-between mb-4">
-              <span className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${
-                q.difficulty === 'easy' ? 'bg-emerald-500/15 text-emerald-400' :
-                q.difficulty === 'medium' ? 'bg-amber-500/15 text-amber-400' :
-                'bg-rose-500/15 text-rose-400'
-              }`}>{q.difficulty}</span>
-              <span className="text-[10px] text-slate-500 capitalize">{q.category} · {q.company}</span>
+          <div className="bg-white border-4 border-black p-6 md:p-8 mb-6 shadow-[8px_8px_0px_#111111] text-black">
+            <div className="flex items-center justify-between mb-6">
+              <span className={`text-[10px] px-2 py-0.5 rounded-none border-2 border-black font-bold uppercase shadow-[2px_2px_0px_#111111] ${
+                q.difficulty === 'easy' ? 'bg-[#d1ff4d]' :
+                q.difficulty === 'medium' ? 'bg-[#ffda4d]' :
+                'bg-[#ff6b6b]'
+              } text-black`}>{q.difficulty}</span>
+              <span className="text-[10px] font-bold font-mono text-black/60 bg-black/5 px-2 py-0.5 border border-black/10 uppercase">{q.category} · {q.company}</span>
             </div>
-            <h2 className="text-base font-medium mb-5">{q.text}</h2>
+            <h2 className="text-xl md:text-2xl font-bold font-display mb-6 leading-tight">{q.text}</h2>
             <div className="space-y-2.5">
               {q.options.map((opt, oi) => {
                 const isSelected = selected === oi;
@@ -389,21 +390,21 @@ export default function QuizPlayPage() {
                     onClick={() => handleAnswer(oi)}
                     disabled={answered}
                     className={cn(
-                      'w-full text-left p-4 rounded-xl border-2 transition-all text-sm',
-                      showResult && isCorrect ? 'border-emerald-500/60 bg-emerald-500/10 text-emerald-300' :
-                      showResult && isSelected && !isCorrect ? 'border-rose-500/60 bg-rose-500/10 text-rose-300' :
-                      isSelected ? 'border-purple-500/60 bg-purple-500/10' :
-                      'border-white/5 bg-white/[0.02] hover:bg-white/5'
+                      'w-full text-left p-4 rounded-none border-2 transition-all text-sm font-bold shadow-[2px_2px_0px_#111111]',
+                      showResult && isCorrect ? 'border-black bg-[#d1ff4d] text-black' :
+                      showResult && isSelected && !isCorrect ? 'border-black bg-[#ff6b6b] text-white' :
+                      isSelected ? 'border-black bg-[#b68cf2] text-black' :
+                      'border-black bg-white hover:bg-black/5 text-black'
                     )}
                   >
-                    <span className="font-medium mr-2 opacity-60">{String.fromCharCode(65 + oi)}.</span> {opt}
+                    <span className="font-bold font-mono mr-2 opacity-60 px-1.5 py-0.5 border border-black/20 bg-black/5">{String.fromCharCode(65 + oi)}</span> {opt}
                   </motion.button>
                 );
               })}
             </div>
             {answered && q.explanation && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-4 p-3 bg-purple-500/5 rounded-xl border border-purple-500/10">
-                <p className="text-xs text-slate-400">💡 {q.explanation}</p>
+              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-6 p-4 bg-[#ffda4d] rounded-none border-2 border-black shadow-[2px_2px_0px_#111111]">
+                <p className="text-sm font-bold text-black font-mono leading-relaxed">💡 <span className="uppercase tracking-widest text-[10px] opacity-60">Explanation:</span><br/>{q.explanation}</p>
               </motion.div>
             )}
           </div>
@@ -412,9 +413,9 @@ export default function QuizPlayPage() {
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               onClick={nextQuestion}
               disabled={submitting}
-              className="w-full py-3.5 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-xl text-white font-semibold hover:shadow-lg hover:shadow-purple-500/25 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+              className="w-full py-4 bg-black border-2 border-black rounded-none text-[var(--primary)] text-lg font-display font-bold hover:shadow-[4px_4px_0px_#ffffff] transition-all disabled:opacity-60 flex items-center justify-center gap-2 shadow-[4px_4px_0px_#111111]"
             >
-              {submitting ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> :
+              {submitting ? <div className="w-6 h-6 border-4 border-white/30 border-t-[var(--primary)] rounded-full animate-spin" /> :
                 (isAdaptive ? questionsAnsweredCount < Math.min(10, questions.length) : currentQ < questions.length - 1) ? 'Next Question →' : 'See Results 🏆'}
             </motion.button>
           )}

@@ -19,77 +19,70 @@ export default function WelcomeBanner() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.2, 0, 0, 1] }}
-      className="col-span-full glass-card p-8 md:p-10 relative overflow-hidden group"
+      className="col-span-full glass-card p-8 md:p-10 relative overflow-hidden group bg-[var(--secondary)] text-black"
     >
-      {/* Premium Iridescent Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10 opacity-50 group-hover:opacity-100 transition-opacity duration-700" />
-      <div className="absolute -top-24 -right-24 w-64 h-64 bg-purple-500/20 rounded-full blur-[100px] animate-float" />
-      <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-cyan-500/10 rounded-full blur-[100px] animate-float" style={{ animationDelay: '1s' }} />
+      {/* Decorative brutalist shapes */}
+      <div className="absolute -top-10 -right-10 w-40 h-40 bg-black rotate-12 opacity-5" />
+      <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-white rounded-full opacity-20" />
 
       <div className="relative flex flex-col md:flex-row items-center justify-between gap-8">
         <div className="flex-1 text-center md:text-left">
           <div className="flex flex-col md:flex-row items-center gap-4 mb-2">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white font-bold text-2xl shadow-xl shadow-purple-500/20">
+            <div className="w-14 h-14 rounded-none bg-black flex items-center justify-center text-[var(--primary)] font-bold text-2xl shadow-[4px_4px_0px_#ffffff]">
               {firstName[0]?.toUpperCase() ?? '?'}
             </div>
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold font-display">
-                {greeting}, <span className="gradient-text">{firstName}</span>!
+              <h2 className="text-2xl md:text-3xl font-bold font-display text-black">
+                {greeting}, <span>{firstName}</span>!
               </h2>
-              <p className="text-slate-400 text-sm mt-1 max-w-md">
+              <p className="text-black/70 font-bold font-mono text-xs mt-1 max-w-md">
                 {profile?.streak
-                  ? <>You&apos;re on a <span className="text-amber-400 font-bold">{profile.streak}-day streak</span>! Only {10 - (profile.streak % 10)} days until your next mystery reward.</>
+                  ? <>You&apos;re on a <span className="bg-black text-[var(--primary)] px-1"> {profile.streak}-day streak </span>! Only {10 - (profile.streak % 10)} days until your next mystery reward.</>
                   : "Welcome to the arena! Your journey to the top companies starts here."}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap justify-center md:justify-start items-center gap-3 mt-6">
-            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-2xl px-4 py-2 group/stat">
-              <Flame size={16} className="text-amber-400 animate-fire" />
+            <div className="flex items-center gap-2 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none px-4 py-2 group/stat">
+              <Flame size={16} className="text-black" strokeWidth={3} />
               <span className="text-sm font-bold">{profile?.streak ?? 0} Days</span>
             </div>
-            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-2xl px-4 py-2">
-              <Sparkles size={16} className="text-purple-400" />
+            <div className="flex items-center gap-2 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none px-4 py-2">
+              <Sparkles size={16} className="text-black" strokeWidth={3} />
               <span className="text-sm font-bold">Level {profile?.level ?? 1}</span>
             </div>
-            <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-2xl px-4 py-2">
-              <Trophy size={16} className="text-cyan-400" />
+            <div className="flex items-center gap-2 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none px-4 py-2">
+              <Trophy size={16} className="text-black" strokeWidth={3} />
               <span className="text-sm font-bold">Gold League</span>
             </div>
           </div>
         </div>
 
         {/* Daily Progress Visual */}
-        <div className="flex flex-col items-center gap-3">
-          <div className="relative w-28 h-28">
+        <div className="flex flex-col items-center gap-3 bg-white p-4 border-2 border-black shadow-[4px_4px_0px_#111111]">
+          <div className="relative w-24 h-24">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="8" />
+              <circle cx="50" cy="50" r="44" fill="none" stroke="#e5e7eb" strokeWidth="12" />
               <motion.circle
-                cx="50" cy="50" r="44" fill="none" stroke="url(#bannerGradient)" strokeWidth="8"
-                strokeLinecap="round"
+                cx="50" cy="50" r="44" fill="none" stroke="black" strokeWidth="12"
+                strokeLinecap="butt"
                 strokeDasharray="276.46"
                 initial={{ strokeDashoffset: 276.46 }}
                 animate={{ strokeDashoffset: 276.46 * (1 - goalProgress / 100) }}
                 transition={{ duration: 1.5, ease: 'easeOut', delay: 0.5 }}
               />
-              <defs>
-                <linearGradient id="bannerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#8b5cf6" />
-                  <stop offset="100%" stopColor="#06b6d4" />
-                </linearGradient>
-              </defs>
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold font-display">{goalProgress}%</span>
-              <span className="text-[8px] text-slate-500 uppercase tracking-wider font-bold">Today</span>
+              <span className="text-xl font-bold font-display text-black">{goalProgress}%</span>
+              <span className="text-[8px] text-black/60 uppercase tracking-wider font-bold">Today</span>
             </div>
           </div>
           <div className="text-center">
-             <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-400">
-               <Target size={14} className="text-purple-400" /> Daily Target
+             <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-black">
+               <Target size={14} strokeWidth={3} /> Daily Target
              </div>
-             <p className="text-[10px] text-slate-500 mt-1">{dailyGoal} mins of study</p>
+             <p className="text-[10px] text-black/60 mt-1 font-mono font-bold">{dailyGoal} mins of study</p>
           </div>
         </div>
       </div>

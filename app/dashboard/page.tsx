@@ -62,14 +62,14 @@ export default function DashboardPage() {
               <Link href="/journey" className="text-[10px] text-purple-400 font-bold hover:underline">VIEW MAP</Link>
             </div>
             <div>
-              <p className="text-sm font-semibold mb-1">Project Build-Up</p>
-              <p className="text-[10px] text-slate-500 line-clamp-2 mb-3">Complete your first React project to unlock the "Advanced Frontend" stage.</p>
-              <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                <motion.div className="h-full bg-amber-400" initial={{ width: 0 }} animate={{ width: '65%' }} transition={{ duration: 1 }} />
+              <p className="text-sm font-bold mb-1 text-black">Project Build-Up</p>
+              <p className="text-[10px] text-black/60 font-mono line-clamp-2 mb-3">Complete your first React project to unlock the "Advanced Frontend" stage.</p>
+              <div className="h-1.5 bg-black/10 rounded-none border border-black overflow-hidden">
+                <motion.div className="h-full bg-[var(--primary)] border-r border-black" initial={{ width: 0 }} animate={{ width: '65%' }} transition={{ duration: 1 }} />
               </div>
             </div>
-            <Link href="/practice" className="mt-4 flex items-center justify-center gap-2 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 rounded-xl text-xs font-bold transition-all">
-              Continue Quest <ChevronRight size={14} />
+            <Link href="/practice" className="mt-4 flex items-center justify-center gap-2 py-2 bg-black hover:bg-black/80 text-[var(--primary)] rounded-none border-2 border-black text-xs font-bold transition-all shadow-[2px_2px_0px_#d1ff4d]">
+              Continue Quest <ChevronRight size={14} strokeWidth={3} />
             </Link>
           </div>
         </div>
@@ -86,25 +86,25 @@ export default function DashboardPage() {
           
           <div className="glass-card p-6">
             <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2">
-                <Trophy size={18} className="text-purple-400" />
+              <div className="flex items-center gap-2 text-black">
+                <Trophy size={18} strokeWidth={3} />
                 <h2 className="font-bold">Skill Mastery</h2>
               </div>
-              <Link href="/skill-tree" className="text-xs text-purple-400 hover:underline">Open Tree</Link>
+              <Link href="/skill-tree" className="text-xs font-bold text-black border-b-2 border-black hover:bg-[var(--primary)]">Open Tree</Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
-                { name: 'JavaScript', level: 4, icon: '📜', color: 'from-yellow-400/20' },
-                { name: 'React', level: 3, icon: '⚛️', color: 'from-cyan-400/20' },
-                { name: 'Node.js', level: 2, icon: '🟢', color: 'from-emerald-400/20' },
-                { name: 'Database', level: 1, icon: '💾', color: 'from-rose-400/20' },
+                { name: 'JavaScript', level: 4, icon: '📜', color: 'bg-[#d1ff4d]' },
+                { name: 'React', level: 3, icon: '⚛️', color: 'bg-[#b68cf2]' },
+                { name: 'Node.js', level: 2, icon: '🟢', color: 'bg-[#68764a] text-white' },
+                { name: 'Database', level: 1, icon: '💾', color: 'bg-white' },
               ].map((skill) => (
-                <div key={skill.name} className={`p-4 bg-gradient-to-br ${skill.color} to-transparent border border-white/5 rounded-2xl`}>
+                <div key={skill.name} className={`p-4 ${skill.color} border-2 border-black rounded-none shadow-[2px_2px_0px_#111111]`}>
                   <div className="text-xl mb-2">{skill.icon}</div>
-                  <div className="text-xs font-bold mb-1">{skill.name}</div>
+                  <div className="text-xs font-bold mb-1 uppercase tracking-wider">{skill.name}</div>
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((lvl) => (
-                      <div key={lvl} className={`h-1 flex-1 rounded-full ${lvl <= skill.level ? 'bg-purple-500' : 'bg-white/5'}`} />
+                      <div key={lvl} className={`h-1 flex-1 border border-black ${lvl <= skill.level ? 'bg-black' : 'bg-transparent'}`} />
                     ))}
                   </div>
                 </div>
@@ -116,12 +116,12 @@ export default function DashboardPage() {
         {/* Right Column: Recent Activity & Battle Arena */}
         <div className="lg:col-span-1 space-y-6">
           {/* Join Live Quiz Widget */}
-          <div className="glass-card p-6 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border-cyan-500/20 group">
-            <div className="flex items-center gap-2 mb-4">
-              <Zap size={18} className="text-cyan-400" />
+          <div className="glass-card p-6 bg-[var(--secondary)] group">
+            <div className="flex items-center gap-2 mb-4 text-black">
+              <Zap size={18} strokeWidth={3} />
               <h2 className="font-bold">Live Quiz</h2>
             </div>
-            <p className="text-xs text-slate-400 mb-4">Enter the 6-digit code from your instructor to join the arena.</p>
+            <p className="text-xs font-bold text-black/70 mb-4 font-mono">Enter the 6-digit code from your instructor to join the arena.</p>
             <div className="flex gap-2">
               <input 
                 type="text" 
@@ -129,28 +129,28 @@ export default function DashboardPage() {
                 placeholder="Enter Code"
                 value={joinCode}
                 onChange={e => setJoinCode(e.target.value.toUpperCase())}
-                className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm font-mono tracking-widest uppercase focus:outline-none focus:border-cyan-500"
+                className="flex-1 bg-white border-2 border-black rounded-none px-4 py-2 text-sm font-mono font-bold tracking-widest uppercase focus:outline-none focus:shadow-[2px_2px_0px_#111111]"
               />
               <button 
                 onClick={() => joinCode.length === 6 && router.push(`/live/${joinCode}`)}
                 disabled={joinCode.length !== 6}
-                className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white font-bold rounded-xl text-sm transition-colors disabled:opacity-50"
+                className="px-4 py-2 bg-black text-[var(--primary)] font-bold rounded-none border-2 border-black text-sm transition-colors disabled:opacity-50 hover:shadow-[2px_2px_0px_#ffffff]"
               >
                 Join
               </button>
             </div>
           </div>
 
-          <div className="glass-card p-6 bg-gradient-to-br from-rose-500/10 to-purple-500/10 border-rose-500/20 group">
+          <div className="glass-card p-6 bg-[var(--accent)] text-white group">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Swords size={18} className="text-rose-400" />
+                <Swords size={18} strokeWidth={3} />
                 <h2 className="font-bold">Battle Arena</h2>
               </div>
-              <span className="px-2 py-0.5 bg-rose-500 text-[8px] font-bold text-white rounded-full">BETA</span>
+              <span className="px-2 py-0.5 bg-black border-2 border-black text-[10px] font-bold text-[var(--primary)] rounded-none">BETA</span>
             </div>
-            <p className="text-xs text-slate-400 mb-4">Challenge other students to a 5-minute lightning quiz battle.</p>
-            <Link href="/battles" className="btn-premium w-full bg-gradient-to-r from-rose-600 to-rose-400 shadow-rose-600/20">
+            <p className="text-xs font-mono text-white/80 mb-4">Challenge other students to a 5-minute lightning quiz battle.</p>
+            <Link href="/battles" className="brutalist-btn bg-black text-[var(--primary)] w-full py-3 flex items-center justify-center hover:bg-white hover:text-black hover:border-black">
               Find Opponent
             </Link>
           </div>
@@ -163,29 +163,29 @@ export default function DashboardPage() {
 
             {loading ? (
               <div className="space-y-3">
-                {[1, 2, 3].map(i => <div key={i} className="h-14 bg-white/5 animate-pulse rounded-xl" />)}
+                {[1, 2, 3].map(i => <div key={i} className="h-14 bg-black/10 animate-pulse rounded-none border-2 border-black" />)}
               </div>
             ) : recentAttempts.length > 0 ? (
               <div className="space-y-3">
                 {recentAttempts.map((attempt, i) => (
                   <motion.div key={attempt.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
-                    className="flex items-center justify-between p-3 bg-white/[0.02] border border-white/5 rounded-xl hover:bg-white/[0.04] transition-colors">
+                    className="flex items-center justify-between p-3 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] hover:bg-[var(--primary)] transition-colors">
                     <div className="min-w-0">
-                      <h3 className="text-xs font-bold truncate">{attempt.quizzes?.title || 'Unknown Quiz'}</h3>
-                      <p className="text-[10px] text-slate-500 mt-0.5">{new Date(attempt.completed_at).toLocaleDateString()}</p>
+                      <h3 className="text-xs font-bold text-black truncate">{attempt.quizzes?.title || 'Unknown Quiz'}</h3>
+                      <p className="text-[10px] text-black/60 font-mono mt-0.5">{new Date(attempt.completed_at).toLocaleDateString()}</p>
                     </div>
-                    <div className="text-right flex-shrink-0 ml-2">
-                      <div className="text-sm font-bold text-white">{attempt.score}%</div>
-                      <div className="flex items-center justify-end gap-0.5 text-[9px] text-amber-400">
-                        <Zap size={9} /> +{attempt.xp_earned}
+                    <div className="text-right flex-shrink-0 ml-2 border-l-2 border-black pl-2">
+                      <div className="text-sm font-bold text-black">{attempt.score}%</div>
+                      <div className="flex items-center justify-end gap-0.5 text-[10px] font-bold text-black">
+                        <Zap size={10} strokeWidth={3} /> +{attempt.xp_earned}
                       </div>
                     </div>
                   </motion.div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-6 bg-white/[0.02] rounded-xl border border-white/5">
-                <p className="text-[10px] text-slate-500">No attempts yet. Time to level up!</p>
+              <div className="text-center py-6 bg-white rounded-none border-2 border-black shadow-[4px_4px_0px_#111111]">
+                <p className="text-[10px] text-black font-bold font-mono">No attempts yet. Time to level up!</p>
               </div>
             )}
           </div>

@@ -1,123 +1,142 @@
 @import "tailwindcss";
 
 :root {
-  --bg-deep: #080915;
-  --bg-card: rgba(22, 24, 48, 0.6);
-  --primary: #8b5cf6;
-  --secondary: #06b6d4;
-  --accent: #f59e0b;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-glow: rgba(139, 92, 246, 0.3);
+  /* PartyRock Brutalist Theme Colors */
+  --bg-deep: #eaffcc; /* Pale lime green background */
+  --bg-card: #ffffff; /* Solid white card base by default */
+  --sidebar: #111111; /* Pitch black sidebar */
+  --primary: #d1ff4d; /* Neon lime */
+  --secondary: #b68cf2; /* Lavender purple */
+  --accent: #68764a; /* Olive green */
+  --text-primary: #111111; /* Very dark gray/black text */
+  --text-secondary: #4b5563; /* Medium gray */
+  --border-subtle: #111111; /* Hard black borders for brutalism */
+  --border-glow: #000000;
 }
 
 @theme inline {
   --color-background: var(--bg-deep);
   --color-foreground: var(--text-primary);
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --color-primary: #8b5cf6;
-  --color-secondary: #06b6d4;
-  --color-accent: #f59e0b;
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(139, 92, 246, 0.2) transparent;
+  scrollbar-color: var(--sidebar) transparent;
 }
-*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
 *::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.2); border-radius: 10px; }
-*::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.4); }
+*::-webkit-scrollbar-thumb { background: var(--sidebar); border-radius: 2px; }
 
 body {
   background: var(--bg-deep);
   color: var(--text-primary);
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Space Grotesk', sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
+  /* Add SVG noise filter */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
-/* Cosmic Background */
+/* Base Cosmic BG replaced by solid noise background */
 .cosmic-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: 
-    radial-gradient(circle at 0% 0%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
-    radial-gradient(circle at 100% 100%, rgba(6, 182, 212, 0.06) 0%, transparent 40%),
-    #080915;
-  will-change: transform;
+  display: none;
 }
 
-/* Glassmorphism */
+/* Replace Glassmorphism with Brutalist Cards */
 .glass-card {
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-subtle);
-  border-radius: 24px;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-  transition: all 0.4s cubic-bezier(0.2, 0, 0, 1);
+  border: 2px solid var(--text-primary);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0px 0px rgba(17, 17, 17, 1);
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Optional noise overlay on specific cards */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 0;
+}
+.glass-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .glass-card:hover {
-  border-color: var(--border-glow);
-  background: rgba(22, 24, 48, 0.8);
-  transform: translateY(-4px) scale(1.01);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.1);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px rgba(17, 17, 17, 1);
 }
 
-/* Gradient Text */
+/* Brutalist Button Overrides */
+.brutalist-btn {
+  background: var(--text-primary);
+  color: var(--primary);
+  border: 2px solid var(--text-primary);
+  border-radius: 8px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0px 0px rgba(17, 17, 17, 1);
+  transition: all 0.2s;
+}
+.brutalist-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0px 0px rgba(17, 17, 17, 1);
+}
+.brutalist-btn-primary {
+  background: var(--primary);
+  color: var(--text-primary);
+  border: 2px solid var(--text-primary);
+  box-shadow: 3px 3px 0px 0px rgba(17, 17, 17, 1);
+}
+
+/* Gradient Text to solid vibrant */
 .gradient-text {
-  background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #06b6d4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-primary);
+  background: none;
+  -webkit-text-fill-color: var(--text-primary);
+  text-shadow: 2px 2px 0px var(--primary);
 }
 
 /* Progress bar gradient */
 .progress-gradient {
-  background: linear-gradient(90deg, #8b5cf6, #d946ef, #06b6d4);
-  background-size: 200% 100%;
+  background: var(--primary);
+  border-right: 2px solid var(--text-primary);
 }
 
 /* Animations */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-5px); }
 }
 .animate-float { animation: float 4s ease-in-out infinite; }
-
-@keyframes pulse-glow {
-  0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.4); }
-  70% { box-shadow: 0 0 0 15px rgba(139, 92, 246, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0); }
-}
-.pulse-glow { animation: pulse-glow 2s infinite; }
-
-@keyframes loading {
-  0% { transform: translateX(-100%); }
-  50% { transform: translateX(0); }
-  100% { transform: translateX(100%); }
-}
 
 /* Custom Headings */
 h1, h2, h3, .font-display {
   font-family: 'Space Grotesk', sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
 .bg-dots-pattern {
-  background-image: radial-gradient(circle, rgba(139, 92, 246, 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(17, 17, 17, 0.2) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Heatmap intensity colors (LeetCode/GitHub Style) */
-.heatmap-0 { background: #161b22; border: 1px solid rgba(255, 255, 255, 0.03); }
-.heatmap-1 { background: #0e4429; }
-.heatmap-2 { background: #006d32; }
-.heatmap-3 { background: #26a641; }
-.heatmap-4 { background: #39d353; box-shadow: 0 0 8px rgba(57, 211, 83, 0.4); }
+/* Heatmap intensity colors (Light theme style) */
+.heatmap-0 { background: rgba(17, 17, 17, 0.05); border: 1px solid rgba(17, 17, 17, 0.1); }
+.heatmap-1 { background: #d9f99d; }
+.heatmap-2 { background: #bef264; }
+.heatmap-3 { background: #a3e635; }
+.heatmap-4 { background: #84cc16; box-shadow: 2px 2px 0px rgba(17,17,17,1); }

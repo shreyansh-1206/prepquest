@@ -53,50 +53,50 @@ export default function Sidebar() {
     : '?';
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen bg-[#111227]/80 backdrop-blur-xl border-r border-purple-500/10 fixed left-0 top-0 z-40">
+    <aside className="hidden md:flex flex-col w-64 h-screen bg-[var(--sidebar)] border-r-2 border-[var(--text-primary)] fixed left-0 top-0 z-40 text-white">
       {/* Logo */}
       <div className="p-6 pb-4">
         <Link href="/dashboard" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center text-white font-bold text-lg">P</div>
+          <div className="w-10 h-10 rounded-none bg-[var(--primary)] flex items-center justify-center text-[var(--sidebar)] font-bold text-lg border-2 border-[var(--sidebar)] shadow-[2px_2px_0px_#ffffff]">P</div>
           <div>
-            <h1 className="text-lg font-bold gradient-text">PrepQuest</h1>
-            <p className="text-[10px] text-slate-500 -mt-0.5">Level Up Your Game</p>
+            <h1 className="text-lg font-bold text-[var(--primary)]">PrepQuest</h1>
+            <p className="text-[10px] text-white/60 -mt-0.5 font-mono">Level Up</p>
           </div>
         </Link>
       </div>
 
       {/* User Mini Card */}
-      <div className="mx-4 mb-4 p-3 rounded-xl bg-purple-500/5 border border-purple-500/10">
-        <div className="flex items-center gap-2 mb-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center text-xs font-bold text-white">
+      <div className="mx-4 mb-4 p-3 rounded-none bg-white border-2 border-[var(--text-primary)] shadow-[4px_4px_0px_#d1ff4d] text-black">
+        <div className="flex items-center gap-2 mb-2 border-b-2 border-black pb-2">
+          <div className="w-8 h-8 rounded-none bg-black flex items-center justify-center text-xs font-bold text-[var(--primary)]">
             {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold truncate">{profile?.full_name ?? 'Student'}</p>
-            <p className="text-[10px] text-slate-500">Level {profile?.level ?? 1}</p>
+            <p className="text-sm font-bold truncate">{profile?.full_name ?? 'Student'}</p>
+            <p className="text-[10px] font-mono font-bold text-black/60">Level {profile?.level ?? 1}</p>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="grid grid-cols-3 gap-2 text-center mt-2">
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-0.5 text-amber-400">
-              <Flame size={11} />
+            <div className="flex items-center gap-0.5 text-black">
+              <Flame size={12} strokeWidth={3} />
               <span className="text-xs font-bold">{profile?.streak ?? 0}</span>
             </div>
-            <span className="text-[9px] text-slate-500">Streak</span>
+            <span className="text-[9px] font-bold text-black/60 uppercase">Streak</span>
           </div>
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-0.5 text-purple-400">
-              <Star size={11} />
+            <div className="flex items-center gap-0.5 text-black">
+              <Star size={12} strokeWidth={3} />
               <span className="text-xs font-bold">{profile?.xp ?? 0}</span>
             </div>
-            <span className="text-[9px] text-slate-500">XP</span>
+            <span className="text-[9px] font-bold text-black/60 uppercase">XP</span>
           </div>
           <div className="flex flex-col items-center">
-            <div className="flex items-center gap-0.5 text-yellow-400">
-              <Coins size={11} />
+            <div className="flex items-center gap-0.5 text-black">
+              <Coins size={12} strokeWidth={3} />
               <span className="text-xs font-bold">{profile?.coins ?? 0}</span>
             </div>
-            <span className="text-[9px] text-slate-500">Coins</span>
+            <span className="text-[9px] font-bold text-black/60 uppercase">Coins</span>
           </div>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function Sidebar() {
       <nav className="flex-1 px-3 space-y-6 overflow-y-auto py-4 scrollbar-hide">
         {navSections.map((section) => (
           <div key={section.label} className="space-y-1">
-            <h3 className="px-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest mb-2">
+            <h3 className="px-4 text-[10px] font-bold text-white/50 uppercase tracking-widest mb-2 font-mono">
               {section.label}
             </h3>
             {section.items.map((item) => {
@@ -116,21 +116,14 @@ export default function Sidebar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'flex items-center gap-3 px-4 py-2 rounded-xl transition-all duration-300 relative group',
-                    isActive ? 'text-white' : 'text-slate-500 hover:text-slate-200 hover:bg-white/5'
+                    'flex items-center gap-3 px-4 py-2.5 transition-all duration-300 relative group',
+                    isActive ? 'text-black bg-[var(--primary)] font-bold' : 'text-white/70 hover:text-white hover:bg-white/10'
                   )}
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="sidebarIndicator"
-                      className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-cyan-500/5 rounded-xl border border-purple-500/20"
-                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    />
-                  )}
-                  <Icon size={16} className={cn('relative z-10', isActive ? 'text-purple-400' : 'group-hover:text-purple-400')} />
-                  <span className="text-xs font-medium relative z-10">{item.label}</span>
+                  <Icon size={16} strokeWidth={isActive ? 3 : 2} className="relative z-10" />
+                  <span className="text-xs relative z-10">{item.label}</span>
                   {item.badge && (
-                    <span className="ml-auto relative z-10 bg-gradient-to-r from-purple-500 to-pink-500 text-[7px] font-bold px-1.5 py-0.5 rounded-full text-white">
+                    <span className={cn('ml-auto relative z-10 text-[7px] font-bold px-1.5 py-0.5 rounded-none border-2 border-black', isActive ? 'bg-white text-black' : 'bg-[var(--primary)] text-black')}>
                       {item.badge}
                     </span>
                   )}
@@ -142,10 +135,10 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom Section */}
-      <div className="p-4 border-t border-purple-500/10">
-        <div className="flex items-center gap-2 text-slate-500">
+      <div className="p-4 border-t-2 border-white/10 mt-auto">
+        <div className="flex items-center gap-2 text-white/50">
           <Trophy size={14} />
-          <span className="text-xs">Lv {profile?.level ?? 1} · {(profile?.xp ?? 0).toLocaleString()} XP total</span>
+          <span className="text-xs font-mono font-bold">Lv {profile?.level ?? 1} · {(profile?.xp ?? 0).toLocaleString()} XP total</span>
         </div>
       </div>
     </aside>

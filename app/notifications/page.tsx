@@ -9,12 +9,12 @@ import { Bell, Check, CheckCheck, Info, Trophy, FileText, Flame, Settings, X } f
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
 
-const typeConfig: Record<string, { icon: React.FC<{ size?: number; className?: string }>, color: string, bg: string }> = {
-  info: { icon: Info, color: 'text-cyan-400', bg: 'bg-cyan-500/10' },
-  achievement: { icon: Trophy, color: 'text-amber-400', bg: 'bg-amber-500/10' },
-  test: { icon: FileText, color: 'text-purple-400', bg: 'bg-purple-500/10' },
-  streak: { icon: Flame, color: 'text-orange-400', bg: 'bg-orange-500/10' },
-  system: { icon: Settings, color: 'text-slate-400', bg: 'bg-slate-500/10' },
+const typeConfig: Record<string, { icon: React.FC<{ size?: number; className?: string; strokeWidth?: number }>, color: string, bg: string }> = {
+  info: { icon: Info, color: 'text-black', bg: 'bg-[#4ef0d3]' },
+  achievement: { icon: Trophy, color: 'text-black', bg: 'bg-[#ffda4d]' },
+  test: { icon: FileText, color: 'text-black', bg: 'bg-[#b68cf2]' },
+  streak: { icon: Flame, color: 'text-black', bg: 'bg-[#ff8c42]' },
+  system: { icon: Settings, color: 'text-black', bg: 'bg-[#e0e0e0]' },
 };
 
 export default function NotificationsPage() {
@@ -74,18 +74,18 @@ export default function NotificationsPage() {
     <div className="max-w-2xl mx-auto">
       <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Bell size={24} className="text-purple-400" />
+          <h1 className="text-3xl font-display font-bold flex items-center gap-2 text-black">
+            <Bell size={28} strokeWidth={3} className="text-black" />
             Notifications
             {unreadCount > 0 && (
-              <span className="text-xs bg-rose-500 text-white px-2 py-0.5 rounded-full font-normal">{unreadCount}</span>
+              <span className="text-xs bg-black text-[var(--primary)] px-2 py-0.5 rounded-none border-2 border-black font-bold shadow-[2px_2px_0px_var(--primary)]">{unreadCount}</span>
             )}
           </h1>
-          <p className="text-sm text-slate-400">Your alerts and updates</p>
+          <p className="text-sm font-bold font-mono text-black/60 mt-1">Your alerts and updates</p>
         </div>
         {unreadCount > 0 && (
-          <button onClick={markAllRead} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors px-3 py-2 bg-white/5 rounded-xl">
-            <CheckCheck size={14} /> Mark all read
+          <button onClick={markAllRead} className="flex items-center gap-1.5 text-xs font-bold text-black bg-white border-2 border-black shadow-[2px_2px_0px_#111111] px-3 py-2 hover:bg-[var(--primary)] transition-all">
+            <CheckCheck size={16} strokeWidth={3} /> Mark all read
           </button>
         )}
       </motion.div>
@@ -94,8 +94,8 @@ export default function NotificationsPage() {
       <div className="flex gap-2 mb-5">
         {(['all', 'unread'] as const).map(f => (
           <button key={f} onClick={() => setFilter(f)}
-            className={cn('px-4 py-2 rounded-xl text-xs font-medium transition-all capitalize',
-              filter === f ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' : 'bg-white/5 text-slate-400 hover:bg-white/10')}>
+            className={cn('px-4 py-2 rounded-none border-2 text-xs font-bold transition-all capitalize',
+              filter === f ? 'bg-[var(--primary)] text-black border-black shadow-[2px_2px_0px_#111111]' : 'bg-white border-transparent text-black/60 hover:text-black hover:border-black')}>
             {f} {f === 'unread' && unreadCount > 0 && `(${unreadCount})`}
           </button>
         ))}
@@ -103,13 +103,13 @@ export default function NotificationsPage() {
 
       {/* Notifications */}
       {loading ? (
-        <div className="glass-card p-8 text-center">
-          <div className="w-6 h-6 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin mx-auto" />
+        <div className="bg-white border-2 border-black shadow-[4px_4px_0px_#111111] p-8 text-center">
+          <div className="w-8 h-8 border-4 border-black border-t-[var(--primary)] rounded-none animate-spin mx-auto shadow-[2px_2px_0px_#111111]" />
         </div>
       ) : filtered.length === 0 ? (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-12 text-center">
-          <Bell size={40} className="text-slate-700 mx-auto mb-3" />
-          <p className="text-slate-500 text-sm">{filter === 'unread' ? 'All caught up! No unread notifications.' : 'No notifications yet.'}</p>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white border-2 border-black p-12 text-center shadow-[4px_4px_0px_#111111]">
+          <Bell size={48} className="text-black/20 mx-auto mb-4" />
+          <p className="font-bold font-mono text-black/60 text-sm">{filter === 'unread' ? 'All caught up! No unread notifications.' : 'No notifications yet.'}</p>
         </motion.div>
       ) : (
         <div className="space-y-2">
@@ -120,40 +120,40 @@ export default function NotificationsPage() {
               return (
                 <motion.div key={notif.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }}
                   transition={{ delay: i * 0.03 }}
-                  className={cn('glass-card p-4 flex items-start gap-4 transition-all', !notif.read && 'border-purple-500/20')}>
+                  className={cn('bg-white border-2 border-black shadow-[4px_4px_0px_#111111] p-4 flex items-start gap-4 transition-all', !notif.read && 'border-l-8 border-l-[var(--primary)]')}>
                   {/* Icon */}
-                  <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0', config.bg)}>
-                    <Icon size={18} className={config.color} />
+                  <div className={cn('w-10 h-10 rounded-none border-2 border-black flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0px_#111111]', config.bg)}>
+                    <Icon size={18} strokeWidth={3} className={config.color} />
                   </div>
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className={cn('text-sm font-medium', !notif.read && 'text-white')}>{notif.title}</p>
-                        <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{notif.body}</p>
+                        <p className={cn('text-sm font-bold text-black', !notif.read && 'font-black')}>{notif.title}</p>
+                        <p className="text-xs font-bold font-mono text-black/60 mt-0.5 leading-relaxed">{notif.body}</p>
                       </div>
-                      {!notif.read && <div className="w-2 h-2 rounded-full bg-purple-500 flex-shrink-0 mt-1" />}
+                      {!notif.read && <div className="w-3 h-3 rounded-none bg-[var(--primary)] border-2 border-black flex-shrink-0 mt-1 shadow-[1px_1px_0px_#111111]" />}
                     </div>
-                    <div className="flex items-center gap-3 mt-2">
-                      <span className="text-[10px] text-slate-600">{timeAgo(notif.created_at)}</span>
+                    <div className="flex items-center gap-3 mt-3">
+                      <span className="text-[10px] font-bold font-mono text-black/40">{timeAgo(notif.created_at)}</span>
                       {notif.action_url && (
                         <Link href={notif.action_url} onClick={() => markAsRead(notif.id)}
-                          className="text-[10px] text-purple-400 hover:text-purple-300 transition-colors">
+                          className="text-[10px] font-bold text-black bg-[var(--primary)] border border-black px-1.5 py-0.5 hover:shadow-[1px_1px_0px_#111111] transition-all">
                           View →
                         </Link>
                       )}
                       {!notif.read && (
-                        <button onClick={() => markAsRead(notif.id)} className="text-[10px] text-slate-500 hover:text-white transition-colors flex items-center gap-1">
-                          <Check size={10} /> Mark read
+                        <button onClick={() => markAsRead(notif.id)} className="text-[10px] font-bold text-black/60 hover:text-black transition-colors flex items-center gap-1">
+                          <Check size={10} strokeWidth={3} /> Mark read
                         </button>
                       )}
                     </div>
                   </div>
 
                   {/* Delete */}
-                  <button onClick={() => deleteNotification(notif.id)} className="text-slate-600 hover:text-rose-400 transition-colors p-1 flex-shrink-0">
-                    <X size={14} />
+                  <button onClick={() => deleteNotification(notif.id)} className="text-black/40 hover:text-black hover:bg-[#ff6b6b] transition-colors p-1.5 flex-shrink-0 border border-transparent hover:border-black">
+                    <X size={14} strokeWidth={3} />
                   </button>
                 </motion.div>
               );

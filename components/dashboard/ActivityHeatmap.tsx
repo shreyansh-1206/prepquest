@@ -69,31 +69,31 @@ export default function ActivityHeatmap() {
       className="w-full"
     >
       <div className="flex items-center justify-between mb-4 px-2">
-        <h2 className="text-sm font-medium text-slate-200">{totalContributions} contributions in {selectedYear}</h2>
-        <div className="flex items-center gap-1 text-[10px] text-slate-500 cursor-pointer hover:text-slate-300 transition-colors">
-          Contribution settings <ChevronDown size={10} />
+        <h2 className="text-sm font-bold text-black font-mono">{totalContributions} contributions in {selectedYear}</h2>
+        <div className="flex items-center gap-1 text-[10px] font-bold text-black/60 cursor-pointer hover:text-black transition-colors">
+          Contribution settings <ChevronDown size={10} strokeWidth={3} />
         </div>
       </div>
 
       <div className="flex gap-4">
         {/* Main Grid Card */}
-        <div className="flex-1 glass-card border-white/5 bg-white/[0.02] p-6 overflow-hidden">
+        <div className="flex-1 bg-white border-2 border-black p-6 overflow-hidden shadow-[4px_4px_0px_#111111]">
           <div className="relative">
             {/* Month Labels */}
             <div className="flex ml-10 mb-2 justify-between pr-4">
               {months.map(m => (
-                <span key={m} className="text-[10px] text-slate-500">{m}</span>
+                <span key={m} className="text-[10px] font-bold text-black/60">{m}</span>
               ))}
             </div>
 
             <div className="flex">
               {/* Day Labels */}
               <div className="flex flex-col gap-[7px] pr-3 pt-1">
-                <span className="text-[10px] text-slate-500 h-3 flex items-center">Mon</span>
-                <span className="text-[10px] text-transparent h-3 flex items-center">Tue</span>
-                <span className="text-[10px] text-slate-500 h-3 flex items-center">Wed</span>
-                <span className="text-[10px] text-transparent h-3 flex items-center">Thu</span>
-                <span className="text-[10px] text-slate-500 h-3 flex items-center">Fri</span>
+                <span className="text-[10px] font-bold text-black/60 h-3 flex items-center">Mon</span>
+                <span className="text-[10px] font-bold text-transparent h-3 flex items-center">Tue</span>
+                <span className="text-[10px] font-bold text-black/60 h-3 flex items-center">Wed</span>
+                <span className="text-[10px] font-bold text-transparent h-3 flex items-center">Thu</span>
+                <span className="text-[10px] font-bold text-black/60 h-3 flex items-center">Fri</span>
               </div>
 
               {/* The Grid */}
@@ -115,17 +115,17 @@ export default function ActivityHeatmap() {
 
             {/* Footer */}
             <div className="flex items-center justify-between mt-4 ml-10">
-              <div className="text-[10px] text-slate-500 hover:text-slate-400 cursor-pointer transition-colors">
+              <div className="text-[10px] font-bold font-mono text-black/60 hover:text-black cursor-pointer transition-colors border-b border-transparent hover:border-black">
                 Learn how we count contributions
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-slate-500">Less</span>
+              <div className="flex items-center gap-1.5 font-bold">
+                <span className="text-[10px] text-black/60">Less</span>
                 <div className="flex gap-1">
                   {[0, 1, 2, 3, 4].map(i => (
-                    <div key={i} className={`w-3 h-3 rounded-[2px] heatmap-${i}`} />
+                    <div key={i} className={`w-3 h-3 rounded-[2px] heatmap-${i} border border-black/20`} />
                   ))}
                 </div>
-                <span className="text-[10px] text-slate-500">More</span>
+                <span className="text-[10px] text-black/60">More</span>
               </div>
             </div>
           </div>
@@ -137,10 +137,10 @@ export default function ActivityHeatmap() {
             <button
               key={y}
               onClick={() => setSelectedYear(y)}
-              className={`w-full text-left px-4 py-2 rounded-lg text-xs font-medium transition-all ${
+              className={`w-full text-left px-4 py-2 rounded-none text-xs font-bold transition-all border-2 border-transparent ${
                 selectedYear === y 
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' 
-                : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                ? 'bg-[var(--primary)] text-black border-black shadow-[2px_2px_0px_#111111]' 
+                : 'text-black/60 hover:text-black hover:border-black'
               }`}
             >
               {y}

@@ -7,7 +7,7 @@ import BottomNav from './BottomNav';
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#0a0b14]">
+    <div className="min-h-screen bg-[var(--bg-deep)]">
       <Sidebar />
       <div className="md:ml-64 flex flex-col min-h-screen">
         <TopBar />

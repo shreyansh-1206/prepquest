@@ -66,10 +66,10 @@ export default function AdminDashboardPage() {
   }, [supabase]);
 
   const kpis = [
-    { label: 'Total Users', value: stats.totalUsers.toLocaleString(), change: 5.2, icon: <Users className="text-purple-400" /> },
-    { label: 'Active Quizzes', value: stats.activeQuizzes.toLocaleString(), change: 2.1, icon: <FileText className="text-emerald-400" /> },
-    { label: 'Total Questions', value: stats.totalQuestions.toLocaleString(), change: 1.5, icon: <HelpCircle className="text-cyan-400" /> },
-    { label: 'Completion Rate', value: '68%', change: -1.2, icon: <TrendingUp className="text-amber-400" /> }
+    { label: 'Total Users', value: stats.totalUsers.toLocaleString(), change: 5.2, icon: <Users className="text-black" /> },
+    { label: 'Active Quizzes', value: stats.activeQuizzes.toLocaleString(), change: 2.1, icon: <FileText className="text-black" /> },
+    { label: 'Total Questions', value: stats.totalQuestions.toLocaleString(), change: 1.5, icon: <HelpCircle className="text-black" /> },
+    { label: 'Completion Rate', value: '68%', change: -1.2, icon: <TrendingUp className="text-black" /> }
   ];
 
   return (
@@ -77,8 +77,8 @@ export default function AdminDashboardPage() {
       <div className="max-w-7xl mx-auto space-y-5">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl font-bold">Admin Dashboard</h1>
-          <p className="text-sm text-slate-400">Manage content, track engagement, and monitor platform health</p>
+          <h1 className="text-2xl font-bold font-display text-black">Admin Dashboard</h1>
+          <p className="text-sm font-bold text-black/60 font-mono">Manage content, track engagement, and monitor platform health</p>
         </motion.div>
 
         {/* KPIs */}
@@ -87,15 +87,15 @@ export default function AdminDashboardPage() {
             <motion.div key={kpi.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 + i * 0.04 }}
               className="glass-card p-4">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center justify-between mb-2 text-black">
                 <span className="text-xl">{kpi.icon}</span>
-                <div className={`flex items-center gap-0.5 text-[10px] font-medium ${kpi.change >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {kpi.change >= 0 ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
+                <div className={`flex items-center gap-0.5 text-[10px] font-bold border-2 border-black px-1.5 py-0.5 ${kpi.change >= 0 ? 'bg-[#d1ff4d]' : 'bg-[#ff6b6b]'}`}>
+                  {kpi.change >= 0 ? <TrendingUp size={10} strokeWidth={3} /> : <TrendingDown size={10} strokeWidth={3} />}
                   {Math.abs(kpi.change)}%
                 </div>
               </div>
-              <div className="text-lg font-bold">{loading ? '...' : kpi.value}</div>
-              <div className="text-[10px] text-slate-500">{kpi.label}</div>
+              <div className="text-xl font-display font-bold text-black">{loading ? '...' : kpi.value}</div>
+              <div className="text-[10px] text-black/60 font-bold uppercase tracking-wider">{kpi.label}</div>
             </motion.div>
           ))}
         </div>
@@ -105,15 +105,15 @@ export default function AdminDashboardPage() {
           {/* Category Performance */}
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
             className="glass-card p-5">
-            <h3 className="text-sm font-semibold mb-1">Category Performance</h3>
-            <p className="text-[10px] text-slate-500 mb-3">Average scores by category</p>
+            <h3 className="text-sm font-bold mb-1 text-black">Category Performance</h3>
+            <p className="text-[10px] font-bold text-black/60 font-mono mb-3">Average scores by category</p>
             <div className="h-[200px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={categoryPerformance} barSize={28}>
-                  <XAxis dataKey="category" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
+                  <XAxis dataKey="category" axisLine={false} tickLine={false} tick={{ fill: 'black', fontSize: 10, fontWeight: 'bold' }} />
                   <YAxis hide />
-                  <Tooltip contentStyle={{ background: '#1e2044', border: '1px solid rgba(139,92,246,0.2)', borderRadius: 8, fontSize: 11, color: '#f1f5f9' }} />
-                  <Bar dataKey="avgScore" radius={[6, 6, 0, 0]}>
+                  <Tooltip contentStyle={{ background: 'white', border: '2px solid black', borderRadius: 0, fontSize: 11, color: 'black', fontWeight: 'bold', boxShadow: '4px 4px 0px 0px rgba(17,17,17,1)' }} />
+                  <Bar dataKey="avgScore">
                     {categoryPerformance.map((e, i) => <Cell key={i} fill={e.color} fillOpacity={0.7} />)}
                   </Bar>
                 </BarChart>
@@ -124,19 +124,19 @@ export default function AdminDashboardPage() {
           {/* Company Insights */}
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
             className="glass-card p-5">
-            <h3 className="text-sm font-semibold mb-1">Company Prep Insights</h3>
-            <p className="text-[10px] text-slate-500 mb-3">Students preparing by company</p>
+            <h3 className="text-sm font-bold mb-1 text-black">Company Prep Insights</h3>
+            <p className="text-[10px] font-bold font-mono text-black/60 mb-3">Students preparing by company</p>
             <div className="space-y-2.5">
               {companyInsights.map((c, i) => (
                 <div key={c.company} className="flex items-center gap-3">
-                  <span className="text-lg">{c.logo}</span>
+                  <span className="text-lg font-bold border-2 border-black w-8 h-8 flex items-center justify-center bg-white shadow-[2px_2px_0px_#111111] text-black">{c.logo}</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-xs font-medium">{c.company}</span>
-                      <span className="text-[10px] text-slate-400">{c.students.toLocaleString()} students</span>
+                      <span className="text-xs font-bold text-black">{c.company}</span>
+                      <span className="text-[10px] font-bold text-black/60">{c.students.toLocaleString()} students</span>
                     </div>
-                    <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
-                      <motion.div className="h-full rounded-full" style={{ background: c.color }}
+                    <div className="h-2 bg-black/10 border border-black rounded-none overflow-hidden">
+                      <motion.div className="h-full border-r border-black" style={{ background: c.color }}
                         initial={{ width: 0 }} animate={{ width: `${c.avgScore}%` }}
                         transition={{ duration: 0.8, delay: 0.25 + i * 0.05 }} />
                     </div>
@@ -153,7 +153,7 @@ export default function AdminDashboardPage() {
           {/* Quick Links */}
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
             className="glass-card p-5">
-            <h3 className="text-sm font-semibold mb-3">Quick Actions</h3>
+            <h3 className="text-sm font-bold mb-3 text-black">Quick Actions</h3>
             <div className="space-y-2">
               {[
                 { label: 'Add Questions', icon: HelpCircle, href: '/admin/questions', count: `${stats.totalQuestions} total` },
@@ -162,13 +162,13 @@ export default function AdminDashboardPage() {
                 { label: 'Analytics', icon: BarChart3, href: '/admin/analytics', count: 'Live data' },
               ].map((item, i) => (
                 <Link key={item.label} href={item.href}
-                  className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5 hover:bg-white/5 transition-all group">
-                  <item.icon size={16} className="text-slate-400" />
+                  className="flex items-center gap-3 p-3 rounded-none bg-white border-2 border-black hover:bg-[var(--primary)] shadow-[2px_2px_0px_#111111] transition-all group">
+                  <item.icon size={16} strokeWidth={3} className="text-black" />
                   <div className="flex-1">
-                    <div className="text-xs font-medium">{item.label}</div>
-                    <div className="text-[9px] text-slate-500">{loading ? '...' : item.count}</div>
+                    <div className="text-xs font-bold text-black">{item.label}</div>
+                    <div className="text-[9px] font-mono font-bold text-black/60">{loading ? '...' : item.count}</div>
                   </div>
-                  <ChevronRight size={12} className="text-slate-600 group-hover:text-white transition-colors" />
+                  <ChevronRight size={14} strokeWidth={3} className="text-black opacity-0 group-hover:opacity-100 transition-opacity" />
                 </Link>
               ))}
             </div>
@@ -177,19 +177,19 @@ export default function AdminDashboardPage() {
           {/* Recent Questions */}
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
             className="glass-card p-5">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold">Recent Questions</h3>
-              <Link href="/admin/questions" className="text-[10px] text-purple-400">View All</Link>
+            <div className="flex items-center justify-between mb-3 text-black">
+              <h3 className="text-sm font-bold">Recent Questions</h3>
+              <Link href="/admin/questions" className="text-[10px] font-bold border-b-2 border-black hover:bg-[var(--primary)]">View All</Link>
             </div>
             <div className="space-y-2">
-              {loading ? <div className="text-xs text-slate-500 text-center py-4">Loading...</div> : 
+              {loading ? <div className="text-xs font-bold font-mono text-black/60 text-center py-4">Loading...</div> : 
                recentQuestions.map(q => (
-                <div key={q.id} className="p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                  <p className="text-[11px] text-slate-300 truncate mb-1">{q.text}</p>
-                  <div className="flex items-center gap-2 text-[9px] text-slate-500">
+                <div key={q.id} className="p-2.5 rounded-none bg-white border-2 border-black shadow-[2px_2px_0px_#111111]">
+                  <p className="text-[11px] font-bold text-black truncate mb-1">{q.text}</p>
+                  <div className="flex items-center gap-2 text-[9px] font-mono font-bold text-black/60">
                     <span className="capitalize">{q.category}</span>
                     <span>·</span>
-                    <span className={q.status === 'active' ? 'text-emerald-400' : q.status === 'draft' ? 'text-amber-400' : 'text-slate-500'}>{q.status}</span>
+                    <span className={q.status === 'active' ? 'text-[#84cc16]' : q.status === 'draft' ? 'text-[#eab308]' : 'text-black/60'}>{q.status}</span>
                   </div>
                 </div>
               ))}
@@ -199,21 +199,21 @@ export default function AdminDashboardPage() {
           {/* Activity Log */}
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
             className="glass-card p-5">
-            <h3 className="text-sm font-semibold mb-3">Activity Log</h3>
+            <h3 className="text-sm font-bold mb-3 text-black">Activity Log</h3>
             <div className="space-y-3">
               {activityLog.map((log, i) => (
                 <div key={i} className="flex gap-3">
                   <div className="flex flex-col items-center">
-                    <div className={`w-2 h-2 rounded-full mt-1.5 ${
-                      log.type === 'content' ? 'bg-purple-400' : log.type === 'system' ? 'bg-cyan-400' :
-                      log.type === 'config' ? 'bg-amber-400' : 'bg-rose-400'
+                    <div className={`w-2.5 h-2.5 rounded-none border-2 border-black mt-1.5 ${
+                      log.type === 'content' ? 'bg-[#b68cf2]' : log.type === 'system' ? 'bg-[#d1ff4d]' :
+                      log.type === 'config' ? 'bg-[#ffda4d]' : 'bg-[#ff6b6b]'
                     }`} />
-                    {i < activityLog.length - 1 && <div className="w-px flex-1 bg-white/5 mt-1" />}
+                    {i < activityLog.length - 1 && <div className="w-0.5 flex-1 bg-black mt-1" />}
                   </div>
                   <div className="flex-1 pb-3">
-                    <p className="text-[11px] text-slate-300">{log.action}</p>
-                    <div className="flex items-center gap-2 text-[9px] text-slate-500 mt-0.5">
-                      <Clock size={8} /> {log.time} · {log.user}
+                    <p className="text-[11px] font-bold text-black">{log.action}</p>
+                    <div className="flex items-center gap-2 text-[9px] font-bold font-mono text-black/60 mt-0.5">
+                      <Clock size={8} strokeWidth={3} /> {log.time} · {log.user}
                     </div>
                   </div>
                 </div>

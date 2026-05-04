@@ -39,10 +39,10 @@ export default function StatsBar() {
   const { profile } = useUser();
 
   const stats = [
-    { icon: Star, label: 'Total XP', value: profile?.xp ?? 0, color: 'text-purple-400', bg: 'bg-purple-500/10', border: 'border-purple-500/20' },
-    { icon: Coins, label: 'Coins', value: profile?.coins ?? 0, color: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20' },
-    { icon: Flame, label: 'Streak', value: profile?.streak ?? 0, color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20', suffix: ' days' },
-    { icon: Trophy, label: 'Level', value: profile?.level ?? 1, color: 'text-cyan-400', bg: 'bg-cyan-500/10', border: 'border-cyan-500/20' },
+    { icon: Star, label: 'Total XP', value: profile?.xp ?? 0, color: 'text-black', bg: 'bg-[#b68cf2]', border: 'border-black' },
+    { icon: Coins, label: 'Coins', value: profile?.coins ?? 0, color: 'text-black', bg: 'bg-[#ffda4d]', border: 'border-black' },
+    { icon: Flame, label: 'Streak', value: profile?.streak ?? 0, color: 'text-black', bg: 'bg-[#ff6b6b]', border: 'border-black', suffix: ' days' },
+    { icon: Trophy, label: 'Level', value: profile?.level ?? 1, color: 'text-black', bg: 'bg-[#d1ff4d]', border: 'border-black' },
   ];
 
   return (
@@ -56,17 +56,17 @@ export default function StatsBar() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.05, duration: 0.4 }}
             whileHover={{ scale: 1.03, y: -2 }}
-            className={`glass-card p-4 flex items-center gap-3 cursor-default`}
+            className={`bg-white border-2 border-black p-4 flex items-center gap-3 cursor-default shadow-[4px_4px_0px_#111111]`}
           >
-            <div className={`w-10 h-10 rounded-xl ${stat.bg} border ${stat.border} flex items-center justify-center flex-shrink-0`}>
-              <Icon size={18} className={stat.color} />
+            <div className={`w-12 h-12 rounded-none ${stat.bg} border-2 ${stat.border} flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0px_#111111]`}>
+              <Icon size={20} className={stat.color} strokeWidth={3} />
             </div>
             <div>
-              <div className={`text-lg font-bold ${stat.color}`}>
+              <div className={`text-xl font-bold font-display ${stat.color}`}>
                 <AnimatedNumber value={stat.value} />
                 {stat.suffix || ''}
               </div>
-              <div className="text-[10px] text-slate-500">{stat.label}</div>
+              <div className="text-[10px] text-black/60 uppercase font-bold font-mono tracking-wider">{stat.label}</div>
             </div>
           </motion.div>
         );
