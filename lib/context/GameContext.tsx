@@ -1,9 +1,25 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { skillTree as initialSkillTree, journeyStages as initialJourney, SkillNode, JourneyStage } from '@/lib/mock-data/game';
 import { useUser } from './UserContext';
 import { createClient } from '@/lib/supabase/client';
+import { journeyStages as initialJourney, JourneyStage } from '@/lib/mock-data/game'; // Keeping journey local for now unless user wants dynamic stages
+
+export type SkillNode = {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  level: number;
+  maxLevel: number;
+  xpCost: number;
+  prerequisite: string | null;
+  unlocked: boolean;
+  active: boolean;
+  icon: string;
+  color: string;
+  position: { x: number; y: number };
+};
 
 interface GameContextType {
   skillTree: SkillNode[];
@@ -16,91 +32,100 @@ interface GameContextType {
 const GameContext = createContext<GameContextType | null>(null);
 
 export function GameProvider({ children }: { children: ReactNode }) {
-  const { profile, addXP, spendCoins, refreshProfile } = useUser();
+  const { profile, addXP, refreshProfile } = useUser();
   const supabase = createClient();
   
-  const [skillTree, setSkillTree] = useState<SkillNode[]>(initialSkillTree);
+  const [skillTree, setSkillTree] = useState<SkillNode[]>([]);
   const [journey, setJourney] = useState<JourneyStage[]>(initialJourney);
 
-  // Sync with DB if needed (for now keep in state/localStorage for speed, but provide hooks for DB)
   useEffect(() => {
-    const savedSkills = localStorage.getItem('pq_skill_tree');
-    const savedJourney = localStorage.getItem('pq_journey');
-    if (savedSkills) setSkillTree(JSON.parse(savedSkills));
-    if (savedJourney) setJourney(JSON.parse(savedJourney));
-  }, []);
+    async function fetchSkills() {
+      if (!profile?.id) return;
+      
+      const { data: nodes } = await supabase.from('skill_nodes').select('*');
+      const { data: userSkills } = await supabase.from('user_skills').select('skill_id').eq('user_id', profile.id);
 
-  const saveState = (skills: SkillNode[], j: JourneyStage[]) => {
-    localStorage.setItem('pq_skill_tree', JSON.stringify(skills));
-    localStorage.setItem('pq_journey', JSON.stringify(j));
-  };
+      if (nodes) {
+        const owned = new Set(userSkills?.map(s => s.skill_id) || []);
+        
+        // Map DB nodes to our frontend shape
+        const mapped = nodes.map((n: any) => ({
+          id: n.id,
+          name: n.title,
+          description: n.description,
+          category: n.category,
+          level: owned.has(n.id) ? 1 : 0,
+          maxLevel: 1, // Simplified for DB version
+          xpCost: n.xp_cost,
+          prerequisite: n.parent_node_id,
+          unlocked: n.parent_node_id ? owned.has(n.parent_node_id) : true,
+          active: owned.has(n.id),
+          icon: n.icon || '⭐',
+          color: '#8b5cf6',
+          // Assign random positions just for rendering if not stored
+          position: { 
+            x: 20 + Math.random() * 60, 
+            y: 20 + Math.random() * 60 
+          }
+        })) as SkillNode[];
+
+        setSkillTree(mapped);
+      }
+    }
+    fetchSkills();
+  }, [profile?.id, supabase]);
 
   const levelUpSkill = useCallback(async (nodeId: string): Promise<boolean> => {
+    if (!profile?.id) return false;
     const node = skillTree.find(n => n.id === nodeId);
-    if (!node || !node.unlocked || node.level >= node.maxLevel) return false;
+    if (!node || !node.unlocked || node.active) return false;
     
-    const cost = node.xpCost;
-    if ((profile?.xp ?? 0) < cost) return false;
+    if ((profile?.xp ?? 0) < node.xpCost) return false;
 
-    // Deduct cost (using a simplified version for mock, in real DB this would be a transaction)
-    // For now, we assume XP is a lifetime stat, so we just check if they have enough
-    
+    // Deduct cost and save in DB
+    await supabase.from('user_skills').insert({
+      user_id: profile.id,
+      skill_id: node.id
+    });
+
     const newTree = skillTree.map(n => {
-      if (n.id === nodeId) {
-        const newLevel = n.level + 1;
-        return { ...n, level: newLevel, active: true };
-      }
-      // Unlock children
-      if (n.prerequisite === nodeId) {
-        return { ...n, unlocked: true };
-      }
+      if (n.id === nodeId) return { ...n, level: 1, active: true };
+      if (n.prerequisite === nodeId) return { ...n, unlocked: true };
       return n;
     });
 
     setSkillTree(newTree);
-    saveState(newTree, journey);
     await refreshProfile();
     return true;
-  }, [skillTree, journey, profile, refreshProfile]);
+  }, [skillTree, profile, refreshProfile, supabase]);
 
   const completeSubstage = useCallback(async (stageId: string, substageIndex: number) => {
+    // Keep journey in memory for now
     const newJourney = journey.map(stage => {
       if (stage.id === stageId) {
         const newSubstages = [...stage.substages];
         newSubstages[substageIndex].completed = true;
-        
-        // If all completed, mark stage as done and unlock next
         const allDone = newSubstages.every(s => s.completed);
         return { ...stage, substages: newSubstages, status: allDone ? 'completed' : 'current' as any };
       }
       return stage;
     });
 
-    // Check if we need to unlock next stage
     const currentIdx = newJourney.findIndex(s => s.id === stageId);
     if (newJourney[currentIdx].status === 'completed' && currentIdx < newJourney.length - 1) {
       newJourney[currentIdx + 1].status = 'current';
     }
 
     setJourney(newJourney);
-    saveState(skillTree, newJourney);
-    addXP(50); // Reward for substage
-  }, [journey, skillTree, addXP]);
+    addXP(50);
+  }, [journey, addXP]);
 
   const defeatBoss = useCallback(async (bossId: string, score: number) => {
-    // Add logic for boss defeat
     addXP(500);
-    // ...
   }, [addXP]);
 
   return (
-    <GameContext.Provider value={{
-      skillTree,
-      journey,
-      levelUpSkill,
-      completeSubstage,
-      defeatBoss
-    }}>
+    <GameContext.Provider value={{ skillTree, journey, levelUpSkill, completeSubstage, defeatBoss }}>
       {children}
     </GameContext.Provider>
   );

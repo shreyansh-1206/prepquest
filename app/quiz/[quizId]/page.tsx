@@ -10,8 +10,7 @@ import { createClient } from '@/lib/supabase/client';
 import { submitQuizAttempt } from '@/lib/actions/quiz';
 import type { Quiz, Question, AnswerRecord } from '@/lib/supabase/types';
 import Link from 'next/link';
-// Fallback to mock data if DB has no questions yet
-import { quizzes as mockQuizzes, getQuizQuestions as getMockQuestions } from '@/lib/mock-data/questions';
+
 
 export default function QuizPlayPage() {
   const params = useParams();
@@ -76,23 +75,6 @@ export default function QuizPlayPage() {
             // Re-sort by quiz_questions order
             loadedQuestions = ids.map(id => qs.find(q => q.id === id)!).filter(Boolean) as Question[];
           }
-        }
-      } else {
-        // Fallback: use mock data
-        const mockQ = mockQuizzes.find(q => q.id === quizId);
-        if (mockQ) {
-          loadedQuiz = { ...mockQ, xp_reward: mockQ.xpReward, coin_reward: mockQ.coinReward, passing_score: 60, status: 'active', class_id: null, scheduled_at: null, deadline: null, created_by: null, created_at: '', question_count: mockQ.questionCount } as unknown as Quiz;
-          setQuiz(loadedQuiz);
-          setIsAdaptive(false);
-          const qs = getMockQuestions(quizId);
-          loadedQuestions = qs.map(q => ({
-            id: q.id, text: q.text, options: q.options,
-            correct_answer: q.correctAnswer, explanation: q.explanation,
-            difficulty: q.difficulty, category: q.category, company: q.company,
-            xp_reward: q.xpReward, coin_reward: q.coinReward,
-            status: 'active', tags: [], created_by: null,
-            created_at: '', updated_at: '',
-          })) as Question[];
         }
       }
       

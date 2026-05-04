@@ -1,15 +1,64 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { bossBattles, BossBattle, friendChallenges, leagues, currentLeague } from '@/lib/mock-data/game';
-import { Swords, Shield, Trophy, Heart, Star, Coins, Users, ChevronRight, ArrowLeft, Crown, Zap, Clock } from 'lucide-react';
+import { Swords, Shield, Trophy, Heart, Star, Coins, Users, ArrowLeft, Crown, Zap, Clock, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
+import { createClient } from '@/lib/supabase/client';
+import { useUser } from '@/lib/context/UserContext';
+import { leagues, currentLeague } from '@/lib/mock-data/game'; // Keep leagues purely structural for now as requested by typical gamification rank systems
+
+// Minimal structural boss config since it's an event-based system
+const bossBattles = [
+  { id: 'b1', name: 'The Algorithm Overlord', description: 'Defeat the master of Sorting & Graph Theory to claim the Ruby Crown.', icon: '🦾', difficulty: 'hard' as const, hp: 5000, xpReward: 1500, coinReward: 500, questionCount: 30, timeLimit: 45, color: '#f43f5e', unlocked: true, defeated: false, attempts: 2, bestScore: 78 },
+  { id: 'b2', name: 'System Architect', description: 'Survive the system design onslaught.', icon: '🏢', difficulty: 'legendary' as const, hp: 10000, xpReward: 3000, coinReward: 1200, questionCount: 50, timeLimit: 60, color: '#eab308', unlocked: false, defeated: false, attempts: 0, bestScore: null },
+];
 
 export default function BattlesPage() {
   const [tab, setTab] = useState<'bosses' | 'friends' | 'league'>('bosses');
+  const [battles, setBattles] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { profile } = useUser();
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function loadBattles() {
+      if (!profile?.id) return;
+      const { data, error } = await supabase
+        .from('battles')
+        .select('*, player1:profiles!player1_id(full_name, avatar_url, level), player2:profiles!player2_id(full_name, avatar_url, level)')
+        .or(`player1_id.eq.${profile.id},player2_id.eq.${profile.id}`)
+        .order('created_at', { ascending: false });
+      
+      if (data) setBattles(data);
+      setLoading(false);
+    }
+    if (tab === 'friends') loadBattles();
+    else setLoading(false);
+  }, [profile?.id, tab, supabase]);
+
+  const handleCreateBattle = async () => {
+    if (!profile?.id) return;
+    setLoading(true);
+    // Create a new random battle for demonstration
+    await supabase.from('battles').insert({
+      player1_id: profile.id,
+      player2_id: null, // Open challenge
+      status: 'pending',
+      type: '1v1',
+      wager: 50
+    });
+    // Refresh
+    const { data } = await supabase
+      .from('battles')
+      .select('*, player1:profiles!player1_id(full_name, avatar_url, level), player2:profiles!player2_id(full_name, avatar_url, level)')
+      .or(`player1_id.eq.${profile.id},player2_id.eq.${profile.id}`)
+      .order('created_at', { ascending: false });
+    if (data) setBattles(data);
+    setLoading(false);
+  };
 
   return (
     <AppShell>
@@ -106,10 +155,9 @@ export default function BattlesPage() {
                           </div>
 
                           {boss.unlocked && !boss.defeated && (
-                            <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                              className="w-full py-2.5 bg-gradient-to-r from-rose-500 to-amber-500 rounded-xl text-white text-sm font-semibold hover:shadow-lg hover:shadow-rose-500/20 transition-all flex items-center justify-center gap-2">
+                            <Link href="/quiz" className="w-full py-2.5 bg-gradient-to-r from-rose-500 to-amber-500 rounded-xl text-white text-sm font-semibold hover:shadow-lg hover:shadow-rose-500/20 transition-all flex items-center justify-center gap-2">
                               <Swords size={14} /> Challenge Boss
-                            </motion.button>
+                            </Link>
                           )}
                           {!boss.unlocked && (
                             <div className="text-center py-2.5 text-xs text-slate-500">🔒 Complete previous stages to unlock</div>
@@ -126,44 +174,49 @@ export default function BattlesPage() {
           {/* Friend Challenges */}
           {tab === 'friends' && (
             <motion.div key="friends" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                className="w-full mb-4 py-4 bg-gradient-to-r from-purple-500/20 to-cyan-500/20 border border-purple-500/20 rounded-2xl text-purple-400 font-medium flex items-center justify-center gap-2 hover:border-purple-500/30 transition-all">
-                <Zap size={18} /> Challenge a Friend
+              <motion.button onClick={handleCreateBattle} disabled={loading} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                className="w-full mb-4 py-4 bg-gradient-to-r from-purple-500/20 to-cyan-500/20 border border-purple-500/20 rounded-2xl text-purple-400 font-medium flex items-center justify-center gap-2 hover:border-purple-500/30 transition-all disabled:opacity-50">
+                {loading ? <Loader2 size={18} className="animate-spin" /> : <Zap size={18} />} Challenge a Friend
               </motion.button>
+              
               <div className="space-y-3">
-                {friendChallenges.map((fc, i) => (
-                  <motion.div key={fc.id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + i * 0.06 }}
-                    className="glass-card p-4 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/20 to-cyan-500/20 flex items-center justify-center text-xl flex-shrink-0">
-                      {fc.challenger.avatar}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium">{fc.challenger.name}</div>
-                      <div className="text-[10px] text-slate-500">Level {fc.challenger.level} · {fc.category}</div>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      {fc.status === 'pending' && (
-                        <button className="px-3 py-1.5 bg-purple-500/20 text-purple-400 rounded-lg text-[10px] font-medium">Accept</button>
-                      )}
-                      {fc.status === 'active' && (
-                        <button className="px-3 py-1.5 bg-amber-500/20 text-amber-400 rounded-lg text-[10px] font-medium">Play Now</button>
-                      )}
-                      {fc.status === 'won' && (
-                        <div>
+                {battles.length === 0 && !loading && (
+                  <div className="text-center py-10 text-slate-500">No active battles. Start one!</div>
+                )}
+                {battles.map((b, i) => {
+                  const isP1 = b.player1_id === profile?.id;
+                  const opponent = isP1 ? (b.player2 || { full_name: 'Open Challenge', level: '?' }) : b.player1;
+                  return (
+                    <motion.div key={b.id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.1 + i * 0.06 }}
+                      className="glass-card p-4 flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500/20 to-cyan-500/20 flex items-center justify-center text-xl flex-shrink-0">
+                        {opponent?.full_name?.charAt(0) ?? '?'}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium">{opponent.full_name}</div>
+                        <div className="text-[10px] text-slate-500">Wager: {b.wager} Coins · Status: {b.status}</div>
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        {b.status === 'pending' && !isP1 && (
+                          <Link href={`/battles/${b.id}`} className="px-3 py-1.5 bg-purple-500/20 text-purple-400 rounded-lg text-[10px] font-medium hover:bg-purple-500/30">Accept</Link>
+                        )}
+                        {b.status === 'pending' && isP1 && (
+                          <span className="text-xs text-slate-500 italic">Waiting...</span>
+                        )}
+                        {b.status === 'active' && (
+                          <Link href={`/battles/${b.id}`} className="px-3 py-1.5 bg-amber-500/20 text-amber-400 rounded-lg text-[10px] font-medium hover:bg-amber-500/30">Play Now</Link>
+                        )}
+                        {b.status === 'completed' && b.winner_id === profile?.id && (
                           <div className="text-emerald-400 text-xs font-bold">Won! 🎉</div>
-                          <div className="text-[9px] text-slate-500">{fc.score?.you}-{fc.score?.them}</div>
-                        </div>
-                      )}
-                      {fc.status === 'lost' && (
-                        <div>
+                        )}
+                        {b.status === 'completed' && b.winner_id !== profile?.id && (
                           <div className="text-rose-400 text-xs font-bold">Lost</div>
-                          <div className="text-[9px] text-slate-500">{fc.score?.you}-{fc.score?.them}</div>
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
+                        )}
+                      </div>
+                    </motion.div>
+                  )
+                })}
               </div>
             </motion.div>
           )}
