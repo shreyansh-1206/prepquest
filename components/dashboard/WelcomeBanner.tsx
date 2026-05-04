@@ -19,7 +19,7 @@ export default function WelcomeBanner() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.2, 0, 0, 1] }}
-      className="col-span-full glass-card p-8 md:p-10 relative overflow-hidden group bg-[var(--secondary)] text-black"
+      className="col-span-full glass-card p-8 md:p-10 relative overflow-hidden group bg-white text-black"
     >
       {/* Decorative brutalist shapes */}
       <div className="absolute -top-10 -right-10 w-40 h-40 bg-black rotate-12 opacity-5" />

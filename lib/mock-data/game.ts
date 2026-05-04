@@ -181,11 +181,11 @@ export interface League {
 }
 
 export const leagues: League[] = [
-  { id: 'l1', name: 'Bronze', icon: '🥉', color: '#cd7f32', minXP: 0, rank: 0, totalPlayers: 0, promotionZone: 10, relegationZone: 0 },
-  { id: 'l2', name: 'Silver', icon: '🥈', color: '#c0c0c0', minXP: 1000, rank: 0, totalPlayers: 0, promotionZone: 10, relegationZone: 40 },
-  { id: 'l3', name: 'Gold', icon: '🥇', color: '#ffd700', minXP: 3000, rank: 12, totalPlayers: 50, promotionZone: 10, relegationZone: 40 },
-  { id: 'l4', name: 'Platinum', icon: '💎', color: '#e5e4e2', minXP: 6000, rank: 0, totalPlayers: 0, promotionZone: 5, relegationZone: 20 },
-  { id: 'l5', name: 'Diamond', icon: '👑', color: '#b9f2ff', minXP: 10000, rank: 0, totalPlayers: 0, promotionZone: 3, relegationZone: 15 },
+  { id: 'l1', name: 'Bronze', icon: '🥉', color: '#b45309', minXP: 0, rank: 0, totalPlayers: 0, promotionZone: 10, relegationZone: 0 },
+  { id: 'l2', name: 'Silver', icon: '🥈', color: '#4b5563', minXP: 1000, rank: 0, totalPlayers: 0, promotionZone: 10, relegationZone: 40 },
+  { id: 'l3', name: 'Gold', icon: '🥇', color: '#a16207', minXP: 3000, rank: 12, totalPlayers: 50, promotionZone: 10, relegationZone: 40 },
+  { id: 'l4', name: 'Platinum', icon: '💎', color: '#0f172a', minXP: 6000, rank: 0, totalPlayers: 0, promotionZone: 5, relegationZone: 20 },
+  { id: 'l5', name: 'Diamond', icon: '👑', color: '#0369a1', minXP: 10000, rank: 0, totalPlayers: 0, promotionZone: 3, relegationZone: 15 },
 ];
 
 export const currentLeague = leagues[2]; // Gold

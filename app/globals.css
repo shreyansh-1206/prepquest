@@ -135,7 +135,7 @@ h1, h2, h3, .font-display {
 }
 
 /* Heatmap intensity colors (Light theme style) */
-.heatmap-0 { background: rgba(17, 17, 17, 0.05); border: 1px solid rgba(17, 17, 17, 0.1); }
+.heatmap-0 { background: rgba(0, 0, 0, 0.08); border: 1px solid rgba(0, 0, 0, 0.05); }
 .heatmap-1 { background: #d9f99d; }
 .heatmap-2 { background: #bef264; }
 .heatmap-3 { background: #a3e635; }

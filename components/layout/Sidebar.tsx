@@ -60,7 +60,7 @@ export default function Sidebar() {
           <div className="w-10 h-10 rounded-none bg-[var(--primary)] flex items-center justify-center text-[var(--sidebar)] font-bold text-lg border-2 border-[var(--sidebar)] shadow-[2px_2px_0px_#ffffff]">P</div>
           <div>
             <h1 className="text-lg font-bold text-[var(--primary)]">PrepQuest</h1>
-            <p className="text-[10px] text-white/60 -mt-0.5 font-mono">Level Up</p>
+            <p className="text-[10px] text-white font-mono font-bold">Level Up</p>
           </div>
         </Link>
       </div>
@@ -105,7 +105,7 @@ export default function Sidebar() {
       <nav className="flex-1 px-3 space-y-6 overflow-y-auto py-4 scrollbar-hide">
         {navSections.map((section) => (
           <div key={section.label} className="space-y-1">
-            <h3 className="px-4 text-[10px] font-bold text-white/50 uppercase tracking-widest mb-2 font-mono">
+            <h3 className="px-4 text-[10px] font-bold text-white/90 uppercase tracking-[0.2em] mb-2 font-mono border-l-2 border-[var(--primary)] ml-1">
               {section.label}
             </h3>
             {section.items.map((item) => {
@@ -116,8 +116,8 @@ export default function Sidebar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    'flex items-center gap-3 px-4 py-2.5 transition-all duration-300 relative group',
-                    isActive ? 'text-black bg-[var(--primary)] font-bold' : 'text-white/70 hover:text-white hover:bg-white/10'
+                    'flex items-center gap-3 px-4 py-2.5 transition-all duration-300 relative group border-l-4 border-transparent',
+                    isActive ? 'text-black bg-[var(--primary)] font-bold border-black' : 'text-white hover:text-[var(--primary)] hover:bg-white/5'
                   )}
                 >
                   <Icon size={16} strokeWidth={isActive ? 3 : 2} className="relative z-10" />
@@ -135,10 +135,10 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom Section */}
-      <div className="p-4 border-t-2 border-white/10 mt-auto">
-        <div className="flex items-center gap-2 text-white/50">
-          <Trophy size={14} />
-          <span className="text-xs font-mono font-bold">Lv {profile?.level ?? 1} · {(profile?.xp ?? 0).toLocaleString()} XP total</span>
+      <div className="p-4 border-t-2 border-white/20 mt-auto bg-white/5">
+        <div className="flex items-center gap-2 text-white/90">
+          <Trophy size={14} className="text-[var(--primary)]" strokeWidth={3} />
+          <span className="text-xs font-mono font-bold uppercase tracking-tight">Lv {profile?.level ?? 1} · {(profile?.xp ?? 0).toLocaleString()} XP</span>
         </div>
       </div>
     </aside>

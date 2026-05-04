@@ -22,10 +22,10 @@ export const LEVEL_TITLES = [
   'Elite', 'Supreme', 'Mythic', 'Immortal', 'Transcendent',
 ];
 
-export const DIFFICULTY_COLORS = {
-  easy: { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/30' },
-  medium: { bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30' },
-  hard: { bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/30' },
+export const DIFFICULTY_COLORS: Record<string, { bg: string, text: string, border: string }> = {
+  easy: { bg: 'bg-[#d1ff4d]', text: 'text-black', border: 'border-black' },
+  medium: { bg: 'bg-[#ffda4d]', text: 'text-black', border: 'border-black' },
+  hard: { bg: 'bg-[#ff6b6b]', text: 'text-white', border: 'border-black' },
 };
 
 export const PREP_TYPES = [

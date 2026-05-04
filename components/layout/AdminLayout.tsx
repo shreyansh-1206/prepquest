@@ -52,8 +52,8 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
               {role === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <div>
-              <h1 className="text-sm font-bold text-[var(--primary)]">PrepQuest</h1>
-              <p className="text-[9px] text-white/60 font-mono">{roleLabel}</p>
+              <h1 className="text-sm font-bold text-[var(--primary)] uppercase tracking-tight">PrepQuest</h1>
+              <p className="text-[9px] text-white font-mono font-bold tracking-widest">{roleLabel}</p>
             </div>
           </Link>
         </div>
@@ -66,8 +66,8 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
             return (
               <Link key={item.href} href={item.href}
                 className={cn(
-                  'flex items-center gap-2.5 px-3 py-2.5 transition-all duration-200 relative text-sm',
-                  isActive ? 'text-black bg-[var(--primary)] font-bold' : 'text-white/70 hover:text-white hover:bg-white/10'
+                  'flex items-center gap-2.5 px-3 py-2.5 transition-all duration-200 relative text-sm border-l-4 border-transparent',
+                  isActive ? 'text-black bg-[var(--primary)] font-bold border-black' : 'text-white hover:text-[var(--primary)] hover:bg-white/5'
                 )}>
                 <Icon size={16} strokeWidth={isActive ? 3 : 2} className="relative z-10" />
                 <span className="text-xs relative z-10">{item.label}</span>
@@ -77,10 +77,10 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
         </nav>
 
         {/* Footer */}
-        <div className="p-3 border-t-2 border-white/10">
-          <Link href="/dashboard" className="flex items-center gap-2 text-white/50 hover:text-white transition-colors px-3 py-2">
-            <ChevronLeft size={14} />
-            <span className="text-xs font-mono font-bold">Student View</span>
+        <div className="p-3 border-t-2 border-white/20 mt-auto bg-white/5">
+          <Link href="/dashboard" className="flex items-center gap-2 text-white/90 hover:text-[var(--primary)] transition-colors px-3 py-2">
+            <ChevronLeft size={14} strokeWidth={3} />
+            <span className="text-xs font-mono font-bold uppercase">Student View</span>
           </Link>
         </div>
       </aside>
