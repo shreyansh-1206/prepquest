@@ -53,92 +53,96 @@ export default function Sidebar() {
     : '?';
 
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen bg-[var(--sidebar)] border-r-2 border-[var(--text-primary)] fixed left-0 top-0 z-40 text-white">
+    <aside className="hidden md:flex flex-col w-64 h-screen bg-black border-r-4 border-black fixed left-0 top-0 z-40 text-white shadow-[8px_0px_0px_var(--primary)]">
       {/* Logo */}
-      <div className="p-6 pb-4">
-        <Link href="/dashboard" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-none bg-[var(--primary)] flex items-center justify-center text-[var(--sidebar)] font-bold text-lg border-2 border-[var(--sidebar)] shadow-[2px_2px_0px_#ffffff]">P</div>
+      <div className="p-8 pb-6 border-b-4 border-[var(--primary)]">
+        <Link href="/dashboard" className="flex items-center gap-4 group">
+          <div className="w-12 h-12 bg-[var(--primary)] flex items-center justify-center text-black font-black text-xl border-4 border-black shadow-[4px_4px_0px_#fff] group-hover:shadow-none group-hover:translate-x-[2px] group-hover:translate-y-[2px] transition-all rotate-[-3deg]">P</div>
           <div>
-            <h1 className="text-lg font-bold text-[var(--primary)]">PrepQuest</h1>
-            <p className="text-[10px] text-white font-mono font-bold">Level Up</p>
+            <h1 className="text-xl font-black uppercase tracking-widest text-[var(--primary)]">PrepQuest</h1>
+            <p className="text-[10px] text-white/40 font-mono font-black uppercase tracking-[0.2em]">Tier: Alpha</p>
           </div>
         </Link>
       </div>
 
       {/* User Mini Card */}
-      <div className="mx-4 mb-4 p-3 rounded-none bg-white border-2 border-[var(--text-primary)] shadow-[4px_4px_0px_#d1ff4d] text-black">
-        <div className="flex items-center gap-2 mb-2 border-b-2 border-black pb-2">
-          <div className="w-8 h-8 rounded-none bg-black flex items-center justify-center text-xs font-bold text-[var(--primary)]">
+      <div className="mx-4 my-6 p-4 bg-white border-4 border-black shadow-[6px_6px_0px_var(--primary)] text-black rotate-[1deg]">
+        <div className="flex items-center gap-3 mb-4 border-b-4 border-black pb-3">
+          <div className="w-10 h-10 bg-black flex items-center justify-center text-sm font-black text-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#888]">
             {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold truncate">{profile?.full_name ?? 'Student'}</p>
-            <p className="text-[10px] font-mono font-bold text-black/60">Level {profile?.level ?? 1}</p>
+            <p className="text-sm font-black uppercase tracking-tighter truncate">{profile?.full_name ?? 'Student'}</p>
+            <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">LVL {profile?.level ?? 1}</p>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2 text-center mt-2">
-          <div className="flex flex-col items-center">
-            <div className="flex items-center gap-0.5 text-black">
-              <Flame size={12} strokeWidth={3} />
-              <span className="text-xs font-bold">{profile?.streak ?? 0}</span>
+        <div className="grid grid-cols-3 gap-1">
+          {[
+            { icon: Flame, value: profile?.streak ?? 0, label: 'STRK', color: 'text-[#ff6b6b]' },
+            { icon: Star, value: profile?.xp ?? 0, label: 'XP', color: 'text-[#b68cf2]' },
+            { icon: Coins, value: profile?.coins ?? 0, label: 'GOLD', color: 'text-[#ffda4d]' }
+          ].map((stat, i) => (
+            <div key={i} className="flex flex-col items-center p-1 border-2 border-black bg-black/5">
+              <stat.icon size={12} strokeWidth={4} className={stat.color} />
+              <span className="text-[10px] font-black font-mono">{stat.value}</span>
+              <span className="text-[7px] font-black text-black/40 uppercase">{stat.label}</span>
             </div>
-            <span className="text-[9px] font-bold text-black/60 uppercase">Streak</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <div className="flex items-center gap-0.5 text-black">
-              <Star size={12} strokeWidth={3} />
-              <span className="text-xs font-bold">{profile?.xp ?? 0}</span>
-            </div>
-            <span className="text-[9px] font-bold text-black/60 uppercase">XP</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <div className="flex items-center gap-0.5 text-black">
-              <Coins size={12} strokeWidth={3} />
-              <span className="text-xs font-bold">{profile?.coins ?? 0}</span>
-            </div>
-            <span className="text-[9px] font-bold text-black/60 uppercase">Coins</span>
-          </div>
+          ))}
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 space-y-6 overflow-y-auto py-4 scrollbar-hide">
+      <nav className="flex-1 px-4 space-y-8 overflow-y-auto py-6 scrollbar-hide">
         {navSections.map((section) => (
-          <div key={section.label} className="space-y-1">
-            <h3 className="px-4 text-[10px] font-bold text-white/90 uppercase tracking-[0.2em] mb-2 font-mono border-l-2 border-[var(--primary)] ml-1">
+          <div key={section.label} className="space-y-2">
+            <h3 className="px-3 text-[9px] font-black text-[var(--primary)] uppercase tracking-[0.3em] font-mono border-l-4 border-[var(--primary)] ml-1">
               {section.label}
             </h3>
-            {section.items.map((item) => {
-              const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    'flex items-center gap-3 px-4 py-2.5 transition-all duration-300 relative group border-l-4 border-transparent',
-                    isActive ? 'text-black bg-[var(--primary)] font-bold border-black' : 'text-white hover:text-[var(--primary)] hover:bg-white/5'
-                  )}
-                >
-                  <Icon size={16} strokeWidth={isActive ? 3 : 2} className="relative z-10" />
-                  <span className="text-xs relative z-10">{item.label}</span>
-                  {item.badge && (
-                    <span className={cn('ml-auto relative z-10 text-[7px] font-bold px-1.5 py-0.5 rounded-none border-2 border-black', isActive ? 'bg-white text-black' : 'bg-[var(--primary)] text-black')}>
-                      {item.badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
+            <div className="space-y-1.5">
+              {section.items.map((item) => {
+                const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      'flex items-center gap-4 px-4 py-3 transition-all relative group border-4',
+                      isActive 
+                        ? 'text-black bg-[var(--primary)] border-black shadow-[4px_4px_0px_#fff] translate-x-[2px] translate-y-[2px]' 
+                        : 'text-white/60 border-transparent hover:text-white hover:bg-white/5'
+                    )}
+                  >
+                    <Icon size={18} strokeWidth={isActive ? 4 : 2} />
+                    <span className="text-xs font-black uppercase tracking-widest">{item.label}</span>
+                    {item.badge && (
+                      <span className={cn('ml-auto text-[8px] font-black px-2 py-0.5 border-2 border-black uppercase tracking-tighter', isActive ? 'bg-white text-black' : 'bg-[var(--primary)] text-black')}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         ))}
       </nav>
 
       {/* Bottom Section */}
-      <div className="p-4 border-t-2 border-white/20 mt-auto bg-white/5">
-        <div className="flex items-center gap-2 text-white/90">
-          <Trophy size={14} className="text-[var(--primary)]" strokeWidth={3} />
-          <span className="text-xs font-mono font-bold uppercase tracking-tight">Lv {profile?.level ?? 1} · {(profile?.xp ?? 0).toLocaleString()} XP</span>
+      <div className="p-6 border-t-4 border-black mt-auto bg-[var(--primary)] text-black">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-black flex items-center justify-center border-2 border-black">
+            <Trophy size={16} className="text-[var(--primary)]" strokeWidth={4} />
+          </div>
+          <div className="flex-1">
+            <div className="flex justify-between text-[9px] font-black font-mono uppercase tracking-widest mb-1">
+              <span>RANK: BRONZE</span>
+              <span>{((profile?.xp ?? 0) % 1000) / 10}%</span>
+            </div>
+            <div className="h-2 bg-black/20 border border-black">
+              <div className="h-full bg-black" style={{ width: '45%' }} />
+            </div>
+          </div>
         </div>
       </div>
     </aside>

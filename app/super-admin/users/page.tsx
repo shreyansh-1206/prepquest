@@ -144,8 +144,10 @@ export default function SuperAdminUsersPage() {
                   transition={{ delay: i * 0.03 }}
                   onClick={() => setSelectedUser(user)}
                   className={cn(
-                    "glass-card p-4 flex items-center justify-between cursor-pointer group transition-all rounded-none border-2",
-                    selectedUser?.id === user.id ? "border-black bg-[var(--primary)] shadow-[6px_6px_0px_var(--secondary)]" : "border-black/10 hover:border-black shadow-[2px_2px_0px_#111111]"
+                    "p-4 flex items-center justify-between cursor-pointer group transition-all rounded-none border-2 border-black",
+                    selectedUser?.id === user.id 
+                      ? "bg-[var(--primary)] shadow-[6px_6px_0px_#111111]" 
+                      : "bg-white shadow-[3px_3px_0px_#111111] hover:shadow-[5px_5px_0px_#111111] hover:-translate-x-1 hover:-translate-y-1"
                   )}
                 >
                   <div className="flex items-center gap-4">
@@ -156,37 +158,37 @@ export default function SuperAdminUsersPage() {
                       <div className="text-sm font-black flex items-center gap-2 text-black uppercase tracking-tight">
                         {user.full_name || 'Anonymous User'}
                         <span className={cn(
-                          "text-[8px] px-2 py-0.5 rounded-none border border-black font-black uppercase tracking-widest",
-                          user.role === 'super_admin' ? "bg-[#ff6b6b] text-white" :
-                          user.role === 'admin' ? "bg-[var(--secondary)] text-black" : "bg-white text-black"
+                          "text-[8px] px-2 py-0.5 rounded-none border-2 border-black font-black uppercase tracking-widest",
+                          user.role === 'super_admin' ? "bg-[var(--secondary)] text-black shadow-[2px_2px_0px_#111111]" :
+                          user.role === 'admin' ? "bg-black text-white" : "bg-white text-black"
                         )}>
                           {user.role}
                         </span>
                       </div>
-                      <div className="text-[10px] text-black/60 font-bold font-mono flex items-center gap-1">
-                        <Mail size={10} strokeWidth={3} /> {user.email}
+                      <div className="text-[10px] text-black font-black font-mono flex items-center gap-1 mt-0.5">
+                        <Mail size={10} strokeWidth={3} className="text-black/60" /> {user.email}
                       </div>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-6">
                     <div className="hidden md:flex flex-col items-end">
-                      <div className="text-[10px] text-slate-500">Level {user.level}</div>
-                      <div className="flex items-center gap-1 text-[10px] text-amber-400 font-bold">
-                        <Zap size={10} /> {user.xp} XP
+                      <div className="text-[10px] text-black font-black uppercase font-mono">Level {user.level}</div>
+                      <div className="flex items-center gap-1 text-[10px] text-green-600 font-black font-mono">
+                        <Zap size={10} strokeWidth={3} /> {user.xp} XP
                       </div>
                     </div>
-                    <ChevronRight size={16} className={cn(
-                      "text-slate-600 transition-transform",
-                      selectedUser?.id === user.id ? "rotate-90 text-purple-400" : "group-hover:translate-x-1"
+                    <ChevronRight size={18} strokeWidth={3} className={cn(
+                      "text-black transition-transform",
+                      selectedUser?.id === user.id ? "rotate-90" : "group-hover:translate-x-1"
                     )} />
                   </div>
                 </motion.div>
               ))
             ) : (
-              <div className="glass-card p-12 text-center text-slate-500">
-                <Users size={40} className="mx-auto mb-4 opacity-20" />
-                <p>No users found matching your criteria.</p>
+              <div className="bg-white border-4 border-dashed border-black p-16 text-center text-black/40 shadow-[8px_8px_0px_#111111]">
+                <Users size={48} strokeWidth={3} className="mx-auto mb-4 opacity-20" />
+                <p className="text-sm font-black uppercase tracking-widest font-mono">No users found matching your criteria.</p>
               </div>
             )}
           </div>
@@ -197,43 +199,45 @@ export default function SuperAdminUsersPage() {
               {selectedUser ? (
                 <motion.div 
                   key={selectedUser.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  className="glass-card p-6 sticky top-24 border-4 border-black shadow-[8px_8px_0px_#111111] rounded-none bg-white"
+                  initial={{ opacity: 0, scale: 0.95, x: 20 }}
+                  animate={{ opacity: 1, scale: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, x: 20 }}
+                  className="bg-white border-4 border-black p-6 sticky top-24 shadow-[12px_12px_0px_#111111] rounded-none overflow-hidden"
                 >
-                  <div className="text-center mb-6">
-                    <div className="w-24 h-24 rounded-none bg-black border-4 border-black flex items-center justify-center text-3xl font-black mx-auto mb-4 shadow-[4px_4px_0px_var(--primary)] text-[var(--primary)]">
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--primary)] border-b-4 border-l-4 border-black -rotate-12 translate-x-12 -translate-y-12 opacity-20" />
+                  
+                  <div className="text-center mb-8 relative">
+                    <div className="w-24 h-24 rounded-none bg-black border-4 border-black flex items-center justify-center text-4xl font-black mx-auto mb-5 shadow-[6px_6px_0px_var(--primary)] text-[var(--primary)]">
                       {selectedUser.full_name?.charAt(0).toUpperCase()}
                     </div>
-                    <h2 className="text-2xl font-black text-black uppercase tracking-tight">{selectedUser.full_name}</h2>
-                    <p className="text-xs font-bold font-mono text-black/60">{selectedUser.email}</p>
+                    <h2 className="text-2xl font-black text-black uppercase tracking-tighter leading-none mb-2">{selectedUser.full_name}</h2>
+                    <p className="text-xs font-black font-mono text-black/60 bg-black/5 inline-block px-2 py-1 border border-black/10 uppercase tracking-widest">{selectedUser.email}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 mb-8">
                     <div className="p-4 bg-[var(--primary)] border-2 border-black shadow-[4px_4px_0px_#111111] text-center">
-                      <div className="text-xl font-black text-black">{selectedUser.xp}</div>
-                      <div className="text-[9px] text-black/60 font-black uppercase tracking-widest font-mono">Total XP</div>
+                      <div className="text-2xl font-black text-black leading-none mb-1">{selectedUser.xp}</div>
+                      <div className="text-[9px] text-black font-black uppercase tracking-widest font-mono">Total XP</div>
                     </div>
                     <div className="p-4 bg-[var(--secondary)] border-2 border-black shadow-[4px_4px_0px_#111111] text-center">
-                      <div className="text-xl font-black text-black">{selectedUser.coins}</div>
-                      <div className="text-[9px] text-black/60 font-black uppercase tracking-widest font-mono">Coins</div>
+                      <div className="text-2xl font-black text-black leading-none mb-1">{selectedUser.coins}</div>
+                      <div className="text-[9px] text-black font-black uppercase tracking-widest font-mono">Coins</div>
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     <div>
-                      <h4 className="text-[10px] font-black text-black uppercase tracking-widest mb-4 ml-1">Account Actions</h4>
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between p-3 bg-white border-2 border-black shadow-[2px_2px_0px_#111111]">
-                          <div className="flex items-center gap-2">
-                            <Shield size={16} strokeWidth={3} className="text-black" />
-                            <span className="text-xs font-black uppercase">Role</span>
+                      <h4 className="text-[11px] font-black text-black uppercase tracking-widest mb-4 border-b-2 border-black pb-1">Account Actions</h4>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 bg-white border-2 border-black shadow-[4px_4px_0px_#111111]">
+                          <div className="flex items-center gap-3">
+                            <Shield size={18} strokeWidth={3} className="text-black" />
+                            <span className="text-xs font-black uppercase tracking-widest">Role</span>
                           </div>
                           <select 
                             value={selectedUser.role}
                             onChange={(e) => updateUserRole(selectedUser.id, e.target.value)}
-                            className="bg-transparent text-xs font-black text-black outline-none cursor-pointer uppercase border-b-2 border-black"
+                            className="bg-black text-white text-[10px] font-black px-2 py-1 outline-none cursor-pointer uppercase border-none"
                           >
                             <option value="student">Student</option>
                             <option value="admin">Admin</option>
@@ -241,35 +245,37 @@ export default function SuperAdminUsersPage() {
                           </select>
                         </div>
 
-                        <button className="w-full flex items-center justify-between p-3 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] hover:bg-[#ff6b6b] hover:text-white group transition-all">
-                          <div className="flex items-center gap-2">
-                            <UserX size={16} strokeWidth={3} className="group-hover:text-white" />
-                            <span className="text-xs font-black uppercase">Suspend Account</span>
+                        <button className="w-full flex items-center justify-between p-4 bg-white border-2 border-black shadow-[4px_4px_0px_#111111] hover:bg-red-500 hover:text-white group transition-all">
+                          <div className="flex items-center gap-3">
+                            <UserX size={18} strokeWidth={3} className="group-hover:text-white" />
+                            <span className="text-xs font-black uppercase tracking-widest">Suspend Account</span>
                           </div>
-                          <ChevronRight size={14} strokeWidth={3} />
+                          <ChevronRight size={16} strokeWidth={3} />
                         </button>
                       </div>
                     </div>
 
-                    <div>
-                      <h4 className="text-[10px] font-black text-black uppercase tracking-widest mb-4 mt-6 ml-1">Quick Insights</h4>
+                    <div className="pt-2">
+                      <h4 className="text-[11px] font-black text-black uppercase tracking-widest mb-4 border-b-2 border-black pb-1">Quick Insights</h4>
                       <div className="space-y-3">
-                        <div className="flex items-center gap-3 text-[10px] font-black font-mono text-black/60 bg-black/5 p-3 border-2 border-dashed border-black/20">
-                          <Calendar size={14} strokeWidth={3} /> JOINED: {new Date(selectedUser.created_at).toLocaleDateString().toUpperCase()}
+                        <div className="flex items-center gap-3 text-[10px] font-black font-mono text-black/80 bg-black/5 p-4 border-2 border-black">
+                          <Calendar size={16} strokeWidth={3} /> JOINED: {new Date(selectedUser.created_at).toLocaleDateString().toUpperCase()}
                         </div>
-                        <div className="flex items-center gap-3 text-[10px] font-black font-mono text-[var(--secondary)] bg-black p-3 border-2 border-black shadow-[2px_2px_0px_var(--primary)]">
-                          <Star size={14} strokeWidth={3} className="fill-[var(--secondary)]" /> PERFORMANCE: TOP 15% THIS MONTH
+                        <div className="flex items-center gap-3 text-[10px] font-black font-mono text-black bg-[var(--primary)] p-4 border-2 border-black shadow-[4px_4px_0px_#111111]">
+                          <Star size={16} strokeWidth={3} className="fill-black" /> PERFORMANCE: TOP 15%
                         </div>
                       </div>
                     </div>
                   </div>
                 </motion.div>
               ) : (
-                <div className="glass-card p-12 text-center border-dashed border-white/10 flex flex-col items-center justify-center h-full min-h-[400px]">
-                  <div className="p-4 bg-white/5 rounded-full mb-4">
-                    <MoreVertical className="text-slate-600" />
+                <div className="bg-white border-4 border-dashed border-black p-12 text-center flex flex-col items-center justify-center min-h-[500px] shadow-[8px_8px_0px_#111111]">
+                  <div className="w-20 h-20 bg-black/5 border-2 border-black flex items-center justify-center mb-6">
+                    <MoreVertical size={32} strokeWidth={3} className="text-black/20" />
                   </div>
-                  <p className="text-xs text-slate-500">Select a user to view detailed profile and manage permissions.</p>
+                  <p className="text-xs font-black text-black/40 uppercase tracking-widest font-mono leading-relaxed">
+                    Select a user to view detailed profile<br/>and manage permissions.
+                  </p>
                 </div>
               )}
             </AnimatePresence>

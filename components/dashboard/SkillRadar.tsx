@@ -62,22 +62,30 @@ export default function SkillRadar() {
   }, [user, supabase]);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-5">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Crosshair size={16} className="text-purple-400" /> Skill Radar
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} 
+      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]">
+      <div className="flex items-center justify-between mb-4 border-b-4 border-black pb-3">
+        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-black">
+          <Crosshair size={20} strokeWidth={3} className="text-black" /> Skill Radar
         </h3>
-        <span className="text-[10px] text-slate-500">Based on attempts</span>
+        <span className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">Perf Matrix</span>
       </div>
       {loading ? (
-        <div className="h-40 bg-white/5 rounded-xl animate-pulse" />
+        <div className="h-44 bg-black/5 border-2 border-black animate-pulse" />
       ) : (
-        <div className="h-44">
+        <div className="h-52 bg-black/5 border-2 border-black p-4 relative">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart data={data}>
-              <PolarGrid stroke="rgba(255,255,255,0.05)" />
-              <PolarAngleAxis dataKey="subject" tick={{ fill: '#64748b', fontSize: 10 }} />
-              <Radar name="Score" dataKey="score" stroke="#a855f7" fill="#a855f7" fillOpacity={0.2} strokeWidth={2} />
+              <PolarGrid stroke="#000" strokeWidth={1} strokeOpacity={0.2} />
+              <PolarAngleAxis dataKey="subject" tick={{ fill: '#000', fontSize: 10, fontWeight: 900 }} />
+              <Radar 
+                name="Score" 
+                dataKey="score" 
+                stroke="#000" 
+                fill="var(--primary)" 
+                fillOpacity={1} 
+                strokeWidth={3} 
+              />
             </RadarChart>
           </ResponsiveContainer>
         </div>

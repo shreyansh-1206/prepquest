@@ -69,39 +69,41 @@ export default function WeakTopics() {
   }, [user, supabase]);
 
   const getColor = (acc: number) =>
-    acc < 50 ? 'bg-rose-500' : acc < 70 ? 'bg-amber-500' : 'bg-emerald-500';
+    acc < 50 ? 'bg-[#ff6b6b]' : acc < 70 ? 'bg-[#ffda4d]' : 'bg-[#d1ff4d]';
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-      className="glass-card p-5">
+      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold flex items-center gap-2">
-          <AlertTriangle size={16} className="text-rose-400" /> Weak Topics
+        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-black">
+          <AlertTriangle size={18} strokeWidth={3} className="text-black" /> Weak Topics
         </h3>
-        <span className="text-[10px] text-slate-500">From your attempts</span>
+        <span className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">Target Improvement</span>
       </div>
 
       {loading ? (
-        <div className="space-y-3">
-          {[...Array(4)].map((_, i) => <div key={i} className="h-8 bg-white/5 rounded-xl animate-pulse" />)}
+        <div className="space-y-4">
+          {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-black/5 border-2 border-black animate-pulse" />)}
         </div>
       ) : topics.length === 0 ? (
-        <p className="text-center text-slate-500 text-xs py-6">Take more quizzes to see weak topics!</p>
+        <div className="text-center py-8 border-2 border-dashed border-black bg-black/5">
+          <p className="text-black/30 text-[10px] font-black uppercase tracking-widest">Take more quizzes to see weak topics!</p>
+        </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-5">
           {topics.map((topic, i) => (
             <motion.div key={topic.category} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.05 }}>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs capitalize text-slate-300">{topic.category}</span>
-                <span className="text-[10px] text-slate-500">{topic.accuracy}% accuracy</span>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-black uppercase tracking-tight text-black">{topic.category}</span>
+                <span className="text-[10px] font-black font-mono text-black/50 uppercase">{topic.accuracy}% ACCURACY</span>
               </div>
-              <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+              <div className="h-4 bg-black/10 border-2 border-black relative overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${topic.accuracy}%` }}
                   transition={{ delay: 0.3 + i * 0.05, duration: 0.6 }}
-                  className={`h-full rounded-full ${getColor(topic.accuracy)}`}
+                  className={`h-full border-r-2 border-black ${getColor(topic.accuracy)}`}
                 />
               </div>
             </motion.div>

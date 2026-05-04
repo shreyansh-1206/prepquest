@@ -17,11 +17,9 @@ export default function TopBar() {
 
   useEffect(() => {
     if (!profile?.id) return;
-    // Load unread notification count
     supabase.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', profile.id).eq('read', false)
       .then(({ count }) => setUnreadCount(count ?? 0));
 
-    // Subscribe to real-time new notifications
     const channel = supabase.channel('notifications')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${profile.id}` },
         () => setUnreadCount(c => c + 1))
@@ -40,99 +38,110 @@ export default function TopBar() {
     : '?';
 
   const [mounted, setMounted] = React.useState(false);
-  // eslint-disable-next-line react-hooks/set-state-in-effect
   React.useEffect(() => setMounted(true), []);
 
-  if (!mounted) return <div className="h-40" />;
+  if (!mounted) return <div className="h-16 bg-white border-b-4 border-black" />;
 
   return (
-    <header className="sticky top-0 z-30 bg-[var(--bg-deep)] border-b-2 border-black text-black">
-      <div className="flex items-center justify-between px-4 md:px-6 h-14">
+    <header className="sticky top-0 z-30 bg-white border-b-4 border-black text-black">
+      <div className="flex items-center justify-between px-6 h-16">
         {/* Mobile Logo */}
-        <div className="md:hidden flex items-center gap-2">
-          <div className="w-8 h-8 rounded-none bg-[var(--primary)] flex items-center justify-center text-black font-bold text-sm border-2 border-black">P</div>
-          <span className="font-bold text-sm text-black">PrepQuest</span>
+        <div className="md:hidden flex items-center gap-3">
+          <div className="w-10 h-10 bg-[var(--primary)] flex items-center justify-center text-black font-black text-sm border-4 border-black shadow-[2px_2px_0px_#000]">P</div>
+          <span className="font-black text-xs uppercase tracking-widest text-black">PrepQuest</span>
         </div>
 
         {/* Search - Desktop */}
-        <div className="hidden md:flex items-center gap-2 bg-white rounded-none px-4 py-2 border-2 border-black w-72 focus-within:shadow-[2px_2px_0px_#d1ff4d] transition-all">
-          <Search size={16} className="text-black" strokeWidth={3} />
-          <input type="text" placeholder="Search topics, companies..." className="bg-transparent text-sm text-black placeholder:text-black/50 outline-none w-full font-medium" />
+        <div className="hidden md:flex items-center gap-3 bg-black/5 border-4 border-black px-5 py-2.5 w-96 focus-within:bg-white focus-within:shadow-[4px_4px_0px_var(--primary)] transition-all group">
+          <Search size={18} className="text-black/40 group-focus-within:text-black" strokeWidth={4} />
+          <input 
+            type="text" 
+            placeholder="FIND LESSONS, QUIZZES..." 
+            className="bg-transparent text-xs font-black uppercase tracking-widest text-black placeholder:text-black/30 outline-none w-full" 
+          />
         </div>
 
         {/* Right Section */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           {/* Stats Pills */}
-          <div className="hidden sm:flex items-center gap-2">
-            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 bg-white border-2 border-black rounded-none px-3 py-1.5 shadow-[2px_2px_0px_#111111]">
-              <Flame size={14} className="text-black" strokeWidth={3} />
-              <span className="text-xs font-bold text-black">{profile?.streak ?? 0}</span>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 bg-white border-2 border-black rounded-none px-3 py-1.5 shadow-[2px_2px_0px_#111111]">
-              <Star size={14} className="text-black" strokeWidth={3} />
-              <span className="text-xs font-bold text-black">{(profile?.xp ?? 0).toLocaleString()}</span>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.05 }} className="flex items-center gap-1.5 bg-white border-2 border-black rounded-none px-3 py-1.5 shadow-[2px_2px_0px_#111111]">
-              <Coins size={14} className="text-black" strokeWidth={3} />
-              <span className="text-xs font-bold text-black">{(profile?.coins ?? 0).toLocaleString()}</span>
-            </motion.div>
+          <div className="hidden lg:flex items-center gap-3">
+            {[
+              { icon: Flame, value: profile?.streak ?? 0, color: 'bg-[#ff6b6b]' },
+              { icon: Star, value: (profile?.xp ?? 0).toLocaleString(), color: 'bg-[#b68cf2]' },
+              { icon: Coins, value: (profile?.coins ?? 0).toLocaleString(), color: 'bg-[#ffda4d]' }
+            ].map((stat, i) => (
+              <motion.div key={i} whileHover={{ y: -2 }} className={`flex items-center gap-2 ${stat.color} border-4 border-black px-4 py-2 shadow-[3px_3px_0px_#000]`}>
+                <stat.icon size={16} className="text-black" strokeWidth={4} />
+                <span className="text-xs font-black font-mono text-black">{stat.value}</span>
+              </motion.div>
+            ))}
           </div>
 
-          {/* Notifications */}
-          <Link href="/notifications">
-            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}
-              className="relative p-2 rounded-none bg-white border-2 border-black hover:bg-[var(--primary)] transition-colors cursor-pointer shadow-[2px_2px_0px_#111111]">
-              <Bell size={16} className="text-black" strokeWidth={3} />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-rose-500 border-2 border-black rounded-none text-[8px] font-bold flex items-center justify-center text-white">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
+          <div className="flex items-center gap-3 border-l-4 border-black pl-4">
+            {/* Notifications */}
+            <Link href="/notifications">
+              <motion.div whileHover={{ y: -2 }} whileTap={{ y: 0 }}
+                className="relative p-2.5 bg-white border-4 border-black hover:bg-[var(--primary)] transition-colors cursor-pointer shadow-[3px_3px_0px_#000]">
+                <Bell size={20} className="text-black" strokeWidth={4} />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-3 -right-3 w-6 h-6 bg-[#ff6b6b] border-4 border-black text-[10px] font-black flex items-center justify-center text-black shadow-[1px_1px_0px_#000]">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </motion.div>
+            </Link>
+
+            {/* Avatar / User Menu */}
+            <div className="relative">
+              <motion.button whileHover={{ y: -2 }} onClick={() => setShowMenu(!showMenu)}
+                className="w-11 h-11 bg-black border-4 border-black flex items-center justify-center text-sm font-black text-[var(--primary)] cursor-pointer shadow-[3px_3px_0px_#000] rotate-[3deg]">
+                {initials}
+              </motion.button>
+
+              {showMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
+                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                    className="absolute right-0 top-16 z-50 w-64 bg-white border-4 border-black shadow-[10px_10px_0px_#111111] p-4">
+                    <div className="pb-4 border-b-4 border-black mb-3">
+                      <p className="text-sm font-black uppercase tracking-tighter text-black truncate">{profile?.full_name ?? 'User'}</p>
+                      <p className="text-[10px] font-black font-mono text-black/40 truncate uppercase">{profile?.email}</p>
+                      <div className="mt-3">
+                        <span className={`text-[9px] font-black px-3 py-1 border-2 border-black uppercase tracking-widest ${
+                          profile?.role === 'super_admin' ? 'bg-[#ffda4d]' :
+                          profile?.role === 'admin' ? 'bg-[var(--primary)]' :
+                          'bg-black text-white'
+                        }`}>{profile?.role?.replace('_', ' ')}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-1">
+                      {[
+                        { label: 'MY PROFILE', href: '/profile', icon: '👤' },
+                        { label: 'JOIN CLASS', href: '/join-class', icon: '🎓' },
+                      ].map(item => (
+                        <Link key={item.href} href={item.href} onClick={() => setShowMenu(false)}
+                          className="flex items-center gap-3 px-3 py-2 text-xs font-black text-black hover:bg-[var(--primary)] border-2 border-transparent hover:border-black transition-all uppercase tracking-widest">
+                          <span className="text-lg">{item.icon}</span> {item.label}
+                        </Link>
+                      ))}
+                      
+                      {profile?.role !== 'student' && (
+                        <Link href={profile?.role === 'super_admin' ? '/super-admin' : '/admin'} onClick={() => setShowMenu(false)}
+                          className="flex items-center gap-3 px-3 py-2 text-xs font-black text-black bg-black/5 hover:bg-[var(--secondary)] border-2 border-black transition-all uppercase tracking-widest mt-2">
+                          <span className="text-lg">🛡️</span> ADMIN PANEL
+                        </Link>
+                      )}
+                    </div>
+
+                    <button onClick={handleSignOut}
+                      className="w-full flex items-center justify-center gap-3 px-3 py-3 text-xs font-black bg-[#ff6b6b] text-black border-4 border-black hover:bg-black hover:text-white transition-all mt-4 uppercase tracking-widest shadow-[4px_4px_0px_#000] hover:shadow-none">
+                      <LogOut size={16} strokeWidth={4} /> SIGN OUT
+                    </button>
+                  </motion.div>
+                </>
               )}
-            </motion.div>
-          </Link>
-
-          {/* Avatar / User Menu */}
-          <div className="relative">
-            <motion.button whileHover={{ scale: 1.05 }} onClick={() => setShowMenu(!showMenu)}
-              className="w-8 h-8 rounded-none bg-black border-2 border-black flex items-center justify-center text-xs font-bold text-[var(--primary)] cursor-pointer shadow-[2px_2px_0px_#111111]">
-              {initials}
-            </motion.button>
-
-            {showMenu && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
-                <motion.div initial={{ opacity: 0, scale: 0.95, y: 4 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-                  className="absolute right-0 top-12 z-50 w-48 bg-white border-2 border-black shadow-[4px_4px_0px_#111111] p-2">
-                  <div className="px-3 py-2 border-b-2 border-black mb-1">
-                    <p className="text-xs font-bold text-black truncate">{profile?.full_name ?? 'User'}</p>
-                    <p className="text-[10px] text-black/60 truncate font-mono">{profile?.email}</p>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-none border border-black mt-1 inline-block ${
-                      profile?.role === 'super_admin' ? 'bg-[var(--secondary)] text-black' :
-                      profile?.role === 'admin' ? 'bg-[var(--primary)] text-black' :
-                      'bg-white text-black'
-                    } capitalize`}>{profile?.role?.replace('_', ' ')}</span>
-                  </div>
-                  <Link href="/profile" onClick={() => setShowMenu(false)}
-                    className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-black hover:bg-[var(--primary)] border-2 border-transparent hover:border-black transition-all">
-                    👤 My Profile
-                  </Link>
-                  <Link href="/join-class" onClick={() => setShowMenu(false)}
-                    className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-black hover:bg-[var(--primary)] border-2 border-transparent hover:border-black transition-all">
-                    🎓 Join Class
-                  </Link>
-                  {profile?.role !== 'student' && (
-                    <Link href={profile?.role === 'super_admin' ? '/super-admin' : '/admin'} onClick={() => setShowMenu(false)}
-                      className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-black hover:bg-[var(--secondary)] border-2 border-transparent hover:border-black transition-all">
-                      🛡️ Admin Panel
-                    </Link>
-                  )}
-                  <button onClick={handleSignOut}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-rose-500 hover:bg-rose-500 hover:text-white border-2 border-transparent hover:border-black transition-all mt-1">
-                    <LogOut size={12} strokeWidth={3} /> Sign Out
-                  </button>
-                </motion.div>
-              </>
-            )}
+            </div>
           </div>
         </div>
       </div>

@@ -75,41 +75,49 @@ export default function PracticeHeatmap() {
     return 4;
   };
 
-  if (!mounted) return <div className="h-40 glass-card animate-pulse col-span-full" />;
+  const heatmapColors = [
+    'bg-black/5 border-black/10',
+    'bg-[#d1ff4d] border-black/20',
+    'bg-[#a3ff1a] border-black/30',
+    'bg-[#7acc00] border-black/50',
+    'bg-[#528a00] border-black'
+  ];
+
+  if (!mounted) return <div className="h-44 bg-white border-4 border-black animate-pulse col-span-full" />;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.55, duration: 0.5 }}
-      className="col-span-full glass-card p-5"
+      className="col-span-full bg-white border-4 border-black p-6 shadow-[10px_10px_0px_#111111]"
     >
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
         <div>
-          <h3 className="text-sm font-semibold">Practice Activity</h3>
-          <p className="text-[10px] text-slate-500">{totalActiveDays} active days in the past year</p>
+          <h3 className="text-sm font-black uppercase tracking-widest text-black">Practice Activity</h3>
+          <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">{totalActiveDays} ACTIVE DAYS LOGGED IN THE PAST YEAR</p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-[9px] text-slate-600">Less</span>
+        <div className="flex items-center gap-2 bg-black text-white px-3 py-1.5 shadow-[3px_3px_0px_var(--primary)]">
+          <span className="text-[9px] font-black uppercase tracking-widest font-mono">LESS</span>
           {[0, 1, 2, 3, 4].map(level => (
-            <div key={level} className={`w-2.5 h-2.5 rounded-sm heatmap-${level}`} />
+            <div key={level} className={`w-3 h-3 border border-white/20 ${heatmapColors[level]}`} />
           ))}
-          <span className="text-[9px] text-slate-600">More</span>
+          <span className="text-[9px] font-black uppercase tracking-widest font-mono">MORE</span>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-2">
-        <div className="flex gap-[3px] min-w-fit">
+      <div className="overflow-x-auto pb-4 custom-scrollbar-brutalist">
+        <div className="flex gap-1 min-w-fit border-2 border-black p-4 bg-black/5">
           {weeks.map((week, wi) => (
-            <div key={wi} className="flex flex-col gap-[3px]">
+            <div key={wi} className="flex flex-col gap-1">
               {week.map((day, di) => (
                 <motion.div
                   key={`${wi}-${di}`}
-                  initial={{ opacity: 0, scale: 0 }}
+                  initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.6 + (wi * 7 + di) * 0.001, duration: 0.2 }}
-                  className={`w-[11px] h-[11px] rounded-[2px] ${
-                    day.count === -1 ? 'opacity-0' : `heatmap-${getLevel(day.count)}`
+                  transition={{ delay: 0.6 + (wi * 7 + di) * 0.0005, duration: 0.1 }}
+                  className={`w-[12px] h-[12px] border transition-all hover:scale-125 hover:z-10 cursor-pointer ${
+                    day.count === -1 ? 'opacity-0 border-transparent' : `${heatmapColors[getLevel(day.count)]}`
                   }`}
                   title={day.date ? `${day.date}: ${day.count} quiz${day.count !== 1 ? 'zes' : ''}` : ''}
                 />

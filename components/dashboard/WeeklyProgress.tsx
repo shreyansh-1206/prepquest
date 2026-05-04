@@ -15,42 +15,39 @@ export default function WeeklyProgress() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3, duration: 0.5 }}
-      className="glass-card p-5"
+      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]"
     >
-      <div className="flex items-center justify-between mb-1">
-        <h3 className="text-sm font-semibold">Weekly Progress</h3>
-        <div className="flex items-center gap-1 text-emerald-400">
-          <TrendingUp size={12} />
-          <span className="text-[10px] font-medium">+12% vs last week</span>
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="text-sm font-black uppercase tracking-widest text-black">Weekly Progress</h3>
+        <div className="flex items-center gap-1.5 bg-[var(--secondary)] border-2 border-black px-2 py-0.5 shadow-[2px_2px_0px_#111111]">
+          <TrendingUp size={12} strokeWidth={3} className="text-black" />
+          <span className="text-[10px] font-black uppercase tracking-tighter text-black">+12% TREND</span>
         </div>
       </div>
-      <p className="text-[10px] text-slate-500 mb-3">{total} questions · {avg}/day avg</p>
+      <p className="text-[10px] font-black font-mono text-black/50 mb-6 uppercase tracking-widest">{total} QUESTIONS SOLVED · {avg}/DAY AVG</p>
 
-      <div className="h-[180px]">
+      <div className="h-[200px] border-2 border-black bg-black/5 p-4">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={weeklyProgressData} barSize={24} barGap={4}>
+          <BarChart data={weeklyProgressData} barSize={28} barGap={4}>
             <XAxis
               dataKey="day"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#64748b', fontSize: 11 }}
+              tick={{ fill: '#000', fontSize: 10, fontWeight: 900 }}
             />
             <YAxis hide />
-            <ReferenceLine y={15} stroke="rgba(139,92,246,0.2)" strokeDasharray="4 4" />
-            <Bar dataKey="questions" radius={[6, 6, 0, 0]}>
+            <ReferenceLine y={15} stroke="#000" strokeDasharray="4 4" strokeWidth={2} opacity={0.2} />
+            <Bar dataKey="questions">
               {weeklyProgressData.map((entry, i) => (
                 <Cell
                   key={i}
-                  fill={entry.questions >= entry.target ? 'url(#barGradient)' : 'rgba(139,92,246,0.2)'}
+                  fill={entry.questions >= entry.target ? 'var(--primary)' : '#000'}
+                  fillOpacity={entry.questions >= entry.target ? 1 : 0.1}
+                  stroke="#000"
+                  strokeWidth={2}
                 />
               ))}
             </Bar>
-            <defs>
-              <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#8b5cf6" />
-                <stop offset="100%" stopColor="#6366f1" />
-              </linearGradient>
-            </defs>
           </BarChart>
         </ResponsiveContainer>
       </div>

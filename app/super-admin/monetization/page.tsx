@@ -56,33 +56,33 @@ export default function MonetizationPage() {
     <AdminLayout role="super_admin">
       <div className="max-w-7xl mx-auto space-y-6">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <DollarSign size={24} className="text-emerald-400" /> Monetization & Revenue
+          <h1 className="text-3xl font-bold font-display text-black flex items-center gap-2">
+            <DollarSign size={28} strokeWidth={3} className="text-black" /> Monetization & Revenue
           </h1>
-          <p className="text-sm text-slate-400 mt-1">Track subscriptions, platform revenue, and tier performance</p>
+          <p className="text-sm font-bold font-mono text-black/60 mt-1">Track subscriptions, platform revenue, and tier performance</p>
         </motion.div>
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: 'Monthly Revenue', value: '$5,100', change: '+18%', icon: <DollarSign className="text-emerald-400" /> },
-            { label: 'Active Subscriptions', value: '2,570', change: '+12%', icon: <Users className="text-blue-400" /> },
-            { label: 'Avg. Order Value', value: '$18.50', change: '+5%', icon: <CreditCard className="text-purple-400" /> },
-            { label: 'Conversion Rate', value: '4.2%', change: '+0.8%', icon: <TrendingUp className="text-amber-400" /> },
+            { label: 'Monthly Revenue', value: '$5,100', change: '+18%', icon: <DollarSign className="text-black" /> },
+            { label: 'Active Subscriptions', value: '2,570', change: '+12%', icon: <Users className="text-black" /> },
+            { label: 'Avg. Order Value', value: '$18.50', change: '+5%', icon: <CreditCard className="text-black" /> },
+            { label: 'Conversion Rate', value: '4.2%', change: '+0.8%', icon: <TrendingUp className="text-black" /> },
           ].map((stat, i) => (
             <motion.div 
               key={stat.label}
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="glass-card p-5"
+              className="bg-white border-2 border-black p-5 shadow-[4px_4px_0px_#111111] hover:bg-[var(--primary)] transition-colors group"
             >
               <div className="flex justify-between items-start mb-4">
-                <div className="p-2 bg-white/5 rounded-lg">{stat.icon}</div>
-                <div className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full">{stat.change}</div>
+                <div className="p-2 border-2 border-black bg-white shadow-[2px_2px_0px_#111111] group-hover:bg-white">{stat.icon}</div>
+                <div className="text-[10px] text-black font-black bg-[var(--primary)] border border-black px-2 py-0.5 rounded-none">{stat.change}</div>
               </div>
-              <div className="text-2xl font-bold">{stat.value}</div>
-              <div className="text-xs text-slate-500 mt-1">{stat.label}</div>
+              <div className="text-3xl font-display font-bold text-black">{stat.value}</div>
+              <div className="text-xs font-bold font-mono text-black/60 mt-1 uppercase tracking-wider">{stat.label}</div>
             </motion.div>
           ))}
         </div>
@@ -92,13 +92,13 @@ export default function MonetizationPage() {
           <motion.div 
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="lg:col-span-2 glass-card p-6"
+            className="lg:col-span-2 bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]"
           >
             <div className="flex items-center justify-between mb-6">
-              <h3 className="font-bold flex items-center gap-2">
-                <TrendingUp size={18} className="text-cyan-400" /> Revenue Growth
+              <h3 className="font-bold font-display text-black flex items-center gap-2">
+                <TrendingUp size={20} strokeWidth={3} className="text-black" /> Revenue Growth
               </h3>
-              <select className="bg-white/5 border border-white/10 rounded-lg text-xs text-slate-400 px-3 py-1 outline-none">
+              <select className="bg-white border-2 border-black text-[10px] font-bold text-black px-2 py-1 outline-none shadow-[2px_2px_0px_#111111]">
                 <option>Last 6 Months</option>
                 <option>Last Year</option>
               </select>
@@ -106,18 +106,12 @@ export default function MonetizationPage() {
             <div className="h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={revenueData}>
-                  <defs>
-                    <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
+                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'black', fontSize: 10, fontWeight: 'bold' }} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: 'black', fontSize: 10, fontWeight: 'bold' }} />
                   <Tooltip 
-                    contentStyle={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, fontSize: 12 }}
+                    contentStyle={{ background: 'white', border: '2px solid black', borderRadius: 0, fontSize: 11, fontWeight: 'bold', boxShadow: '4px 4px 0px 0px rgba(17,17,17,1)' }}
                   />
-                  <Area type="monotone" dataKey="revenue" stroke="#06b6d4" strokeWidth={3} fillOpacity={1} fill="url(#revenueGradient)" />
+                  <Area type="monotone" dataKey="revenue" stroke="black" strokeWidth={4} fillOpacity={1} fill="#d1ff4d" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -125,8 +119,8 @@ export default function MonetizationPage() {
 
           {/* Subscription Tiers */}
           <div className="space-y-4">
-            <h3 className="font-bold text-sm ml-1 flex items-center gap-2">
-              <Package size={16} className="text-purple-400" /> Plan Performance
+            <h3 className="font-bold text-sm ml-1 flex items-center gap-2 uppercase tracking-widest text-black/60">
+              <Package size={16} strokeWidth={3} className="text-black" /> Plan Performance
             </h3>
             {tiers.map((tier, i) => (
               <motion.div 
@@ -135,32 +129,32 @@ export default function MonetizationPage() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 + i * 0.05 }}
                 className={cn(
-                  "glass-card p-4 relative group hover:border-purple-500/30 transition-all",
-                  tier.popular && "border-purple-500/20 bg-purple-500/5"
+                  "bg-white border-2 border-black p-4 relative shadow-[4px_4px_0px_#111111] hover:bg-[var(--primary)] transition-all",
+                  tier.popular && "border-4 shadow-[6px_6px_0px_#111111]"
                 )}
               >
                 {tier.popular && (
-                  <div className="absolute -top-2 -right-2 px-2 py-0.5 bg-purple-500 text-[8px] font-bold text-white rounded-full shadow-lg">
+                  <div className="absolute -top-3 -right-3 px-2 py-1 bg-[var(--secondary)] border-2 border-black text-[8px] font-black text-black shadow-[2px_2px_0px_#111111] tracking-widest">
                     BEST SELLER
                   </div>
                 )}
-                <div className="flex justify-between items-start mb-2">
+                <div className="flex justify-between items-start mb-3">
                   <div>
-                    <div className="text-xs font-bold">{tier.name}</div>
-                    <div className="text-[10px] text-slate-500">{tier.price}</div>
+                    <div className="text-sm font-bold font-display text-black">{tier.name}</div>
+                    <div className="text-xs font-mono font-bold text-black/60">{tier.price}</div>
                   </div>
-                  <div className="text-[10px] text-emerald-400 font-bold">{tier.growth}</div>
+                  <div className="text-[10px] text-green-600 font-black bg-white border border-black px-1.5 py-0.5">{tier.growth}</div>
                 </div>
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="flex-1 h-1 bg-white/5 rounded-full overflow-hidden">
-                    <div className={cn("h-full", tier.bg.replace('/10', ''))} style={{ width: '70%' }} />
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex-1 h-2 bg-black/5 border border-black rounded-none overflow-hidden">
+                    <div className="h-full bg-black" style={{ width: '70%' }} />
                   </div>
-                  <div className="text-[10px] text-slate-400 font-medium">{tier.users} users</div>
+                  <div className="text-[10px] text-black font-black font-mono">{tier.users} users</div>
                 </div>
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {tier.features.slice(0, 2).map(f => (
-                    <div key={f} className="flex items-center gap-1.5 text-[9px] text-slate-500">
-                      <CheckCircle2 size={10} className="text-emerald-500" /> {f}
+                    <div key={f} className="flex items-center gap-1.5 text-[10px] font-bold text-black/80">
+                      <CheckCircle2 size={12} strokeWidth={3} className="text-black" /> {f}
                     </div>
                   ))}
                 </div>
@@ -173,44 +167,44 @@ export default function MonetizationPage() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass-card overflow-hidden"
+          className="bg-white border-4 border-black shadow-[8px_8px_0px_#111111] overflow-hidden"
         >
-          <div className="p-4 border-b border-white/5 flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Recent Transactions</h3>
-            <button className="text-[10px] text-purple-400 hover:underline">View All</button>
+          <div className="p-4 border-b-4 border-black flex items-center justify-between bg-black/5">
+            <h3 className="text-base font-bold text-black uppercase tracking-tight">Recent Transactions</h3>
+            <button className="text-[10px] font-black uppercase tracking-widest text-black hover:bg-[var(--primary)] border-2 border-black px-2 py-1 shadow-[2px_2px_0px_#111111]">View All</button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm text-black">
               <thead>
-                <tr className="border-b border-white/5">
-                  <th className="text-left px-4 py-3 text-[10px] text-slate-500 font-medium">STUDENT</th>
-                  <th className="text-left px-4 py-3 text-[10px] text-slate-500 font-medium">PLAN</th>
-                  <th className="text-left px-4 py-3 text-[10px] text-slate-500 font-medium">DATE</th>
-                  <th className="text-left px-4 py-3 text-[10px] text-slate-500 font-medium">AMOUNT</th>
-                  <th className="text-left px-4 py-3 text-[10px] text-slate-500 font-medium">STATUS</th>
+                <tr className="border-b-2 border-black bg-black/5">
+                  <th className="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest font-mono">STUDENT</th>
+                  <th className="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest font-mono">PLAN</th>
+                  <th className="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest font-mono">DATE</th>
+                  <th className="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest font-mono">AMOUNT</th>
+                  <th className="text-left px-4 py-4 text-[10px] font-black uppercase tracking-widest font-mono text-right">STATUS</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y-2 divide-black/5">
                 {[
                   { name: 'Alex Johnson', plan: 'Elite Scholar', date: 'Oct 24, 2026', amount: '$29.00', status: 'Success' },
                   { name: 'Sarah Miller', plan: 'Pro Career', date: 'Oct 24, 2026', amount: '$12.00', status: 'Success' },
                   { name: 'Michael Chen', plan: 'Pro Career', date: 'Oct 23, 2026', amount: '$12.00', status: 'Success' },
                   { name: 'Emma Wilson', plan: 'Elite Scholar', date: 'Oct 22, 2026', amount: '$29.00', status: 'Processing' },
                 ].map((t, i) => (
-                  <tr key={i} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
-                    <td className="px-4 py-3">
+                  <tr key={i} className="hover:bg-[var(--primary)]/10 transition-colors">
+                    <td className="px-4 py-4">
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-[10px] font-bold">{t.name[0]}</div>
-                        <span className="text-xs font-medium">{t.name}</span>
+                        <div className="w-8 h-8 border-2 border-black bg-[var(--secondary)] flex items-center justify-center text-xs font-bold shadow-[2px_2px_0px_#111111]">{t.name[0]}</div>
+                        <span className="text-sm font-bold">{t.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-400">{t.plan}</td>
-                    <td className="px-4 py-3 text-xs text-slate-400">{t.date}</td>
-                    <td className="px-4 py-3 text-xs font-bold text-white">{t.amount}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-4 text-xs font-bold font-mono text-black/70">{t.plan}</td>
+                    <td className="px-4 py-4 text-xs font-bold font-mono text-black/70">{t.date}</td>
+                    <td className="px-4 py-4 text-sm font-black font-mono">{t.amount}</td>
+                    <td className="px-4 py-4 text-right">
                       <span className={cn(
-                        "text-[9px] px-2 py-0.5 rounded-full font-bold",
-                        t.status === 'Success' ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"
+                        "text-[10px] font-black uppercase tracking-widest px-2 py-1 border-2 border-black shadow-[2px_2px_0px_#111111]",
+                        t.status === 'Success' ? "bg-[var(--primary)]" : "bg-[var(--secondary)]"
                       )}>{t.status}</span>
                     </td>
                   </tr>

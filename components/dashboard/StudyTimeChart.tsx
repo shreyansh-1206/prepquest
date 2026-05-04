@@ -63,33 +63,47 @@ export default function StudyTimeChart() {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-      className="glass-card p-5">
+      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold flex items-center gap-2">
-          <Clock size={16} className="text-cyan-400" /> Study Time (Last 7 Days)
+        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-black">
+          <Clock size={18} strokeWidth={3} className="text-black" /> Study Time
         </h3>
-        <span className="text-xs font-bold text-cyan-400">{totalMinutes}m total</span>
+        <div className="bg-black text-white px-2 py-1 text-[10px] font-black uppercase tracking-widest shadow-[2px_2px_0px_var(--primary)]">
+          {totalMinutes}M TOTAL
+        </div>
       </div>
 
       {loading ? (
-        <div className="h-28 bg-white/5 rounded-xl animate-pulse" />
+        <div className="h-[140px] bg-black/5 border-2 border-black animate-pulse" />
       ) : chartData.every(d => d.minutes === 0) ? (
-        <div className="h-28 flex items-center justify-center text-slate-500 text-xs">Take a quiz to see your study time!</div>
+        <div className="h-[140px] flex items-center justify-center text-black/30 text-[10px] font-black uppercase tracking-widest border-2 border-dashed border-black bg-black/5">Take a quiz to see your study time!</div>
       ) : (
-        <div className="h-28">
+        <div className="h-[140px] border-2 border-black bg-black/5 p-4 relative overflow-hidden">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
-              <defs>
-                <linearGradient id="studyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
+              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#000', fontSize: 10, fontWeight: 900 }} />
               <YAxis hide />
-              <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, fontSize: 11 }}
-                formatter={(v: unknown) => [`${v as number} min`, 'Study']} />
-              <Area type="monotone" dataKey="minutes" stroke="#06b6d4" strokeWidth={2} fill="url(#studyGrad)" />
+              <Tooltip 
+                contentStyle={{ 
+                  background: '#fff', 
+                  border: '2px solid #000', 
+                  borderRadius: 0, 
+                  fontSize: 10, 
+                  fontWeight: 900,
+                  boxShadow: '4px 4px 0px #000'
+                }}
+                labelStyle={{ color: '#000', marginBottom: 4 }}
+                itemStyle={{ color: '#000', padding: 0 }}
+                formatter={(v: unknown) => [`${v as number} MIN`, 'STUDY']} 
+              />
+              <Area 
+                type="stepAfter" 
+                dataKey="minutes" 
+                stroke="#000" 
+                strokeWidth={3} 
+                fill="var(--primary)" 
+                fillOpacity={1}
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>

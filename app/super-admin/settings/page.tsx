@@ -49,50 +49,65 @@ export default function SuperAdminSettingsPage() {
 
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-4xl mx-auto space-y-5">
+      <div className="max-w-4xl mx-auto space-y-6 pb-12">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl font-bold flex items-center gap-2"><Settings size={20} className="text-slate-400" /> System Settings</h1>
-          <p className="text-sm text-slate-400">Configure platform-wide settings and infrastructure</p>
+          <h1 className="text-3xl font-bold font-display text-black flex items-center gap-2">
+            <Settings size={28} strokeWidth={3} className="text-black" /> System Settings
+          </h1>
+          <p className="text-sm font-bold font-mono text-black/60 mt-1 uppercase tracking-tight">Configure platform-wide settings and infrastructure</p>
         </motion.div>
 
-        {settingsGroups.map((group, gi) => {
-          const Icon = group.icon;
-          return (
-            <motion.div key={group.title} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 + gi * 0.05 }}
-              className="glass-card p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <Icon size={16} className="text-amber-400" />
-                <h3 className="text-sm font-semibold">{group.title}</h3>
-              </div>
-              <div className="space-y-3">
-                {group.settings.map(setting => (
-                  <div key={setting.id} className="flex items-center justify-between py-2 border-b border-white/[0.03] last:border-0">
-                    <label className="text-xs text-slate-300">{setting.label}</label>
-                    {setting.type === 'toggle' ? (
-                      <button onClick={() => setToggles(prev => ({ ...prev, [setting.id]: !prev[setting.id] }))}
-                        className="relative">
-                        {toggles[setting.id] ? (
-                          <ToggleRight size={28} className="text-amber-400" />
-                        ) : (
-                          <ToggleLeft size={28} className="text-slate-600" />
-                        )}
-                      </button>
-                    ) : (
-                      <input type="text" defaultValue={setting.value as string}
-                        className="w-48 px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-xs text-white text-right focus:outline-none focus:border-amber-500/30" />
-                    )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {settingsGroups.map((group, gi) => {
+            const Icon = group.icon;
+            return (
+              <motion.div key={group.title} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05 + gi * 0.05 }}
+                className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]">
+                <div className="flex items-center gap-3 mb-6 border-b-4 border-black pb-3 -mx-6 px-6 bg-black/5">
+                  <div className="p-1.5 border-2 border-black bg-white shadow-[2px_2px_0px_#111111]">
+                    <Icon size={18} strokeWidth={3} className="text-black" />
                   </div>
-                ))}
-              </div>
-            </motion.div>
-          );
-        })}
+                  <h3 className="text-base font-black text-black uppercase tracking-widest">{group.title}</h3>
+                </div>
+                <div className="space-y-4">
+                  {group.settings.map(setting => (
+                    <div key={setting.id} className="flex flex-col gap-2 py-1">
+                      <label className="text-[10px] font-black text-black uppercase tracking-widest font-mono">{setting.label}</label>
+                      {setting.type === 'toggle' ? (
+                        <button 
+                          onClick={() => setToggles(prev => ({ ...prev, [setting.id]: !prev[setting.id] }))}
+                          className={cn(
+                            "w-12 h-6 border-2 border-black p-0.5 transition-all relative shadow-[2px_2px_0px_#111111] active:shadow-none active:translate-x-[1px] active:translate-y-[1px]",
+                            toggles[setting.id] ? "bg-[var(--primary)]" : "bg-black/10"
+                          )}
+                        >
+                          <motion.div 
+                            animate={{ x: toggles[setting.id] ? 24 : 0 }}
+                            className="w-4 h-4 bg-black border-2 border-black shadow-[1px_1px_0px_rgba(255,255,255,0.3)]"
+                          />
+                        </button>
+                      ) : (
+                        <input type="text" defaultValue={setting.value as string}
+                          className="w-full px-4 py-2 bg-white border-2 border-black rounded-none text-sm font-bold text-black focus:shadow-[4px_4px_0px_#111111] transition-all outline-none" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
 
-        <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-          className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-rose-500 rounded-xl text-white text-sm font-medium">
-          <Save size={16} /> Save All Settings
-        </motion.button>
+        <div className="flex justify-end pt-4">
+          <motion.button 
+            whileHover={{ scale: 1.02, y: -2 }} 
+            whileTap={{ scale: 0.98 }}
+            className="flex items-center gap-2 px-8 py-4 bg-[var(--primary)] border-4 border-black rounded-none text-black text-base font-black shadow-[8px_8px_0px_#111111] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest"
+          >
+            <Save size={20} strokeWidth={3} /> Save All Settings
+          </motion.button>
+        </div>
       </div>
     </AdminLayout>
   );

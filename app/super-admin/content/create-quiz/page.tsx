@@ -200,15 +200,19 @@ export default function CreateLiveQuizPage() {
   };
 
   const difColors: Record<string, string> = {
-    easy: 'bg-emerald-500/15 text-emerald-400', medium: 'bg-amber-500/15 text-amber-400', hard: 'bg-rose-500/15 text-rose-400'
+    easy: 'bg-[#d1ff4d] text-black border-black', 
+    medium: 'bg-[#ffda4d] text-black border-black', 
+    hard: 'bg-[#ff6b6b] text-white border-black'
   };
 
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-5xl mx-auto space-y-6">
+      <div className="max-w-5xl mx-auto space-y-8 pb-12">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Wand2 size={24} className="text-cyan-400" /> Create Adaptive Live Quiz</h1>
-          <p className="text-sm text-slate-400 mt-1">Upload past papers and let AI extract questions to build an adaptive quiz.</p>
+          <h1 className="text-3xl font-black font-display text-black flex items-center gap-2 uppercase tracking-tighter">
+            <Wand2 size={32} strokeWidth={3} className="text-black" /> Create Adaptive Live Quiz
+          </h1>
+          <p className="text-sm font-bold font-mono text-black/60 mt-1 uppercase tracking-tight">Upload past papers and let AI extract questions to build an adaptive quiz.</p>
         </motion.div>
 
         {/* Upload Area */}
@@ -219,17 +223,19 @@ export default function CreateLiveQuizPage() {
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={cn(
-              'glass-card p-12 text-center cursor-pointer border-2 border-dashed transition-all',
-              dragOver ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-white/10 hover:border-cyan-500/30 hover:bg-white/[0.02]'
+              'bg-white border-4 border-dashed p-16 text-center cursor-pointer transition-all shadow-[8px_8px_0px_#111111]',
+              dragOver ? 'border-[var(--primary)] bg-[var(--primary)]/5 translate-x-1 translate-y-1 shadow-none' : 'border-black hover:bg-black/5 hover:border-black/60'
             )}
           >
             <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={handleFileChange} />
-            <Upload size={40} className="mx-auto text-slate-500 mb-4" />
-            <p className="text-sm font-medium text-slate-300 mb-1">Drop a past paper here, or click to browse</p>
-            <p className="text-xs text-slate-500">Supports PDF, DOCX, TXT — max 10MB</p>
+            <div className="w-20 h-20 bg-black border-4 border-black flex items-center justify-center mx-auto mb-6 shadow-[4px_4px_0px_var(--primary)]">
+              <Upload size={40} strokeWidth={3} className="text-[var(--primary)]" />
+            </div>
+            <p className="text-base font-black text-black uppercase tracking-widest mb-2">Drop a past paper here, or click to browse</p>
+            <p className="text-xs font-bold font-mono text-black/40 uppercase tracking-widest">Supports PDF, DOCX, TXT — MAX 10MB</p>
             {error && (
-              <div className="mt-4 flex items-center justify-center gap-2 text-rose-400 text-sm">
-                <AlertCircle size={16} /> {error}
+              <div className="mt-6 flex items-center justify-center gap-2 text-white bg-[#ff6b6b] border-2 border-black px-4 py-2 font-black uppercase text-xs shadow-[4px_4px_0px_#111111]">
+                <AlertCircle size={16} strokeWidth={3} /> {error}
               </div>
             )}
           </motion.div>
@@ -237,94 +243,102 @@ export default function CreateLiveQuizPage() {
 
         {/* Processing State */}
         {(uploadState === 'uploading' || uploadState === 'extracting') && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-12 text-center">
-            <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }} className="inline-block mb-4">
-              <Loader2 size={40} className="text-cyan-400" />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white border-4 border-black p-16 text-center shadow-[12px_12px_0px_#111111]">
+            <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }} className="inline-block mb-6">
+              <Loader2 size={48} strokeWidth={3} className="text-black" />
             </motion.div>
-            <p className="font-semibold mb-1">{uploadState === 'uploading' ? 'Uploading file...' : '🤖 AI is extracting questions...'}</p>
-            <p className="text-sm text-slate-400">{currentFile}</p>
+            <h2 className="text-xl font-black text-black uppercase tracking-widest mb-2">
+              {uploadState === 'uploading' ? 'Uploading file...' : '🤖 AI is extracting questions...'}
+            </h2>
+            <p className="text-sm font-bold font-mono text-black/60 uppercase">{currentFile}</p>
             {uploadState === 'extracting' && (
-              <p className="text-xs text-slate-500 mt-2">This may take 10–30 seconds depending on document size</p>
+              <div className="mt-6 inline-block bg-black/5 border-2 border-dashed border-black px-4 py-2 text-[10px] font-black uppercase tracking-widest text-black/40">
+                This may take 10–30 seconds depending on document size
+              </div>
             )}
           </motion.div>
         )}
 
         {/* Results */}
         {uploadState === 'done' && extractedQuestions.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
             
             {/* Quiz Settings */}
-            <div className="glass-card p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1.5 ml-1">Live Quiz Title</label>
+            <div className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111] grid grid-cols-1 md:grid-cols-2 gap-6 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--primary)] border-b-4 border-l-4 border-black -rotate-45 translate-x-16 -translate-y-16 opacity-20" />
+              <div className="relative">
+                <label className="block text-[10px] font-black text-black uppercase tracking-widest mb-2 font-mono">Live Quiz Title</label>
                 <input type="text" value={quizTitle} onChange={e => setQuizTitle(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40 transition-all" />
+                  className="w-full bg-white border-2 border-black rounded-none px-4 py-3 text-sm font-black text-black outline-none focus:shadow-[4px_4px_0px_#111111] transition-all" />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-400 mb-1.5 ml-1">Target Company / Exam</label>
+              <div className="relative">
+                <label className="block text-[10px] font-black text-black uppercase tracking-widest mb-2 font-mono">Target Company / Exam</label>
                 <input type="text" value={quizCompany} onChange={e => setQuizCompany(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40 transition-all" />
+                  className="w-full bg-white border-2 border-black rounded-none px-4 py-3 text-sm font-black text-black outline-none focus:shadow-[4px_4px_0px_#111111] transition-all" />
               </div>
             </div>
 
             {/* Summary Bar */}
-            <div className="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-emerald-400">
-                <CheckCircle size={16} />
-                <span className="text-sm font-medium">{extractedQuestions.length} questions extracted</span>
+            <div className="bg-black border-4 border-black p-4 flex flex-wrap items-center justify-between gap-4 shadow-[8px_8px_0px_var(--primary)]">
+              <div className="flex items-center gap-3 text-[var(--primary)]">
+                <CheckCircle size={20} strokeWidth={3} />
+                <span className="text-sm font-black uppercase tracking-widest">{extractedQuestions.length} questions extracted</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <button onClick={() => setSelected(new Set(extractedQuestions.filter(q => q.status === 'pending').map(q => q.id)))}
-                  className="text-xs text-slate-400 hover:text-white transition-colors px-3 py-1.5 bg-white/5 rounded-lg">Select All</button>
+                  className="text-[10px] font-black uppercase tracking-widest text-white hover:text-[var(--primary)] border-b-2 border-white transition-colors">Select All</button>
                 <button onClick={() => setSelected(new Set())}
-                  className="text-xs text-slate-400 hover:text-white transition-colors px-3 py-1.5 bg-white/5 rounded-lg">Clear</button>
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  className="text-[10px] font-black uppercase tracking-widest text-white hover:text-[var(--primary)] border-b-2 border-white transition-colors">Clear</button>
+                <motion.button whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }}
                   onClick={handleCreateLiveQuiz} disabled={saving || selected.size === 0 || !quizTitle.trim()}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-xs font-medium disabled:opacity-50">
-                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                  Create Adaptive Quiz ({selected.size} Qs)
+                  className="flex items-center gap-2 px-6 py-2 bg-[var(--primary)] border-2 border-white rounded-none text-black text-xs font-black shadow-[4px_4px_0px_white] disabled:opacity-50 transition-all">
+                  {saving ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} strokeWidth={3} />}
+                  CREATE ADAPTIVE QUIZ ({selected.size})
                 </motion.button>
               </div>
             </div>
 
             {/* Question Cards */}
-            <div className="space-y-3">
+            <div className="space-y-4">
               {extractedQuestions.map((eq, i) => (
                 <motion.div key={eq.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-                  className={cn('glass-card overflow-hidden', eq.status === 'approved' && 'opacity-60')}>
-                  <div className="flex items-start gap-3 p-4">
+                  className={cn(
+                    'bg-white border-2 border-black p-6 shadow-[6px_6px_0px_#111111] transition-all',
+                    eq.status === 'approved' && 'opacity-60 grayscale'
+                  )}>
+                  <div className="flex items-start gap-4">
                     {/* Checkbox */}
                     <button
                       onClick={() => eq.status === 'pending' && toggleSelect(eq.id)}
                       disabled={eq.status !== 'pending'}
-                      className={cn('w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all',
-                        eq.status === 'approved' ? 'bg-emerald-500 border-emerald-500' :
-                        selected.has(eq.id) ? 'bg-cyan-500 border-cyan-500' : 'border-white/20 hover:border-cyan-500/50'
+                      className={cn('w-6 h-6 border-4 border-black flex items-center justify-center flex-shrink-0 mt-0.5 shadow-[2px_2px_0px_#111111] transition-all active:shadow-none active:translate-x-[1px] active:translate-y-[1px]',
+                        eq.status === 'approved' ? 'bg-black' :
+                        selected.has(eq.id) ? 'bg-[var(--primary)]' : 'bg-white hover:bg-black/5'
                       )}
                     >
-                      {(selected.has(eq.id) || eq.status === 'approved') && <Check size={12} className="text-white" />}
+                      {(selected.has(eq.id) || eq.status === 'approved') && <Check size={18} strokeWidth={4} className={eq.status === 'approved' ? 'text-white' : 'text-black'} />}
                     </button>
 
                     {/* Content */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2 flex-wrap">
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full capitalize ${difColors[eq.question_data.difficulty] ?? 'bg-slate-500/15 text-slate-400'}`}>
+                      <div className="flex items-center gap-3 mb-4 flex-wrap">
+                        <span className={`text-[10px] px-2 py-1 border-2 border-black font-black uppercase tracking-widest ${difColors[eq.question_data.difficulty] ?? 'bg-white text-black'}`}>
                           {eq.question_data.difficulty}
                         </span>
-                        <span className="text-[10px] text-slate-500 capitalize">{eq.question_data.category}</span>
+                        <span className="text-[10px] font-black text-black/60 uppercase tracking-widest font-mono border-b-2 border-black/10">{eq.question_data.category}</span>
                       </div>
-                      <p className="text-sm text-slate-200 leading-relaxed mb-2">{eq.question_data.text}</p>
+                      <p className="text-base font-bold text-black leading-tight mb-6 uppercase tracking-tight">{eq.question_data.text}</p>
 
                       {/* Options preview */}
-                      <div className="grid grid-cols-2 gap-1.5 mb-2">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
                         {eq.question_data.options.map((opt, oi) => (
                           <div key={oi} className={cn(
-                            'text-xs px-3 py-1.5 rounded-lg',
+                            'text-xs font-bold px-4 py-3 border-2 border-black shadow-[3px_3px_0px_#111111]',
                             oi === eq.question_data.correct_answer
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                              : 'bg-white/[0.03] text-slate-400'
+                              ? 'bg-[var(--secondary)] text-black'
+                              : 'bg-white text-black/60'
                           )}>
-                            <span className="opacity-50 mr-1">{String.fromCharCode(65 + oi)}.</span> {opt}
+                            <span className="font-black mr-2 bg-black text-white px-1.5 py-0.5">{String.fromCharCode(65 + oi)}</span> {opt}
                           </div>
                         ))}
                       </div>
@@ -332,8 +346,8 @@ export default function CreateLiveQuizPage() {
 
                     {/* Expand toggle */}
                     <button onClick={() => setExpanded(expanded === eq.id ? null : eq.id)}
-                      className="text-slate-500 hover:text-white transition-colors p-1">
-                      {expanded === eq.id ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      className="w-10 h-10 border-2 border-black flex items-center justify-center bg-white hover:bg-black hover:text-white transition-all shadow-[3px_3px_0px_#111111] active:shadow-none active:translate-x-[1px] active:translate-y-[1px]">
+                      {expanded === eq.id ? <ChevronUp size={20} strokeWidth={3} /> : <ChevronDown size={20} strokeWidth={3} />}
                     </button>
                   </div>
 
@@ -341,25 +355,37 @@ export default function CreateLiveQuizPage() {
                   <AnimatePresence>
                     {expanded === eq.id && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                        className="border-t border-white/5 p-4 space-y-3 bg-white/[0.01]">
-                        <p className="text-xs text-slate-500 font-medium">Edit before approving</p>
+                        className="border-t-4 border-black mt-6 pt-6 space-y-4 overflow-hidden">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Wand2 size={16} strokeWidth={3} />
+                          <p className="text-[10px] font-black text-black uppercase tracking-widest font-mono">Edit before approving</p>
+                        </div>
                         <textarea value={eq.question_data.text} onChange={e => updateQuestion(eq.id, 'text', e.target.value)}
-                          rows={2} className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-slate-200 resize-none focus:outline-none focus:border-cyan-500/30" />
-                        <div className="grid grid-cols-2 gap-2">
-                          <select value={eq.question_data.difficulty} onChange={e => updateQuestion(eq.id, 'difficulty', e.target.value)}
-                            className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-slate-400 focus:outline-none">
-                            <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
-                          </select>
-                          <select value={eq.question_data.correct_answer} onChange={e => updateQuestion(eq.id, 'correct_answer', parseInt(e.target.value))}
-                            className="px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-xs text-slate-400 focus:outline-none">
-                            {eq.question_data.options.map((_, oi) => (
-                              <option key={oi} value={oi}>Correct: Option {String.fromCharCode(65 + oi)}</option>
-                            ))}
-                          </select>
+                          rows={3} className="w-full bg-white border-2 border-black px-4 py-3 text-sm font-bold text-black outline-none focus:shadow-[4px_4px_0px_#111111] transition-all resize-none" />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <label className="text-[9px] font-black text-black uppercase tracking-widest font-mono ml-1">Difficulty</label>
+                            <select value={eq.question_data.difficulty} onChange={e => updateQuestion(eq.id, 'difficulty', e.target.value)}
+                              className="w-full bg-white border-2 border-black px-3 py-2 text-xs font-black text-black uppercase outline-none cursor-pointer">
+                              <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
+                            </select>
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[9px] font-black text-black uppercase tracking-widest font-mono ml-1">Correct Answer</label>
+                            <select value={eq.question_data.correct_answer} onChange={e => updateQuestion(eq.id, 'correct_answer', parseInt(e.target.value))}
+                              className="w-full bg-white border-2 border-black px-3 py-2 text-xs font-black text-black uppercase outline-none cursor-pointer">
+                              {eq.question_data.options.map((_, oi) => (
+                                <option key={oi} value={oi}>Option {String.fromCharCode(65 + oi)}</option>
+                              ))}
+                            </select>
+                          </div>
                         </div>
                         {eq.question_data.explanation && (
-                          <textarea value={eq.question_data.explanation} onChange={e => updateQuestion(eq.id, 'explanation', e.target.value)}
-                            rows={2} placeholder="Explanation..." className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-slate-400 resize-none focus:outline-none focus:border-cyan-500/30" />
+                          <div className="space-y-1">
+                            <label className="text-[9px] font-black text-black uppercase tracking-widest font-mono ml-1">Explanation</label>
+                            <textarea value={eq.question_data.explanation} onChange={e => updateQuestion(eq.id, 'explanation', e.target.value)}
+                              rows={3} placeholder="Explanation..." className="w-full bg-white border-2 border-black px-4 py-3 text-xs font-bold text-black outline-none focus:shadow-[4px_4px_0px_#111111] transition-all resize-none" />
+                          </div>
                         )}
                       </motion.div>
                     )}
@@ -371,11 +397,16 @@ export default function CreateLiveQuizPage() {
         )}
 
         {uploadState === 'done' && extractedQuestions.length === 0 && (
-          <div className="glass-card p-12 text-center">
-            <XCircle size={40} className="mx-auto text-rose-400 mb-4" />
-            <p className="font-medium mb-1">No questions found</p>
-            <p className="text-sm text-slate-400 mb-4">The document didn&apos;t contain any recognizable MCQ format.</p>
-            <button onClick={() => setUploadState('idle')} className="px-4 py-2 bg-white/5 rounded-xl text-sm text-slate-400 hover:bg-white/10">Try Another File</button>
+          <div className="bg-white border-4 border-black p-16 text-center shadow-[12px_12px_0px_#111111]">
+            <div className="w-20 h-20 bg-[#ff6b6b] border-4 border-black flex items-center justify-center mx-auto mb-6 shadow-[4px_4px_0px_#111111]">
+              <XCircle size={40} strokeWidth={3} className="text-white" />
+            </div>
+            <h2 className="text-xl font-black text-black uppercase tracking-widest mb-2">No questions found</h2>
+            <p className="text-sm font-bold font-mono text-black/60 uppercase tracking-tight mb-8">The document didn&apos;t contain any recognizable MCQ format.</p>
+            <button onClick={() => setUploadState('idle')} 
+              className="px-8 py-3 bg-black text-white border-2 border-black rounded-none text-sm font-black uppercase tracking-widest shadow-[4px_4px_0px_var(--primary)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all">
+              Try Another File
+            </button>
           </div>
         )}
       </div>
