@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
+import { cn } from '@/lib/cn';
 import { Shield, Plus, Check, X, Settings, Loader2 } from 'lucide-react';
 import type { Profile } from '@/lib/supabase/types';
 

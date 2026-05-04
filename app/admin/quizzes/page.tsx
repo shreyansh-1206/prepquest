@@ -6,6 +6,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { Plus, Edit, Trash2, Eye, Copy, Clock, Users, Zap, ToggleLeft, ToggleRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/cn';
 
 export default function QuizManagerPage() {
   const [quizzes, setQuizzes] = useState<any[]>([]);

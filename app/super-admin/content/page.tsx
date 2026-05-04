@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { FileText, BarChart3, Upload, TrendingUp, BookOpen, HelpCircle, Wand2 } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/cn';
 
 const contentStats = [
   { label: 'Total Questions', value: '12,400', change: '+240 this week', color: '#8b5cf6' },

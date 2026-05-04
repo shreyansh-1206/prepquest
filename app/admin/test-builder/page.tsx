@@ -8,7 +8,7 @@ import { createQuiz } from '@/lib/actions/questions';
 import type { Question, Class } from '@/lib/supabase/types';
 import {
   Plus, Minus, Search, GripVertical, Calendar, Clock, Target,
-  Users, Check, AlertCircle, Sparkles, BarChart3
+  Users, Check, AlertCircle, Sparkles, BarChart3, Zap
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
@@ -118,7 +118,6 @@ export default function TestBuilderPage() {
 
   const catOptions = ['all', 'aptitude', 'coding', 'reasoning', 'verbal', 'technical'];
 
-  return (
   return (
     <AdminLayout role="admin">
       <div className="max-w-7xl mx-auto space-y-8">

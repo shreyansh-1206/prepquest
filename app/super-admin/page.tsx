@@ -4,8 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
-import { Users, Shield, BookOpen, Crown, Activity, HelpCircle, Loader2, ChevronRight } from 'lucide-react';
+import { Users, Shield, BookOpen, Crown, Activity, HelpCircle, Loader2, ChevronRight, Settings } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from '@/lib/cn';
 
 export default function SuperAdminPage() {
   const supabase = createClient();

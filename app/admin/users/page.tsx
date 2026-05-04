@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { Search, MoreVertical, Shield, ShieldAlert, User as UserIcon } from 'lucide-react';
+import { Search, MoreVertical, Shield, ShieldAlert, User as UserIcon, Users } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { cn } from '@/lib/cn';
 
 type StudentProfile = {
   id: string;

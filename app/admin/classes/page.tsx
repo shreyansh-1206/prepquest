@@ -6,7 +6,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import type { Class } from '@/lib/supabase/types';
-import { Users, Plus, Copy, Check, Trash2, ChevronRight, RefreshCcw, X, BookOpen } from 'lucide-react';
+import { Users, Plus, Copy, Check, Trash2, ChevronRight, RefreshCcw, X, BookOpen, Zap } from 'lucide-react';
 
 function generateInviteCode(): string {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
