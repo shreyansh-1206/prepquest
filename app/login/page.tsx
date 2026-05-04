@@ -92,11 +92,11 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10 space-y-6">
-          <h2 className="text-5xl font-display font-bold text-white leading-tight">
+          <h2 className="text-5xl font-display font-bold text-white leading-tight uppercase tracking-tighter">
             Level up your<br />
-            <span className="text-[var(--primary)]">interview game.</span>
+            <span className="text-[var(--primary)] bg-white/10 px-2 transform -rotate-1 inline-block">interview game.</span>
           </h2>
-          <p className="text-white/60 font-mono font-bold text-lg">Practice. Compete. Get hired.</p>
+          <p className="text-white font-mono font-bold text-lg uppercase tracking-widest bg-[var(--secondary)] px-3 py-1 inline-block text-black shadow-[4px_4px_0px_#ffffff]">Practice. Compete. Get hired.</p>
           
           <div className="grid grid-cols-3 gap-4 pt-4">
             {[
@@ -104,16 +104,16 @@ export default function LoginPage() {
               { label: '10+', sub: 'Companies covered' },
               { label: '∞', sub: 'Retry attempts' },
             ].map((stat, i) => (
-              <div key={i} className="bg-white/5 border-2 border-white/20 p-4 shadow-[2px_2px_0px_#d1ff4d]">
+              <div key={i} className="bg-black border-2 border-white p-4 shadow-[4px_4px_0px_var(--primary)]">
                 <div className="text-3xl font-display font-bold text-[var(--primary)]">{stat.label}</div>
-                <div className="text-xs font-bold font-mono text-white/60 mt-1">{stat.sub}</div>
+                <div className="text-[10px] font-black uppercase tracking-widest font-mono text-white mt-1">{stat.sub}</div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="relative z-10">
-          <p className="text-white/30 font-mono text-xs">© 2026 PrepQuest · All rights reserved</p>
+          <p className="text-white font-mono font-bold text-[10px] uppercase tracking-widest opacity-40">© 2026 PrepQuest · All rights reserved</p>
         </div>
       </div>
 
