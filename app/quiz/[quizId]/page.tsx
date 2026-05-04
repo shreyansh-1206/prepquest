@@ -72,8 +72,15 @@ export default function QuizPlayPage() {
           const ids = qLinks.map(l => l.question_id);
           const { data: qs } = await supabase.from('questions').select('*').in('id', ids);
           if (qs) {
-            // Re-sort by quiz_questions order
-            loadedQuestions = ids.map(id => qs.find(q => q.id === id)!).filter(Boolean) as Question[];
+            let fetched = ids.map(id => qs.find(q => q.id === id)!).filter(Boolean) as Question[];
+            
+            if (dbQuiz.category === 'adaptive_quiz') {
+              // Adaptive needs the full pool to pick dynamically
+              loadedQuestions = fetched;
+            } else {
+              // Standard quiz: pick 10 random questions from the 50 available
+              loadedQuestions = fetched.sort(() => 0.5 - Math.random()).slice(0, 10);
+            }
           }
         }
       }
