@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { Plus, Edit, Trash2, Search, Users, Zap, Calendar, ArrowRight } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Users, Zap, Calendar, ArrowRight, Upload } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
