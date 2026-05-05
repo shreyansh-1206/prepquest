@@ -59,7 +59,9 @@ function TestBuilderContent() {
           setStatus(quiz.status);
           
           // Generate join code if not present (simple mock for demo)
-          setJoinCode(quiz.id.split('-')[0].toUpperCase());
+          if (editId) {
+            setJoinCode(editId.substring(0, 6).toUpperCase());
+          }
 
           // Fetch the actual question objects for selectedQs
           const qIds = quiz.quiz_questions.map((qq: any) => qq.question_id);

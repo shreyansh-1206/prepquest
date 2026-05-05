@@ -10,7 +10,7 @@ const settingsGroups = [
   {
     title: 'General', icon: Globe, settings: [
       { id: 's1', label: 'Platform Name', type: 'text', value: 'PrepQuest' },
-      { id: 's2', label: 'Tagline', type: 'text', value: 'Level Up Your Interview Game' },
+      { id: 's2', label: 'Tagline', type: 'text', value: 'Level Up Your Recruitment Game' },
       { id: 's3', label: 'Maintenance Mode', type: 'toggle', value: false },
       { id: 's4', label: 'New User Registration', type: 'toggle', value: true },
     ]

@@ -93,7 +93,7 @@ export default function LandingPage() {
           className="text-5xl md:text-8xl font-black leading-[0.9] mb-8 text-black uppercase tracking-tighter"
         >
           Level Up Your<br />
-          <span className="bg-black text-[var(--primary)] px-4 py-1 inline-block transform -rotate-1 shadow-[8px_8px_0px_var(--secondary)]">Interview Game</span>
+          <span className="bg-black text-[var(--primary)] px-4 py-1 inline-block transform -rotate-1 shadow-[8px_8px_0px_var(--secondary)]">Recruitment Game</span>
         </motion.h1>
 
         <motion.p
@@ -149,7 +149,7 @@ export default function LandingPage() {
         <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
           <div className="max-w-2xl">
             <h2 className="text-4xl md:text-6xl font-black text-black uppercase leading-none mb-4">
-              Everything to <span className="text-[var(--secondary)] underline decoration-black decoration-8 underline-offset-8">Ace</span> Your Interview
+              Everything to <span className="text-[var(--secondary)] underline decoration-black decoration-8 underline-offset-8">Ace</span> Your Recruitment
             </h2>
             <p className="text-lg font-bold font-mono text-black/60">
               From practice to placement, PrepQuest has every tool you need built into one state-of-the-art platform.
