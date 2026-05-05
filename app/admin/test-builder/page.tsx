@@ -90,7 +90,15 @@ function TestBuilderContent() {
     const totalXP = selectedQs.reduce((sum, q) => sum + q.xp_reward, 0);
     const totalCoins = selectedQs.reduce((sum, q) => sum + q.coin_reward, 0);
 
-    const quizData = {
+    // Auto-derive metadata from selected questions
+    const catCount = selectedQs.reduce((acc, q) => { acc[q.category] = (acc[q.category] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+    const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'aptitude';
+    const compCount = selectedQs.reduce((acc, q) => { acc[q.company] = (acc[q.company] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+    const company = Object.entries(compCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'general';
+    const diffCount = selectedQs.reduce((acc, q) => { acc[q.difficulty] = (acc[q.difficulty] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+    const difficulty: 'easy' | 'medium' | 'hard' = diffCount.hard > (diffCount.easy ?? 0) ? 'hard' : (diffCount.easy ?? 0) > (diffCount.medium ?? 0) ? 'easy' : 'medium';
+
+    const baseData = {
       title,
       duration,
       passing_score: passingScore,
@@ -102,9 +110,9 @@ function TestBuilderContent() {
 
     let result;
     if (editId) {
-      result = await updateQuiz(editId, quizData);
+      result = await updateQuiz(editId, baseData);
     } else {
-      result = await createQuiz(quizData);
+      result = await createQuiz({ ...baseData, category, company, difficulty });
     }
 
     if (result.error) {
