@@ -90,6 +90,14 @@ function TestBuilderContent() {
     const totalXP = selectedQs.reduce((sum, q) => sum + q.xp_reward, 0);
     const totalCoins = selectedQs.reduce((sum, q) => sum + q.coin_reward, 0);
 
+    const dominantCat = selectedQs.reduce((acc, q) => { acc[q.category] = (acc[q.category] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+    const category = Object.entries(dominantCat).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'mixed';
+    const dominantComp = selectedQs.reduce((acc, q) => { acc[q.company] = (acc[q.company] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+    const company = Object.entries(dominantComp).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'general';
+    
+    const diffMix = selectedQs.reduce((acc, q) => { acc[q.difficulty] = (acc[q.difficulty] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+    const difficulty = (diffMix.hard || 0) > (diffMix.easy || 0) ? 'hard' : (diffMix.easy || 0) > (diffMix.medium || 0) ? 'easy' : 'medium';
+
     const quizData = {
       title,
       duration,
@@ -97,6 +105,9 @@ function TestBuilderContent() {
       xp_reward: totalXP,
       coin_reward: totalCoins,
       status,
+      category,
+      company,
+      difficulty: difficulty as 'easy' | 'medium' | 'hard',
       questionIds: selectedQs.map(q => q.id),
     };
 

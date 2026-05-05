@@ -144,6 +144,9 @@ export async function updateQuiz(id: string, data: {
   duration: number;
   passing_score: number;
   status: 'active' | 'draft';
+  category: string;
+  company: string;
+  difficulty: 'easy' | 'medium' | 'hard';
   questionIds: string[];
 }) {
   const supabase = await createClient();
