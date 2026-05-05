@@ -102,7 +102,9 @@ export async function POST(req: NextRequest) {
 
     // Call Gemini using native fetch
     const apiKey = process.env.GEMINI_API_KEY ?? '';
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    if (!apiKey) throw new Error('GEMINI_API_KEY is not configured. Please add it to your environment variables.');
+
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
     
     const geminiResponse = await fetch(geminiUrl, {
       method: 'POST',
@@ -115,14 +117,16 @@ export async function POST(req: NextRequest) {
         }],
         generationConfig: {
           temperature: 0.2,
+          maxOutputTokens: 8192,
         }
       })
     });
 
     if (!geminiResponse.ok) {
-      const errText = await geminiResponse.text();
-      console.error('Gemini API Error:', geminiResponse.status, errText);
-      throw new Error(`Gemini API Error: ${geminiResponse.statusText}`);
+      const errBody = await geminiResponse.json().catch(() => ({ error: { message: geminiResponse.statusText } }));
+      const errMsg = errBody?.error?.message ?? geminiResponse.statusText;
+      console.error('Gemini API Error:', geminiResponse.status, errMsg);
+      throw new Error(`Gemini API Error: ${errMsg}`);
     }
 
     const result = await geminiResponse.json();
