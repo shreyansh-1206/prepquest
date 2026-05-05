@@ -4,19 +4,14 @@ import { NextResponse } from 'next/server';
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
+  // if "next" is in search params, use it as the redirection URL
   const next = searchParams.get('next') ?? '/dashboard';
 
   if (code) {
     const supabase = await createClient();
     const { error, data: { user } } = await supabase.auth.exchangeCodeForSession(code);
-    
     if (!error && user) {
-      // Recovery (Reset Password) flow
-      if (next.includes('reset-password')) {
-        return NextResponse.redirect(`${origin}${next}`);
-      }
-
-      // Standard Auth flow - Check if profile exists
+      // Check if profile exists, if not, create it
       const { data: profile } = await supabase.from('profiles').select('role, onboarding_complete').eq('id', user.id).single();
       
       if (!profile) {
@@ -38,6 +33,6 @@ export async function GET(request: Request) {
     }
   }
 
-  // Handle errors
-  return NextResponse.redirect(`${origin}/login?error=AUTH_EXCHANGE_FAILED`);
+  // return the user to an error page with instructions
+  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
 }
