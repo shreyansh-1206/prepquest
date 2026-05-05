@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Lock, Eye, EyeOff, CheckCircle, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle, AlertCircle, Loader2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
 
@@ -13,9 +13,21 @@ export default function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const supabase = createClient();
+
+  useEffect(() => {
+    async function verifySession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setError('SECURITY_BREACH: AUTH SESSION MISSING. PLEASE RE-REQUEST RESET LINK.');
+      }
+      setCheckingSession(false);
+    }
+    verifySession();
+  }, [supabase]);
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,23 +45,32 @@ export default function ResetPasswordPage() {
     } else {
       setSuccess(true);
       setLoading(false);
-      setTimeout(() => router.push('/login'), 3000);
+      // Log out to force a fresh login with new password
+      await supabase.auth.signOut();
+      setTimeout(() => router.push('/login?msg=password_reset_success'), 3000);
     }
   };
+
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-deep)]">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 size={48} className="animate-spin text-[var(--primary)]" />
+          <p className="text-xs font-black uppercase tracking-widest text-white/40">Verifying Security Token...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--bg-deep)] relative overflow-hidden px-4">
       {/* Background pattern */}
       <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(#d1ff4d 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
       
-      {/* Decorative blocks */}
-      <div className="absolute top-20 left-20 w-32 h-32 bg-[var(--primary)] border-4 border-black shadow-[8px_8px_0px_#000] opacity-40 rotate-12" />
-      <div className="absolute bottom-20 right-20 w-24 h-24 bg-[var(--secondary)] border-4 border-black shadow-[6px_6px_0px_#000] opacity-30 -rotate-12" />
-
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md relative z-10">
         <div className="text-center mb-10">
           <div className="inline-block p-4 bg-black border-4 border-black shadow-[6px_6px_0px_var(--primary)] rotate-[-3deg] mb-6">
-            <Lock size={32} strokeWidth={4} className="text-[var(--primary)]" />
+            <ShieldCheck size={32} strokeWidth={4} className="text-[var(--primary)]" />
           </div>
           <h1 className="text-4xl font-display font-bold text-black uppercase tracking-tighter">Secure Uplink</h1>
           <p className="font-bold font-mono text-black/40 mt-2 uppercase text-[10px] tracking-widest leading-none">Initialize new access credentials</p>
@@ -67,14 +88,6 @@ export default function ResetPasswordPage() {
                   Neural access restored.<br/>
                   <span className="text-black">Redirecting to primary hub...</span>
                 </p>
-              </div>
-              <div className="h-2 bg-black/5 border-2 border-black overflow-hidden">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: '100%' }}
-                  transition={{ duration: 3 }}
-                  className="h-full bg-black"
-                />
               </div>
             </motion.div>
           ) : (
@@ -122,7 +135,7 @@ export default function ResetPasswordPage() {
 
               <motion.button 
                 type="submit" 
-                disabled={loading || !password} 
+                disabled={loading || !password || !!error.includes('MISSING')} 
                 whileHover={{ scale: 1.02 }} 
                 whileTap={{ scale: 0.98 }} 
                 className="w-full py-5 bg-black border-4 border-black text-[var(--primary)] font-display font-bold text-xl flex items-center justify-center gap-3 shadow-[8px_8px_0px_var(--primary)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-60 uppercase tracking-[0.2em]"
