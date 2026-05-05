@@ -135,7 +135,7 @@ export default function ResetPasswordPage() {
 
               <motion.button 
                 type="submit" 
-                disabled={loading || !password || !!error?.includes('MISSING')} 
+                disabled={loading || !password || !!error.includes('MISSING')} 
                 whileHover={{ scale: 1.02 }} 
                 whileTap={{ scale: 0.98 }} 
                 className="w-full py-5 bg-black border-4 border-black text-[var(--primary)] font-display font-bold text-xl flex items-center justify-center gap-3 shadow-[8px_8px_0px_var(--primary)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-60 uppercase tracking-[0.2em]"

@@ -4,7 +4,7 @@ import { UserProvider } from "@/lib/context/UserContext";
 import { GameProvider } from "@/lib/context/GameContext";
 
 export const metadata: Metadata = {
-  title: "PrepQuest — Level Up Your Recruitment Game",
+  title: "PrepQuest — Level Up Your Interview Game",
   description: "Gamified interview preparation platform. Practice company-specific papers, take quizzes, earn XP, and track your progress to land your dream job.",
   keywords: ["interview preparation", "placement papers", "TCS", "Amazon", "aptitude", "coding", "quiz"],
 };

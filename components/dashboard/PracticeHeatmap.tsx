@@ -69,14 +69,18 @@ export default function PracticeHeatmap() {
 
   const getLevel = (count: number) => {
     if (count <= 0) return 0;
-    if (count >= 3) return 2; // Peak/Orange
-    return 1; // Green
+    if (count === 1) return 1;
+    if (count === 2) return 2;
+    if (count === 3) return 3;
+    return 4;
   };
 
   const heatmapColors = [
-    'bg-white border-black/10',         // 0: Default
-    'bg-[#d1ff4d] border-black/40',    // 1: Green (App opened/Practiced)
-    'bg-[#ffda4d] border-black/40',    // 2: Orange (Streak/Peak)
+    'bg-black/5 border-black/10',
+    'bg-[#d1ff4d] border-black/20',
+    'bg-[#a3ff1a] border-black/30',
+    'bg-[#7acc00] border-black/50',
+    'bg-[#528a00] border-black'
   ];
 
   if (!mounted) return <div className="h-44 bg-white border-4 border-black animate-pulse col-span-full" />;
@@ -91,14 +95,14 @@ export default function PracticeHeatmap() {
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
         <div>
           <h3 className="text-sm font-black uppercase tracking-widest text-black">Practice Activity</h3>
-          <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">You have practiced for {totalActiveDays} days</p>
+          <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">{totalActiveDays} ACTIVE DAYS LOGGED IN THE PAST YEAR</p>
         </div>
-        <div className="flex items-center gap-2 bg-black text-white px-3 py-1.5 shadow-[3px_3px_0px_#ffda4d]">
-          <span className="text-[9px] font-black uppercase tracking-widest font-mono">IDLE</span>
-          {[0, 1, 2].map(level => (
+        <div className="flex items-center gap-2 bg-black text-white px-3 py-1.5 shadow-[3px_3px_0px_var(--primary)]">
+          <span className="text-[9px] font-black uppercase tracking-widest font-mono">LESS</span>
+          {[0, 1, 2, 3, 4].map(level => (
             <div key={level} className={`w-3 h-3 border border-white/20 ${heatmapColors[level]}`} />
           ))}
-          <span className="text-[9px] font-black uppercase tracking-widest font-mono">PEAK</span>
+          <span className="text-[9px] font-black uppercase tracking-widest font-mono">MORE</span>
         </div>
       </div>
 

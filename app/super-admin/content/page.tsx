@@ -35,14 +35,9 @@ export default function SuperAdminContentPage() {
             </h1>
             <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Global Assessment & Resource Control</p>
           </div>
-          <div className="flex flex-wrap gap-4">
-            <Link href="/admin/upload" className="flex items-center gap-3 px-8 py-5 bg-white border-4 border-black text-black text-sm font-black shadow-[8px_8px_0px_#000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest rounded-xl">
-              <Upload size={20} strokeWidth={4} /> AI Import [PDF]
-            </Link>
-            <Link href="/admin/test-builder" className="flex items-center gap-3 px-8 py-5 bg-[#d1ff4d] border-4 border-black text-black text-sm font-black shadow-[8px_8px_0px_#000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest rounded-xl">
-              <Plus size={20} strokeWidth={4} /> Create New Quiz
-            </Link>
-          </div>
+          <Link href="/admin/test-builder" className="flex items-center gap-3 px-8 py-5 bg-[#d1ff4d] border-4 border-black text-black text-sm font-black shadow-[8px_8px_0px_#000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest rounded-xl">
+            <Plus size={20} strokeWidth={4} /> Create New Quiz
+          </Link>
         </motion.div>
 
         {/* Live Content Table */}

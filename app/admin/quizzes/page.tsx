@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { Plus, Edit, Trash2, Search, Users, Zap, Calendar, ArrowRight, Upload } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Users, Zap, Calendar, ArrowRight } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
@@ -46,22 +46,13 @@ export default function QuizManagerPage() {
             </h1>
             <p className="text-xs font-black font-mono text-slate-400 mt-1 uppercase tracking-widest bg-slate-100 inline-block px-3 py-1 border-2 border-slate-200">System Core [ACTIVE]</p>
           </div>
-          <div className="flex flex-wrap gap-4">
-            <motion.button 
-              onClick={() => router.push('/admin/upload')} 
-              whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-3 px-8 py-4 bg-white text-black border-[3px] border-black text-sm font-black uppercase tracking-widest shadow-[6px_6px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all rounded-xl"
-            >
-              <Upload size={20} strokeWidth={4} /> AI Import [PDF]
-            </motion.button>
-            <motion.button 
-              onClick={() => router.push('/admin/test-builder')} 
-              whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-3 px-8 py-4 bg-[#d1ff4d] text-black border-[3px] border-black text-sm font-black uppercase tracking-widest shadow-[6px_6px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all rounded-xl"
-            >
-              <Plus size={20} strokeWidth={4} /> Create New Quiz
-            </motion.button>
-          </div>
+          <motion.button 
+            onClick={() => router.push('/admin/test-builder')} 
+            whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+            className="flex items-center gap-3 px-8 py-4 bg-[#d1ff4d] text-black border-[3px] border-black text-sm font-black uppercase tracking-widest shadow-[6px_6px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all rounded-xl"
+          >
+            <Plus size={20} strokeWidth={4} /> Create New Quiz
+          </motion.button>
         </motion.div>
 
         {/* Search Bar */}

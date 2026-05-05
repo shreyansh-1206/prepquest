@@ -94,7 +94,7 @@ export default function LoginPage() {
         <div className="relative z-10 space-y-6">
           <h2 className="text-5xl font-display font-bold text-white leading-tight uppercase tracking-tighter">
             Level up your<br />
-            <span className="text-[var(--primary)] bg-white/10 px-2 transform -rotate-1 inline-block">recruitment game.</span>
+            <span className="text-[var(--primary)] bg-white/10 px-2 transform -rotate-1 inline-block">interview game.</span>
           </h2>
           <p className="text-white font-mono font-bold text-lg uppercase tracking-widest bg-[var(--secondary)] px-3 py-1 inline-block text-black shadow-[4px_4px_0px_#ffffff]">Practice. Compete. Get hired.</p>
           
