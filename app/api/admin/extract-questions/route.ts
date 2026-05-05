@@ -91,8 +91,8 @@ export async function POST(req: NextRequest) {
 
     // ── Call Groq API (OpenAI-compatible, FREE tier) ────────────────────────────
     const groqApiKey = process.env.GROQ_API_KEY ?? '';
-    if (!groqApiKey || groqApiKey === 'YOUR_GROQ_API_KEY_HERE') {
-      return NextResponse.json({ error: 'Groq API key not configured. Add GROQ_API_KEY to your environment variables.' }, { status: 500 });
+    if (!groqApiKey || groqApiKey === 'PASTE_YOUR_GROQ_KEY_HERE') {
+      return NextResponse.json({ error: '[GROQ-TRACE-V2] Groq API key not configured. Add GROQ_API_KEY to your environment variables.' }, { status: 500 });
     }
 
     const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -138,11 +138,11 @@ export async function POST(req: NextRequest) {
       }
     } catch (parseError) {
       console.error('Failed to parse Groq response:', responseText);
-      return NextResponse.json({ error: 'AI could not extract questions from this document. Please try a different file.' }, { status: 422 });
+      return NextResponse.json({ error: `[GROQ-TRACE-V2] AI could not extract questions from this document. Please try a different file.` }, { status: 422 });
     }
 
     if (extractedQuestions.length === 0) {
-      return NextResponse.json({ error: 'No questions found in document.' }, { status: 422 });
+      return NextResponse.json({ error: '[GROQ-TRACE-V2] No questions found in document.' }, { status: 422 });
     }
 
     // ── Save to database for admin review ───────────────────────────────────────
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
     }));
 
     const { data: saved, error: dbError } = await supabase.from('extracted_questions').insert(toInsert).select();
-    if (dbError) return NextResponse.json({ error: dbError.message }, { status: 500 });
+    if (dbError) return NextResponse.json({ error: `[GROQ-TRACE-V2] ${dbError.message}` }, { status: 500 });
 
     await supabase.from('uploaded_files').update({ status: 'done' }).eq('id', fileId);
 
@@ -162,6 +162,6 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error('Extract questions error:', error);
     const msg = error instanceof Error ? error.message : 'Internal server error';
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json({ error: `[GROQ-TRACE-V2] ${msg}` }, { status: 500 });
   }
 }
