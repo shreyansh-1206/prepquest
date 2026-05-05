@@ -1,110 +1,100 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { FileText, BarChart3, Upload, TrendingUp, BookOpen, HelpCircle, Wand2, Plus } from 'lucide-react';
+import { FileText, BarChart3, Upload, TrendingUp, BookOpen, HelpCircle, Wand2, Plus, Edit, Trash2, Zap } from 'lucide-react';
 import Link from 'next/link';
+import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/cn';
 
-const contentStats = [
-  { label: 'Total Questions', value: '12,400', change: '+240 this week', color: '#8b5cf6' },
-  { label: 'Total Quizzes', value: '186', change: '+8 this week', color: '#06b6d4' },
-  { label: 'PDF Resources', value: '42', change: '+3 this month', color: '#10b981' },
-  { label: 'Mock Interviews', value: '24', change: '+2 this month', color: '#f59e0b' },
-];
-
-const popularContent = [
-  { id: '1', title: 'TCS NQT 2026 Full Mock', type: 'Quiz', attempts: 3420, satisfaction: 92 },
-  { id: '2', title: 'Probability & Statistics Guide', type: 'PDF', attempts: 2800, satisfaction: 88 },
-  { id: '3', title: 'Amazon Coding Challenge', type: 'Quiz', attempts: 1280, satisfaction: 85 },
-  { id: '4', title: 'Verbal Ability Master Class', type: 'PDF', attempts: 1100, satisfaction: 91 },
-  { id: '5', title: 'System Design Interview Prep', type: 'PDF', attempts: 890, satisfaction: 94 },
-];
-
 export default function SuperAdminContentPage() {
+  const [quizzes, setQuizzes] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function load() {
+      const { data } = await supabase
+        .from('quizzes')
+        .select('*, quiz_questions(count)')
+        .order('created_at', { ascending: false });
+      if (data) setQuizzes(data);
+      setLoading(false);
+    }
+    load();
+  }, []);
+
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-5xl mx-auto space-y-10">
+      <div className="max-w-7xl mx-auto space-y-10 pb-20">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-b-8 border-black pb-8">
           <div>
             <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <BookOpen size={48} strokeWidth={4} className="text-black" /> Content Management
+              <BookOpen size={48} strokeWidth={4} className="text-black" /> Content Master
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Manage Quizzes, Questions, and PDF Resources</p>
+            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black">Global Assessment & Resource Control</p>
           </div>
-          <Link href="/super-admin/content/create-quiz" className="flex items-center gap-3 px-8 py-5 bg-[var(--secondary)] border-4 border-black text-black text-sm font-black shadow-[8px_8px_0px_#000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest">
+          <Link href="/admin/test-builder" className="flex items-center gap-3 px-8 py-5 bg-[#d1ff4d] border-4 border-black text-black text-sm font-black shadow-[8px_8px_0px_#000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all uppercase tracking-widest rounded-xl">
             <Plus size={20} strokeWidth={4} /> Create New Quiz
           </Link>
         </motion.div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-          {contentStats.map((s, i) => (
-            <motion.div key={s.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.04 }} 
-              className="bg-white border-4 border-black p-8 shadow-[10px_10px_0px_#111111] hover:bg-black group transition-all hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none">
-              <div className="text-4xl font-display font-black text-black group-hover:text-white mb-2 leading-none tracking-tighter">{s.value}</div>
-              <div className="text-[11px] text-black/60 group-hover:text-white/40 font-black uppercase tracking-[0.15em] font-mono leading-none">{s.label}</div>
-              <div className="mt-6 flex items-center gap-2">
-                 <div className="text-[9px] text-black font-black uppercase tracking-widest bg-[var(--primary)] px-2 py-1 border-2 border-black shadow-[3px_3px_0px_#000] group-hover:bg-white transition-colors">
-                    {s.change}
-                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
+        {/* Live Content Table */}
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-          className="bg-white border-4 border-black shadow-[16px_16px_0px_#111111] overflow-hidden">
+          className="bg-white border-4 border-black shadow-[16px_16px_0px_#111111] overflow-hidden rounded-3xl">
           <div className="p-6 border-b-4 border-black bg-black text-white flex items-center justify-between">
-            <h3 className="text-xl font-black uppercase tracking-widest">Popular Content</h3>
-            <div className="text-[10px] font-black font-mono text-white/40 uppercase">Filter: Highest Engagement</div>
+            <h3 className="text-xl font-black uppercase tracking-widest flex items-center gap-2">
+              <Zap className="text-yellow-400 fill-yellow-400" size={20} /> Active Quizzes
+            </h3>
+            <div className="text-[10px] font-black font-mono text-white/40 uppercase">Total: {quizzes.length} Protocols</div>
           </div>
+          
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="border-b-4 border-black bg-black/5">
-                  <th className="text-left px-8 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Content Title</th>
-                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Category</th>
-                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Total Attempts</th>
-                  <th className="text-left px-6 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Success Rate</th>
-                  <th className="text-center px-8 py-6 text-[12px] text-black font-black uppercase tracking-[0.2em] font-mono">Actions</th>
+                <tr className="border-b-4 border-black bg-slate-50">
+                  <th className="text-left px-8 py-6 text-[11px] text-slate-500 font-black uppercase tracking-widest font-mono border-r-2 border-black/5">Quiz Protocol</th>
+                  <th className="text-left px-6 py-6 text-[11px] text-slate-500 font-black uppercase tracking-widest font-mono border-r-2 border-black/5 text-center">Items</th>
+                  <th className="text-left px-6 py-6 text-[11px] text-slate-500 font-black uppercase tracking-widest font-mono border-r-2 border-black/5 text-center">Duration</th>
+                  <th className="text-left px-6 py-6 text-[11px] text-slate-500 font-black uppercase tracking-widest font-mono border-r-2 border-black/5 text-center">Status</th>
+                  <th className="text-center px-8 py-6 text-[11px] text-slate-500 font-black uppercase tracking-widest font-mono">Operations</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-4 divide-black">
-                {popularContent.map((c, i) => (
-                  <motion.tr key={c.title} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.04 }}
-                    className="hover:bg-black hover:text-white transition-colors group">
-                    <td className="px-8 py-5 text-sm font-black uppercase tracking-tight border-r-4 border-black group-hover:border-white transition-colors">{c.title}</td>
-                    <td className="px-6 py-5 border-r-4 border-black group-hover:border-white transition-colors">
-                      <span className={cn(
-                        "text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 border-2 border-black shadow-[3px_3px_0px_#000] group-hover:bg-white group-hover:text-black",
-                        c.type === 'Quiz' ? 'bg-[var(--secondary)]' : 'bg-[var(--primary)]'
-                      )}>
-                        {c.type}
-                      </span>
+              <tbody className="divide-y-2 divide-black/5">
+                {loading ? (
+                   <tr><td colSpan={5} className="py-20 text-center font-black uppercase text-slate-300">Syncing with Mainframe...</td></tr>
+                ) : quizzes.map((c, i) => (
+                  <tr key={c.id} className="hover:bg-[#d7f5db]/30 transition-colors group">
+                    <td className="px-8 py-5 border-r-2 border-black/5">
+                      <div className="font-black text-slate-900 uppercase tracking-tight text-base mb-1">{c.title}</div>
+                      <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{c.category || 'GENERAL'} • {c.company || 'PLATFORM'}</div>
                     </td>
-                    <td className="px-6 py-5 text-lg font-black font-mono text-black group-hover:text-white text-center border-r-4 border-black group-hover:border-white transition-colors">
-                      {c.attempts.toLocaleString()}
+                    <td className="px-6 py-5 text-lg font-black font-mono text-black text-center border-r-2 border-black/5">
+                      {c.quiz_questions?.[0]?.count || 0}
                     </td>
-                    <td className="px-6 py-5 text-center border-r-4 border-black group-hover:border-white transition-colors">
-                       <span className={`text-xl font-black font-mono ${c.satisfaction >= 90 ? 'text-emerald-500' : 'text-amber-500'}`}>
-                         {c.satisfaction}%
+                    <td className="px-6 py-5 text-center border-r-2 border-black/5">
+                       <span className="text-lg font-black font-mono">{c.duration}m</span>
+                    </td>
+                    <td className="px-6 py-5 text-center border-r-2 border-black/5">
+                       <span className={cn(
+                         "text-[9px] font-black uppercase px-3 py-1 rounded-full border-2 border-black shadow-[2px_2px_0px_#000]",
+                         c.status === 'active' ? 'bg-[#d1ff4d]' : 'bg-[#ffda4d]'
+                       )}>
+                         {c.status}
                        </span>
                     </td>
                     <td className="px-8 py-5 text-right">
-                      <div className="flex items-center gap-3">
-                        {c.type === 'Quiz' && (
-                          <Link href={`/quiz/${c.id}/leaderboard`} className="text-[10px] font-black uppercase bg-[var(--primary)] border-4 border-black px-4 py-2 shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all text-black">
-                            Leaderboard
-                          </Link>
-                        )}
-                        <button className="text-[10px] font-black uppercase bg-white border-4 border-black px-4 py-2 shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all text-black">
-                          Edit
+                      <div className="flex items-center justify-center gap-3">
+                        <Link href={`/admin/test-builder?id=${c.id}`} className="p-3 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all text-black">
+                          <Edit size={18} strokeWidth={3} />
+                        </Link>
+                        <button className="p-3 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all text-rose-500">
+                          <Trash2 size={18} strokeWidth={3} />
                         </button>
                       </div>
                     </td>
-                  </motion.tr>
+                  </tr>
                 ))}
               </tbody>
             </table>

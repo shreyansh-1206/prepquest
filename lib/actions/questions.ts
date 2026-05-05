@@ -138,3 +138,44 @@ export async function createQuiz(data: {
   revalidatePath('/admin/quizzes');
   return { error: null, data: quiz };
 }
+
+export async function updateQuiz(id: string, data: {
+  title: string;
+  duration: number;
+  passing_score: number;
+  status: 'active' | 'draft';
+  questionIds: string[];
+}) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: 'Not authenticated' };
+
+  const { questionIds, ...quizData } = data;
+
+  // 1. Update Quiz Metadata
+  const { error: quizError } = await supabase
+    .from('quizzes')
+    .update({
+      ...quizData,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id);
+
+  if (quizError) return { error: quizError.message };
+
+  // 2. Refresh Question Links (Delete old, Insert new)
+  await supabase.from('quiz_questions').delete().eq('quiz_id', id);
+
+  if (questionIds.length > 0) {
+    const links = questionIds.map((qId, idx) => ({
+      quiz_id: id,
+      question_id: qId,
+      sort_order: idx,
+    }));
+    await supabase.from('quiz_questions').insert(links);
+  }
+
+  revalidatePath('/admin/quizzes');
+  revalidatePath(`/admin/test-builder?id=${id}`);
+  return { error: null };
+}
