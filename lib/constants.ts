@@ -1,5 +1,5 @@
 export const APP_NAME = 'PrepQuest';
-export const APP_TAGLINE = 'Level Up Your Interview Game';
+export const APP_TAGLINE = 'Level Up Your Recruitment Game';
 export const APP_DESCRIPTION = 'Gamified interview preparation platform to help you land your dream job.';
 
 export const NAV_ITEMS = [
