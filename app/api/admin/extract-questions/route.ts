@@ -27,6 +27,7 @@ Rules:
 - correct_answer is the 0-based index of the correct option
 - If you cannot determine the correct answer, use 0 as a placeholder
 - Return ONLY the JSON array, no markdown, no extra text
+- IMPORTANT: Ensure proper spacing between words in the question text and options. Do not squash words together (e.g., use "CHOOSE THE CORRECT SYNONYM", not "CHOOSETHECORRECTSYNONYM").
 
 Document content:
 `;

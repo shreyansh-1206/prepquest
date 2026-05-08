@@ -223,12 +223,12 @@ export default function CreateLiveQuizPage() {
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={cn(
-              'bg-white border-4 border-dashed p-16 text-center cursor-pointer transition-all shadow-[8px_8px_0px_#111111]',
+              'bg-white border-2 border-dashed p-16 text-center cursor-pointer transition-all shadow-[4px_4px_0px_#222]',
               dragOver ? 'border-[var(--primary)] bg-[var(--primary)]/5 translate-x-1 translate-y-1 shadow-none' : 'border-black hover:bg-black/5 hover:border-black/60'
             )}
           >
             <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={handleFileChange} />
-            <div className="w-20 h-20 bg-black border-4 border-black flex items-center justify-center mx-auto mb-6 shadow-[4px_4px_0px_var(--primary)]">
+            <div className="w-20 h-20 bg-black border-2 border-black flex items-center justify-center mx-auto mb-6 shadow-[2px_2px_0px_var(--primary)]">
               <Upload size={40} strokeWidth={3} className="text-[var(--primary)]" />
             </div>
             <p className="text-base font-black text-black uppercase tracking-widest mb-2">Drop a past paper here, or click to browse</p>
@@ -243,7 +243,7 @@ export default function CreateLiveQuizPage() {
 
         {/* Processing State */}
         {(uploadState === 'uploading' || uploadState === 'extracting') && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white border-4 border-black p-16 text-center shadow-[12px_12px_0px_#111111]">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white border-2 border-black p-16 text-center shadow-[6px_6px_0px_#222]">
             <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }} className="inline-block mb-6">
               <Loader2 size={48} strokeWidth={3} className="text-black" />
             </motion.div>
@@ -264,8 +264,8 @@ export default function CreateLiveQuizPage() {
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
             
             {/* Quiz Settings */}
-            <div className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111] grid grid-cols-1 md:grid-cols-2 gap-6 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--primary)] border-b-4 border-l-4 border-black -rotate-45 translate-x-16 -translate-y-16 opacity-20" />
+            <div className="bg-white border-2 border-black p-6 shadow-[4px_4px_0px_#222] grid grid-cols-1 md:grid-cols-2 gap-6 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--primary)] border-b-2 border-l-2 border-black -rotate-45 translate-x-16 -translate-y-16 opacity-20" />
               <div className="relative">
                 <label className="block text-[10px] font-black text-black uppercase tracking-widest mb-2 font-mono">Live Quiz Title</label>
                 <input type="text" value={quizTitle} onChange={e => setQuizTitle(e.target.value)}
@@ -279,7 +279,7 @@ export default function CreateLiveQuizPage() {
             </div>
 
             {/* Summary Bar */}
-            <div className="bg-black border-4 border-black p-4 flex flex-wrap items-center justify-between gap-4 shadow-[8px_8px_0px_var(--primary)]">
+            <div className="bg-black border-2 border-black p-4 flex flex-wrap items-center justify-between gap-4 shadow-[4px_4px_0px_var(--primary)]">
               <div className="flex items-center gap-3 text-[var(--primary)]">
                 <CheckCircle size={20} strokeWidth={3} />
                 <span className="text-sm font-black uppercase tracking-widest">{extractedQuestions.length} questions extracted</span>
@@ -303,7 +303,7 @@ export default function CreateLiveQuizPage() {
               {extractedQuestions.map((eq, i) => (
                 <motion.div key={eq.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
                   className={cn(
-                    'bg-white border-2 border-black p-6 shadow-[6px_6px_0px_#111111] transition-all',
+                    'bg-white border-2 border-black p-6 shadow-[4px_4px_0px_#222] transition-all',
                     eq.status === 'approved' && 'opacity-60 grayscale'
                   )}>
                   <div className="flex items-start gap-4">
@@ -311,7 +311,7 @@ export default function CreateLiveQuizPage() {
                     <button
                       onClick={() => eq.status === 'pending' && toggleSelect(eq.id)}
                       disabled={eq.status !== 'pending'}
-                      className={cn('w-6 h-6 border-4 border-black flex items-center justify-center flex-shrink-0 mt-0.5 shadow-[2px_2px_0px_#111111] transition-all active:shadow-none active:translate-x-[1px] active:translate-y-[1px]',
+                      className={cn('w-6 h-6 border-2 border-black flex items-center justify-center flex-shrink-0 mt-0.5 shadow-[2px_2px_0px_#222] transition-all active:shadow-none active:translate-x-[1px] active:translate-y-[1px]',
                         eq.status === 'approved' ? 'bg-black' :
                         selected.has(eq.id) ? 'bg-[var(--primary)]' : 'bg-white hover:bg-black/5'
                       )}
@@ -327,7 +327,7 @@ export default function CreateLiveQuizPage() {
                         </span>
                         <span className="text-[10px] font-black text-black/60 uppercase tracking-widest font-mono border-b-2 border-black/10">{eq.question_data.category}</span>
                       </div>
-                      <p className="text-base font-bold text-black leading-tight mb-6 uppercase tracking-tight">{eq.question_data.text}</p>
+                      <p className="text-base font-bold text-black leading-relaxed mb-6">{eq.question_data.text}</p>
 
                       {/* Options preview */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
@@ -397,8 +397,8 @@ export default function CreateLiveQuizPage() {
         )}
 
         {uploadState === 'done' && extractedQuestions.length === 0 && (
-          <div className="bg-white border-4 border-black p-16 text-center shadow-[12px_12px_0px_#111111]">
-            <div className="w-20 h-20 bg-[#ff6b6b] border-4 border-black flex items-center justify-center mx-auto mb-6 shadow-[4px_4px_0px_#111111]">
+          <div className="bg-white border-2 border-black p-16 text-center shadow-[6px_6px_0px_#222]">
+            <div className="w-20 h-20 bg-[#ff6b6b] border-2 border-black flex items-center justify-center mx-auto mb-6 shadow-[2px_2px_0px_#222]">
               <XCircle size={40} strokeWidth={3} className="text-white" />
             </div>
             <h2 className="text-xl font-black text-black uppercase tracking-widest mb-2">No questions found</h2>

@@ -43,11 +43,11 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
   return (
     <div className="min-h-screen bg-[var(--bg-deep)]">
       {/* Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 h-screen bg-[var(--sidebar)] border-r-4 border-black fixed left-0 top-0 z-40 text-white">
+      <aside className="hidden lg:flex flex-col w-64 h-screen bg-[var(--sidebar)] border-r-2 border-black fixed left-0 top-0 z-40 text-white">
         {/* Logo */}
         <div className="p-6 pb-4">
           <Link href={role === 'super_admin' ? '/super-admin' : '/admin'} className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-4 border-black shadow-[3px_3px_0px_#ffffff] flex items-center justify-center text-black font-black text-lg rotate-[-3deg]`}>
+            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#ffffff] flex items-center justify-center text-black font-black text-lg rotate-[-3deg]`}>
               {role === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <div>
@@ -78,9 +78,9 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t-4 border-black mt-auto bg-black/40">
-          <Link href="/dashboard" className="flex items-center justify-center gap-3 bg-white text-black border-4 border-black px-4 py-3 hover:bg-[var(--primary)] transition-all font-black uppercase text-xs tracking-widest shadow-[4px_4px_0px_#ffffff] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-            <ChevronLeft size={16} strokeWidth={4} />
+        <div className="p-4 border-t-2 border-black mt-auto bg-black/40">
+          <Link href="/dashboard" className="flex items-center justify-center gap-3 bg-white text-black border-2 border-black px-4 py-3 hover:bg-[var(--primary)] transition-all font-black uppercase text-xs tracking-widest shadow-[2px_2px_0px_#ffffff] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+            <ChevronLeft size={16} strokeWidth={3} />
             STUDENT VIEW
           </Link>
         </div>
@@ -89,9 +89,9 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
       {/* Main Content */}
       <main className="lg:ml-64 min-h-screen">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-white border-b-4 border-black px-8 py-4 flex items-center justify-between text-black">
+        <header className="sticky top-0 z-30 bg-white border-b-2 border-black px-8 py-4 flex items-center justify-between text-black">
           <div className="flex items-center gap-4 lg:hidden">
-            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-4 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center text-black font-black`}>
+            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#222] flex items-center justify-center text-black font-black`}>
               {role === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <span className="text-sm font-black uppercase tracking-widest">{roleLabel}</span>
@@ -100,11 +100,11 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
           </div>
           <div className="flex items-center gap-4">
-            <button className="w-11 h-11 bg-white border-4 border-black flex items-center justify-center text-black hover:bg-[var(--primary)] transition-colors relative shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-              <Bell size={20} strokeWidth={4} />
-              <span className="absolute -top-2 -right-2 w-6 h-6 border-4 border-black bg-[#ff6b6b] text-[10px] font-black flex items-center justify-center">3</span>
-            </button>
-            <div className="w-11 h-11 bg-black border-4 border-black flex items-center justify-center text-xl shadow-[4px_4px_0px_#d1ff4d] rotate-[3deg]">
+            <Link href={role === 'super_admin' ? '/super-admin/notifications' : '/admin/notifications'} className="w-11 h-11 bg-white border-2 border-black flex items-center justify-center text-black hover:bg-[var(--primary)] transition-colors relative shadow-[2px_2px_0px_#222] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
+              <Bell size={20} strokeWidth={3} />
+              <span className="absolute -top-2 -right-2 w-6 h-6 border-2 border-black bg-[#ff6b6b] text-[10px] font-black flex items-center justify-center">3</span>
+            </Link>
+            <div className="w-11 h-11 bg-black border-2 border-black flex items-center justify-center text-xl shadow-[2px_2px_0px_#d1ff4d] rotate-[3deg]">
               {role === 'super_admin' ? '👑' : '🛡️'}
             </div>
           </div>

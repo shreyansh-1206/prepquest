@@ -33,12 +33,6 @@ const features = [
   { icon: Trophy, title: 'Rewards Store', description: 'Redeem earned coins for premium mock tests, courses, and exclusive content', color: '#f59e0b' },
 ];
 
-const stats = [
-  { value: '50K+', label: 'Active Students' },
-  { value: '2M+', label: 'Questions Solved' },
-  { value: '200+', label: 'Company Papers' },
-  { value: '95%', label: 'Success Rate' },
-];
 
 export default function LandingPage() {
   return (
@@ -83,7 +77,7 @@ export default function LandingPage() {
           className="inline-flex items-center gap-2 bg-black border-2 border-black text-[var(--primary)] font-bold font-mono px-4 py-2 mb-8 shadow-[4px_4px_0px_var(--secondary)]"
         >
           <Sparkles size={16} strokeWidth={3} />
-          <span className="text-xs uppercase tracking-widest">TRUSTED BY 50,000+ STUDENTS</span>
+          <span className="text-xs uppercase tracking-widest">The Modern Preparation Platform</span>
         </motion.div>
 
         <motion.h1
@@ -93,7 +87,7 @@ export default function LandingPage() {
           className="text-5xl md:text-8xl font-black leading-[0.9] mb-8 text-black uppercase tracking-tighter"
         >
           Level Up Your<br />
-          <span className="bg-black text-[var(--primary)] px-4 py-1 inline-block transform -rotate-1 shadow-[8px_8px_0px_var(--secondary)]">Interview Game</span>
+          <span className="bg-black text-[var(--primary)] px-4 py-1 inline-block transform -rotate-1 shadow-[8px_8px_0px_var(--secondary)]">Recruitment Game</span>
         </motion.h1>
 
         <motion.p
@@ -102,7 +96,7 @@ export default function LandingPage() {
           transition={{ delay: 0.2 }}
           className="text-lg md:text-2xl text-black/70 max-w-3xl mx-auto mb-12 font-bold font-mono leading-relaxed bg-white/50 p-4 border-2 border-dashed border-black/20"
         >
-          Practice company papers, take gamified quizzes, earn rewards, and track readiness — all in one brutalist platform designed to get you hired.
+          Master company-specific assessments, engage in interactive skill-building challenges, and track your progress with real-time analytics — all in one intelligent ecosystem built to secure your future in top-tier companies.
         </motion.p>
 
         <motion.div
@@ -118,45 +112,20 @@ export default function LandingPage() {
             START FREE PREP
             <ArrowRight size={24} strokeWidth={3} className="group-hover:translate-x-2 transition-transform" />
           </Link>
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-3 px-10 py-5 bg-white border-4 border-black text-black font-black text-2xl hover:shadow-[8px_8px_0px_#111111] transition-all hover:-translate-y-1"
-          >
-            VIEW DEMO
-            <ChevronRight size={24} strokeWidth={3} />
-          </Link>
         </motion.div>
 
-        {/* Floating Stats */}
-        <div className="mt-24 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-          {stats.map((stat, i) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 + i * 0.1 }}
-              className="bg-white border-4 border-black p-6 text-center shadow-[6px_6px_0px_#111111] hover:bg-[var(--primary)] transition-colors group"
-            >
-              <div className="text-3xl md:text-4xl font-black text-black mb-1 group-hover:scale-110 transition-transform">{stat.value}</div>
-              <div className="text-[10px] font-black uppercase tracking-widest text-black/60 font-mono">{stat.label}</div>
-            </motion.div>
-          ))}
-        </div>
       </section>
 
       {/* Features */}
-      <section className="relative z-10 max-w-6xl mx-auto px-6 py-24">
+      <section id="features" className="relative z-10 max-w-6xl mx-auto px-6 py-24">
         <div className="flex flex-col md:flex-row items-end justify-between mb-16 gap-6">
           <div className="max-w-2xl">
             <h2 className="text-4xl md:text-6xl font-black text-black uppercase leading-none mb-4">
-              Everything to <span className="text-[var(--secondary)] underline decoration-black decoration-8 underline-offset-8">Ace</span> Your Interview
+              Everything to <span className="text-[var(--secondary)] underline decoration-black decoration-8 underline-offset-8">Ace</span> Your Recruitment
             </h2>
             <p className="text-lg font-bold font-mono text-black/60">
               From practice to placement, PrepQuest has every tool you need built into one state-of-the-art platform.
             </p>
-          </div>
-          <div className="bg-black text-[var(--primary)] px-6 py-3 border-4 border-black font-black uppercase tracking-widest text-sm shadow-[4px_4px_0px_var(--secondary)]">
-            Explore Features →
           </div>
         </div>
 
@@ -187,25 +156,17 @@ export default function LandingPage() {
       <section className="relative z-10 max-w-5xl mx-auto px-6 py-24">
         <div className="bg-[var(--secondary)] border-8 border-black p-10 md:p-16 relative shadow-[16px_16px_0px_#111111]">
           <div className="absolute -top-10 -right-10 w-20 h-20 bg-[var(--primary)] border-4 border-black flex items-center justify-center text-4xl shadow-[4px_4px_0px_#111111]">
-            "
+            <Target size={32} strokeWidth={3} />
           </div>
           <div className="flex gap-1 mb-8">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} size={24} strokeWidth={3} className="text-black fill-black" />
-            ))}
+            <span className="bg-black text-white px-4 py-1 text-xs font-black uppercase tracking-widest">Our Mission</span>
           </div>
-          <blockquote className="text-2xl md:text-4xl font-black text-black mb-10 leading-tight">
-            &ldquo;PrepQuest helped me land my dream offer at Amazon. The gamified approach kept me motivated throughout my 3-month prep journey.&rdquo;
-          </blockquote>
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 border-4 border-black bg-white flex items-center justify-center text-4xl shadow-[4px_4px_0px_#111111]">
-              👩‍💻
-            </div>
-            <div>
-              <p className="font-black text-xl text-black uppercase tracking-tight">Priya Sharma</p>
-              <p className="text-sm font-bold font-mono text-black/60 uppercase">SDE at Amazon • Batch 2025</p>
-            </div>
-          </div>
+          <h2 className="text-2xl md:text-5xl font-black text-black mb-8 leading-tight uppercase tracking-tighter">
+            Stop Guessing.<br /> Start Mastering.
+          </h2>
+          <p className="text-xl md:text-2xl font-bold font-mono text-black/80 leading-relaxed max-w-3xl">
+            Generic prep leads to generic results. We provide the specific roadmap, company-grade materials, and real-time feedback you need to outperform the competition in the modern recruitment landscape.
+          </p>
         </div>
       </section>
 
@@ -215,7 +176,7 @@ export default function LandingPage() {
           Ready to <br /><span className="bg-black text-[var(--primary)] px-6 py-2 shadow-[12px_12px_0px_var(--secondary)]">Start Winning?</span>
         </h2>
         <p className="text-xl font-bold font-mono text-black/60 mb-12">
-          Join 50,000+ students already preparing smarter with PrepQuest.
+          Join students already preparing smarter with PrepQuest.
         </p>
         <Link
           href="/signup"
