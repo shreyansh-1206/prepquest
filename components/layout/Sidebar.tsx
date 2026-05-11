@@ -17,7 +17,6 @@ const navSections = [
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
       { label: 'Journey', href: '/journey', icon: Map },
-      { label: 'Skill Tree', href: '/skill-tree', icon: Trophy },
     ]
   },
   {
