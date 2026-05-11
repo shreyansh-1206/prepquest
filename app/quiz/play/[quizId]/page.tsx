@@ -201,11 +201,11 @@ export default function QuizPlayPage() {
     return -1;
   };
 
-  const nextQuestion = async () => {
+  const nextQuestion = async (forceEnd: boolean = false) => {
     let nextIdx = -1;
-    const isEnd = isAdaptive 
+    const isEnd = forceEnd || (isAdaptive 
       ? (questionsAnsweredCount >= Math.min(10, questions.length)) || getNextAdaptiveQuestion() === -1
-      : currentQ >= questions.length - 1;
+      : currentQ >= questions.length - 1);
 
     if (!isEnd) {
       if (isAdaptive) {
@@ -487,7 +487,7 @@ export default function QuizPlayPage() {
           {answered && (
             <motion.button
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              onClick={nextQuestion}
+              onClick={() => nextQuestion()}
               disabled={submitting}
               className="w-full py-4 bg-black border-2 border-black rounded-none text-[var(--primary)] text-lg font-display font-bold hover:shadow-[4px_4px_0px_#ffffff] transition-all disabled:opacity-60 flex items-center justify-center gap-2 shadow-[4px_4px_0px_#111111]"
             >

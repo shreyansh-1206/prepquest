@@ -231,7 +231,7 @@ export default function PracticeArena() {
           </div>
 
           <div className="w-full h-2 bg-black/10 rounded-full mb-8 overflow-hidden">
-            <motion.div className="h-full bg-black" initial={{ width: 0 }} animate={{ width: \`${((currentIndex + 1) / questions.length) * 100}%\` }} />
+            <motion.div className="h-full bg-black" initial={{ width: 0 }} animate={{ width: `${((currentIndex + 1) / questions.length) * 100}%` }} />
           </div>
 
           {/* Question Area */}
