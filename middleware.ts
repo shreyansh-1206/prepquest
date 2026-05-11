@@ -34,11 +34,26 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Helper: redirect to URL
+  // Helper: redirect to URL while preserving Supabase cookies
   const redirectTo = (url: string) => {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = url;
-    return NextResponse.redirect(redirectUrl);
+    const response = NextResponse.redirect(redirectUrl);
+    
+    // Crucial: copy over any cookies set by Supabase (like clearing an expired session)
+    supabaseResponse.cookies.getAll().forEach(cookie => {
+      response.cookies.set(cookie.name, cookie.value, {
+        domain: cookie.domain,
+        path: cookie.path,
+        expires: cookie.expires,
+        httpOnly: cookie.httpOnly,
+        maxAge: cookie.maxAge,
+        sameSite: cookie.sameSite,
+        secure: cookie.secure,
+      });
+    });
+    
+    return response;
   };
 
   // If user is not logged in and trying to access protected routes

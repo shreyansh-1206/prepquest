@@ -90,10 +90,19 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   // Listen to auth state changes
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
-      setSession(s);
-      setUser(s?.user ?? null);
-      if (s?.user) fetchProfile(s.user.id);
+    // Use getUser() instead of getSession() to ensure we get true server-validated state,
+    // rather than potentially stale/expired local storage tokens.
+    supabase.auth.getUser().then(({ data: { user }, error }) => {
+      if (error || !user) {
+        setUser(null);
+        setSession(null);
+        setProfile(null);
+      } else {
+        setUser(user);
+        // Best effort to get session just for the token if needed by other tools
+        supabase.auth.getSession().then(({ data }) => setSession(data.session));
+        fetchProfile(user.id);
+      }
       setIsLoading(false);
     });
 
