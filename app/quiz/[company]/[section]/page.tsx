@@ -65,7 +65,7 @@ export default function QuizSectionPage() {
                 whileHover={{ y: -4 }}
               >
                 <Link 
-                  href={`/quiz/${quiz.id}`}
+                  href={`/quiz/play/${quiz.id}`}
                   className="block bg-white border-4 border-black p-6 h-full shadow-[8px_8px_0px_#111111] hover:shadow-[10px_10px_0px_#111111] transition-all relative group"
                 >
                   <div className="flex items-start justify-between mb-4">

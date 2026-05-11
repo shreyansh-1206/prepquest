@@ -375,7 +375,7 @@ export default function QuizPlayPage() {
           </div>
 
           <div className="flex flex-col gap-3">
-            <Link href={`/quiz/${quizId}/leaderboard`}
+            <Link href={`/quiz/play/${quizId}/leaderboard`}
               className="flex items-center justify-center gap-2 py-3 bg-white text-black rounded-none text-sm font-bold border-2 border-black shadow-[2px_2px_0px_#111111] hover:shadow-[4px_4px_0px_#111111] transition-all">
               <Trophy size={16} strokeWidth={3} /> View Global Leaderboard
             </Link>
