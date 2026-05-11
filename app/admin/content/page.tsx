@@ -24,9 +24,17 @@ export default function AdminContentPage() {
             <h1 className="text-xl font-bold flex items-center gap-2"><BookOpen size={20} className="text-amber-400" /> Content Management</h1>
             <p className="text-sm text-slate-400">Manage quizzes, questions, and track content engagement</p>
           </div>
-          <Link href="/admin/content/create-quiz" className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl text-white text-sm font-medium hover:shadow-lg hover:shadow-cyan-500/25 transition-all">
-            <Wand2 size={16} /> Create Live Quiz
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/admin/upload" className="flex items-center gap-2 px-4 py-2.5 bg-black border-2 border-black rounded-none text-white text-sm font-black hover:shadow-[4px_4px_0px_#111111] transition-all uppercase tracking-widest">
+              <Wand2 size={16} /> AI Upload
+            </Link>
+            <Link href="/admin/content/question-bank" className="flex items-center gap-2 px-4 py-2.5 bg-[#d1ff4d] border-2 border-black rounded-none text-black text-sm font-black hover:shadow-[4px_4px_0px_#111111] transition-all uppercase tracking-widest">
+              <BookOpen size={16} /> Question Bank
+            </Link>
+            <Link href="/admin/test-builder" className="flex items-center gap-2 px-4 py-2.5 bg-[#b68cf2] border-2 border-black rounded-none text-black text-sm font-black hover:shadow-[4px_4px_0px_#111111] transition-all uppercase tracking-widest">
+              <Wand2 size={16} /> Test Builder
+            </Link>
+          </div>
         </motion.div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

@@ -35,6 +35,12 @@ export default function QuizPlayPage() {
   const [popupXP, setPopupXP] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   
+  // Game setup state
+  const [started, setStarted] = useState(false);
+  const [timerMode, setTimerMode] = useState<'overall' | 'per_question'>('overall');
+  const [timerValue, setTimerValue] = useState(30); // Default minutes for overall, or seconds for per-question
+
+  
   // Adaptive state
   const [isAdaptive, setIsAdaptive] = useState(false);
   const [usedIndices, setUsedIndices] = useState<Set<number>>(new Set());
@@ -105,11 +111,28 @@ export default function QuizPlayPage() {
 
   // Timer
   useEffect(() => {
-    if (done || answered || loading) return;
-    if (timeLeft <= 0) { handleAnswer(-1); return; }
+    if (!started || done || answered || loading) return;
+    if (timeLeft <= 0) { 
+      if (timerMode === 'overall') {
+        nextQuestion(true); // Force submit if overall time is up
+      } else {
+        handleAnswer(-1); // Force wrong answer if per-question time is up
+      }
+      return; 
+    }
     const t = setTimeout(() => setTimeLeft(tl => tl - 1), 1000);
     return () => clearTimeout(t);
-  }, [timeLeft, done, answered, loading]);
+  }, [timeLeft, done, answered, loading, started, timerMode]);
+
+  const startGame = () => {
+    if (timerMode === 'overall') {
+      setTimeLeft(timerValue * 60);
+    } else {
+      setTimeLeft(timerValue);
+    }
+    setStarted(true);
+    startTimeRef.current = Date.now();
+  };
 
   const handleAnswer = useCallback((optionIdx: number) => {
     if (answered) return;
@@ -191,14 +214,14 @@ export default function QuizPlayPage() {
         nextIdx = currentQ + 1;
       }
 
-      if (nextIdx !== -1) {
-        setCurrentQ(nextIdx);
-        setUsedIndices(prev => new Set(prev).add(nextIdx));
-        setSelected(null);
-        setAnswered(false);
-        setTimeLeft(30);
-        return;
-      }
+        if (nextIdx !== -1) {
+          setCurrentQ(nextIdx);
+          setUsedIndices(prev => new Set(prev).add(nextIdx));
+          setSelected(null);
+          setAnswered(false);
+          if (timerMode === 'per_question') setTimeLeft(timerValue);
+          return;
+        }
     }
 
     // Submit to backend
@@ -247,6 +270,59 @@ export default function QuizPlayPage() {
   }
 
   if (!quiz) return <div className="text-center py-20 font-bold font-mono text-black/40">Quiz not found.</div>;
+
+  if (!started) {
+    return (
+      <div className="max-w-md mx-auto mt-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111] text-black">
+          <h1 className="text-3xl font-display font-black mb-2">{quiz.title}</h1>
+          <p className="text-sm font-bold font-mono text-black/60 mb-8">{questions.length} Questions · {quiz.category.toUpperCase()}</p>
+          
+          <div className="space-y-6 mb-8">
+            <div>
+              <label className="block text-[10px] font-black uppercase tracking-widest text-black mb-3">Timer Mode</label>
+              <div className="grid grid-cols-2 gap-3">
+                <button 
+                  onClick={() => { setTimerMode('overall'); setTimerValue(quiz.duration); }}
+                  className={`py-3 border-4 font-bold text-sm ${timerMode === 'overall' ? 'border-black bg-black text-white shadow-[4px_4px_0px_#111111]' : 'border-black/20 bg-white text-black/60 hover:border-black hover:text-black transition-all'}`}
+                >
+                  Overall
+                </button>
+                <button 
+                  onClick={() => { setTimerMode('per_question'); setTimerValue(60); }}
+                  className={`py-3 border-4 font-bold text-sm ${timerMode === 'per_question' ? 'border-black bg-black text-white shadow-[4px_4px_0px_#111111]' : 'border-black/20 bg-white text-black/60 hover:border-black hover:text-black transition-all'}`}
+                >
+                  Per Question
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-black uppercase tracking-widest text-black mb-3">
+                {timerMode === 'overall' ? 'Total Minutes' : 'Seconds Per Question'}
+              </label>
+              <div className="flex items-center gap-4">
+                <input 
+                  type="range" 
+                  min={timerMode === 'overall' ? 5 : 15} 
+                  max={timerMode === 'overall' ? 120 : 120} 
+                  step={timerMode === 'overall' ? 5 : 15}
+                  value={timerValue} 
+                  onChange={(e) => setTimerValue(parseInt(e.target.value))}
+                  className="flex-1 accent-black cursor-pointer"
+                />
+                <div className="w-16 text-center font-black text-2xl font-mono">{timerValue}</div>
+              </div>
+            </div>
+          </div>
+
+          <button onClick={startGame} className="w-full py-4 bg-[#d1ff4d] border-4 border-black font-black text-lg uppercase tracking-widest shadow-[4px_4px_0px_#111111] hover:shadow-none hover:translate-y-1 hover:translate-x-1 transition-all">
+            START EXAM
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
 
   const timerColor = timeLeft > 15 ? 'text-black' : timeLeft > 5 ? 'text-[#eab308]' : 'text-[#ef4444]';
 
@@ -343,7 +419,7 @@ export default function QuizPlayPage() {
         </Link>
         <div className={`flex items-center gap-2 bg-white border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none px-4 py-2 ${timerColor}`}>
           <Clock size={16} strokeWidth={3} />
-          <span className="text-sm font-bold font-mono">{timeLeft}s</span>
+          <span className="text-sm font-bold font-mono">{timerMode === 'overall' ? `${Math.floor(timeLeft / 60)}:${(timeLeft % 60).toString().padStart(2, '0')}` : `${timeLeft}s`}</span>
         </div>
         <span className="text-xs font-bold font-mono text-black/60 bg-black/5 border border-black/10 px-2 py-1">{isAdaptive ? questionsAnsweredCount + (answered ? 0 : 1) : currentQ + 1}/{isAdaptive ? Math.min(10, questions.length) : questions.length}</span>
       </div>

@@ -24,7 +24,7 @@ export default function PracticePage() {
 
   useEffect(() => {
     async function load() {
-      const { data } = await supabase.from('quizzes').select('company, category').eq('status', 'active');
+      const { data } = await supabase.from('questions').select('company, category').eq('status', 'active');
       
       if (data) {
         const groups: Record<string, CompanyGroup> = {};
@@ -85,17 +85,17 @@ export default function PracticePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((company, i) => (
             <motion.div key={company.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05 }} whileHover={{ y: -4 }}>
-              <Link href={`/quiz?company=${company.name}`} className="block bg-white border-2 border-black p-6 h-full group shadow-[4px_4px_0px_#111111] hover:shadow-[6px_6px_0px_#111111] transition-all text-black">
+              <Link href={`/practice/${company.name.toLowerCase()}`} className="block bg-white border-2 border-black p-6 h-full group shadow-[4px_4px_0px_#111111] hover:shadow-[6px_6px_0px_#111111] transition-all text-black">
                 <div className="flex items-start justify-between mb-4">
                   <div className="w-12 h-12 rounded-none flex items-center justify-center text-3xl font-display bg-black text-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#ffffff]">
                     {company.name[0]?.toUpperCase() || 'C'}
                   </div>
                   <ChevronRight size={20} strokeWidth={3} className="text-black/40 group-hover:text-black group-hover:translate-x-1 transition-all" />
                 </div>
-                <h3 className="font-bold text-lg font-display mb-1">{company.name}</h3>
-                <p className="text-xs font-mono font-bold text-black/60 mb-6 line-clamp-2">Practice {company.count} past papers and mock tests for {company.name}.</p>
+                <h3 className="font-bold text-lg font-display mb-1 capitalize">{company.name}</h3>
+                <p className="text-xs font-mono font-bold text-black/60 mb-6 line-clamp-2">Practice {company.count} questions for {company.name}.</p>
                 <div className="flex items-center gap-3 text-[10px] font-bold text-black">
-                  <div className="flex items-center gap-1 bg-[#ffda4d] px-2 py-1 border border-black shadow-[1px_1px_0px_#111111]"><FileText size={11} strokeWidth={3} /><span>{company.count} quizzes</span></div>
+                  <div className="flex items-center gap-1 bg-[#ffda4d] px-2 py-1 border border-black shadow-[1px_1px_0px_#111111]"><FileText size={11} strokeWidth={3} /><span>{company.count} questions</span></div>
                   <div className="flex items-center gap-1 bg-[#b68cf2] px-2 py-1 border border-black shadow-[1px_1px_0px_#111111]"><BookOpen size={11} strokeWidth={3} /><span>{company.categories.length} categories</span></div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 mt-4">
