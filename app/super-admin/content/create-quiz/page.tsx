@@ -45,6 +45,7 @@ export default function CreateLiveQuizPage() {
   
   const [quizTitle, setQuizTitle] = useState('');
   const [quizCompany, setQuizCompany] = useState('TCS');
+  const [quizCategory, setQuizCategory] = useState('aptitude');
 
   const processFile = useCallback(async (file: File) => {
     if (!user) return;
@@ -147,6 +148,8 @@ export default function CreateLiveQuizPage() {
     // 1. Insert into questions table
     const questionsToInsert = selectedQs.map(eq => ({
       ...eq.question_data,
+      category: quizCategory, // Use the selected category
+      company: quizCompany,   // Use the selected company
       status: 'active' as const,
       created_by: user.id,
     }));
@@ -162,8 +165,8 @@ export default function CreateLiveQuizPage() {
     // 2. Create the Quiz
     const { data: quiz, error: quizError } = await supabase.from('quizzes').insert({
       title: quizTitle,
-      description: 'An AI-generated adaptive live quiz.',
-      category: 'adaptive_quiz', // special category for adaptive logic
+      description: `AI-generated quiz for ${quizCompany} ${quizCategory}.`,
+      category: quizCategory, 
       company: quizCompany,
       difficulty: 'medium',
       duration: selectedQs.length * 2, // 2 mins per question avg
@@ -274,7 +277,18 @@ export default function CreateLiveQuizPage() {
               <div className="relative">
                 <label className="block text-[10px] font-black text-black uppercase tracking-widest mb-2 font-mono">Target Company / Exam</label>
                 <input type="text" value={quizCompany} onChange={e => setQuizCompany(e.target.value)}
+                  placeholder="e.g. Google, Amazon, TCS"
                   className="w-full bg-white border-2 border-black rounded-none px-4 py-3 text-sm font-black text-black outline-none focus:shadow-[4px_4px_0px_#111111] transition-all" />
+              </div>
+              <div className="relative">
+                <label className="block text-[10px] font-black text-black uppercase tracking-widest mb-2 font-mono">Quiz Category</label>
+                <select value={quizCategory} onChange={e => setQuizCategory(e.target.value)}
+                  className="w-full bg-white border-2 border-black rounded-none px-4 py-3 text-sm font-black text-black outline-none focus:shadow-[4px_4px_0px_#111111] transition-all appearance-none cursor-pointer">
+                  <option value="aptitude">Aptitude</option>
+                  <option value="reasoning">Logical Reasoning</option>
+                  <option value="verbal">Verbal Ability</option>
+                  <option value="coding">Technical / Coding</option>
+                </select>
               </div>
             </div>
 
