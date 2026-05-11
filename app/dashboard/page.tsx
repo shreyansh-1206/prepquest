@@ -5,6 +5,7 @@ import WelcomeBanner from '@/components/dashboard/WelcomeBanner';
 import StatsBar from '@/components/dashboard/StatsBar';
 import QuickActions from '@/components/dashboard/QuickActions';
 import ActivityHeatmap from '@/components/dashboard/ActivityHeatmap';
+import SkillRadar from '@/components/dashboard/SkillRadar';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import { motion } from 'framer-motion';
@@ -86,33 +87,7 @@ export default function DashboardPage() {
         <div className="lg:col-span-2 space-y-8">
           <QuickActions />
           
-          <div className="bg-white border-4 border-black p-8 shadow-[10px_10px_0px_#111111]">
-            <div className="flex items-center justify-between mb-8 border-b-4 border-black pb-4">
-              <div className="flex items-center gap-3 text-black">
-                <Trophy size={24} strokeWidth={4} />
-                <h2 className="text-sm font-black uppercase tracking-widest">Skill Mastery</h2>
-              </div>
-              <Link href="/skill-tree" className="bg-black text-white px-3 py-1 text-[9px] font-black uppercase tracking-widest shadow-[3px_3px_0px_var(--primary)]">OPEN TREE</Link>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[
-                { name: 'JavaScript', level: 4, icon: '📜', color: 'bg-[#d1ff4d]' },
-                { name: 'React', level: 3, icon: '⚛️', color: 'bg-[#b68cf2]' },
-                { name: 'Node.js', level: 2, icon: '🟢', color: 'bg-[#68764a] text-white' },
-                { name: 'Database', level: 1, icon: '💾', color: 'bg-white' },
-              ].map((skill) => (
-                <div key={skill.name} className={`p-5 ${skill.color} border-4 border-black shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all cursor-pointer`}>
-                  <div className="text-3xl mb-3">{skill.icon}</div>
-                  <div className="text-xs font-black mb-2 uppercase tracking-tighter text-black">{skill.name}</div>
-                  <div className="flex gap-1.5 h-2">
-                    {[1, 2, 3, 4, 5].map((lvl) => (
-                      <div key={lvl} className={`flex-1 border-2 border-black ${lvl <= skill.level ? 'bg-black' : 'bg-white/30'}`} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <SkillRadar />
         </div>
 
         {/* Right Column: Recent Activity & Battle Arena */}

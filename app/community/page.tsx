@@ -1,27 +1,105 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import AppShell from '@/components/layout/AppShell';
-import { MessageSquare, ThumbsUp, MessageCircle, Share2, Users, Plus, Pin, Send } from 'lucide-react';
+import { MessageSquare, ThumbsUp, MessageCircle, Share2, Users, Pin, Send, Loader2 } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { useUser } from '@/lib/context/UserContext';
+import { formatDistanceToNow } from 'date-fns';
 
 const channels = [
-  { id: 'general', name: 'General', icon: '#', members: 3241, unread: 5 },
-  { id: 'aptitude', name: 'Aptitude Help', icon: '🧮', members: 1820, unread: 2 },
-  { id: 'coding', name: 'Coding Doubts', icon: '💻', members: 2150, unread: 0 },
-  { id: 'placements', name: 'Placement Updates', icon: '🏢', members: 4200, unread: 12 },
-  { id: 'resources', name: 'Resources', icon: '📚', members: 2800, unread: 0 },
-];
-
-const posts = [
-  { id: 'p1', author: 'Priya Sharma', avatar: '👩‍💻', level: 14, time: '2h ago', content: 'Just cracked the Amazon Titan boss battle on my 4th attempt! The trick is to focus on time complexity questions first. Happy to help anyone stuck on it! 🎉', likes: 42, comments: 8, channel: 'general' },
-  { id: 'p2', author: 'Arjun Patel', avatar: '👨‍🎓', level: 13, time: '4h ago', content: 'Can anyone explain the approach for solving "Find the next number in series: 2, 6, 12, 20, 30..." — I keep getting it wrong in TCS mock tests.', likes: 15, comments: 12, channel: 'aptitude' },
-  { id: 'p3', author: 'Sneha Reddy', avatar: '🧑‍🔬', level: 12, time: '6h ago', content: '📢 TCS NQT 2026 dates announced — registrations open from May 15. Start prepping now! Link in resources channel.', likes: 87, comments: 23, pinned: true, channel: 'placements' },
-  { id: 'p4', author: 'Rahul Kumar', avatar: '🧑‍💻', level: 8, time: '1d ago', content: 'Sharing my study plan for Infosys — 2 hours daily split between aptitude (45min), reasoning (45min), and verbal (30min). Went from Level 3 to Level 8 in 2 months!', likes: 63, comments: 15, channel: 'general' },
+  { id: 'general', name: 'General', icon: '#', unread: 0 },
+  { id: 'aptitude', name: 'Aptitude Help', icon: '🧮', unread: 0 },
+  { id: 'coding', name: 'Coding Doubts', icon: '💻', unread: 0 },
+  { id: 'placements', name: 'Placement Updates', icon: '🏢', unread: 0 },
+  { id: 'resources', name: 'Resources', icon: '📚', unread: 0 },
 ];
 
 export default function CommunityPage() {
   const [activeChannel, setActiveChannel] = useState('general');
+  const [posts, setPosts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [newPostContent, setNewPostContent] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
+
+  const { user } = useUser();
+  const supabase = createClient();
+
+  useEffect(() => {
+    fetchPosts();
+  }, [activeChannel]);
+
+  const fetchPosts = async () => {
+    setLoading(true);
+    const { data: fetchedPosts, error } = await supabase
+      .from('community_posts')
+      .select('*, author:profiles(id, full_name, avatar_url, level)')
+      .eq('channel', activeChannel)
+      .order('pinned', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (!error && fetchedPosts) {
+      setPosts(fetchedPosts);
+    }
+
+    if (user) {
+      const { data: likes } = await supabase
+        .from('community_likes')
+        .select('post_id')
+        .eq('user_id', user.id);
+      if (likes) {
+        setUserLikes(new Set(likes.map(l => l.post_id)));
+      }
+    }
+    setLoading(false);
+  };
+
+  const handlePost = async () => {
+    if (!newPostContent.trim() || !user) return;
+    setIsSubmitting(true);
+    
+    const { data, error } = await supabase
+      .from('community_posts')
+      .insert({
+        author_id: user.id,
+        content: newPostContent.trim(),
+        channel: activeChannel,
+      })
+      .select('*, author:profiles(id, full_name, avatar_url, level)')
+      .single();
+
+    if (!error && data) {
+      setPosts(prev => [data, ...prev]);
+      setNewPostContent('');
+    }
+    setIsSubmitting(false);
+  };
+
+  const toggleLike = async (postId: string) => {
+    if (!user) return;
+    const isLiked = userLikes.has(postId);
+
+    // Optimistic UI update
+    setPosts(prev => prev.map(p => {
+      if (p.id === postId) {
+        return { ...p, likes_count: p.likes_count + (isLiked ? -1 : 1) };
+      }
+      return p;
+    }));
+    setUserLikes(prev => {
+      const newSet = new Set(prev);
+      isLiked ? newSet.delete(postId) : newSet.add(postId);
+      return newSet;
+    });
+
+    if (isLiked) {
+      await supabase.from('community_likes').delete().match({ post_id: postId, user_id: user.id });
+    } else {
+      await supabase.from('community_likes').insert({ post_id: postId, user_id: user.id });
+    }
+  };
 
   return (
     <AppShell>
@@ -67,50 +145,72 @@ export default function CommunityPage() {
               <div className="flex gap-4">
                 <div className="w-12 h-12 bg-black border-2 border-black shadow-[2px_2px_0px_var(--primary)] flex items-center justify-center text-xl flex-shrink-0">🚀</div>
                 <div className="flex-1 relative">
-                  <input type="text" placeholder="Share something with the community..."
-                    className="w-full h-12 bg-white border-2 border-black rounded-none px-4 py-2 text-sm font-bold text-black placeholder:text-black/20 focus:outline-none focus:shadow-[2px_2px_0px_#111111] transition-all" />
+                  <input type="text" 
+                    value={newPostContent}
+                    onChange={(e) => setNewPostContent(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handlePost()}
+                    placeholder={`Share something in #${activeChannel}...`}
+                    disabled={isSubmitting}
+                    className="w-full h-12 bg-white border-2 border-black rounded-none px-4 py-2 text-sm font-bold text-black placeholder:text-black/20 focus:outline-none focus:shadow-[2px_2px_0px_#111111] transition-all disabled:opacity-50" 
+                  />
                 </div>
-                <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                  className="h-12 px-6 bg-black text-[var(--primary)] border-2 border-black rounded-none text-sm font-bold flex items-center gap-2 shadow-[2px_2px_0px_#ffffff] hover:shadow-[1px_1px_0px_#ffffff] transition-all">
-                  <Send size={16} strokeWidth={3} /> <span className="hidden sm:inline">Post</span>
+                <motion.button 
+                  onClick={handlePost}
+                  disabled={isSubmitting || !newPostContent.trim()}
+                  whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                  className="h-12 px-6 bg-black text-[var(--primary)] border-2 border-black rounded-none text-sm font-bold flex items-center gap-2 shadow-[2px_2px_0px_#ffffff] hover:shadow-[1px_1px_0px_#ffffff] transition-all disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-[2px_2px_0px_#ffffff]">
+                  {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} strokeWidth={3} />}
+                  <span className="hidden sm:inline">Post</span>
                 </motion.button>
               </div>
             </motion.div>
 
             {/* Posts */}
-            {posts.map((post, i) => (
-              <motion.div key={post.id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.05 }}
-                className={`bg-white border-2 border-black p-6 shadow-[4px_4px_0px_#111111] relative overflow-hidden ${post.pinned ? 'border-l-8 border-l-[#ffda4d]' : ''}`}>
-                {post.pinned && (
-                  <div className="flex items-center gap-1 text-[9px] font-black text-black bg-[#ffda4d] px-2 py-0.5 border-b-2 border-r-2 border-black absolute top-0 left-0 uppercase tracking-widest"><Pin size={9} strokeWidth={3} /> Pinned</div>
-                )}
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-black border-2 border-black shadow-[2px_2px_0px_#ffffff] flex items-center justify-center text-2xl flex-shrink-0">{post.avatar}</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
-                      <span className="text-base font-display font-bold text-black">{post.author}</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[9px] bg-[var(--primary)] text-black px-2 py-0.5 border-2 border-black font-black shadow-[1px_1px_0px_#111111]">LV.{post.level}</span>
-                        <span className="text-[10px] font-bold font-mono text-black/40">{post.time}</span>
+            {loading ? (
+              <div className="flex justify-center p-10"><Loader2 className="animate-spin text-black" size={32} /></div>
+            ) : posts.length === 0 ? (
+              <div className="bg-white border-2 border-dashed border-black/20 p-10 text-center">
+                <p className="text-black/40 font-mono font-bold text-sm uppercase">No posts in this channel yet. Be the first!</p>
+              </div>
+            ) : (
+              posts.map((post, i) => (
+                <motion.div key={post.id} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                  className={`bg-white border-2 border-black p-6 shadow-[4px_4px_0px_#111111] relative overflow-hidden ${post.pinned ? 'border-l-8 border-l-[#ffda4d]' : ''}`}>
+                  {post.pinned && (
+                    <div className="flex items-center gap-1 text-[9px] font-black text-black bg-[#ffda4d] px-2 py-0.5 border-b-2 border-r-2 border-black absolute top-0 left-0 uppercase tracking-widest"><Pin size={9} strokeWidth={3} /> Pinned</div>
+                  )}
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 bg-black border-2 border-black shadow-[2px_2px_0px_#ffffff] flex items-center justify-center text-2xl flex-shrink-0">
+                      {post.author?.avatar_url ? <img src={post.author.avatar_url} alt="avatar" className="w-full h-full object-cover" /> : '🧑‍💻'}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
+                        <span className="text-base font-display font-bold text-black">{post.author?.full_name || 'Anonymous User'}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[9px] bg-[var(--primary)] text-black px-2 py-0.5 border-2 border-black font-black shadow-[1px_1px_0px_#111111]">LV.{post.author?.level || 1}</span>
+                          <span className="text-[10px] font-bold font-mono text-black/40">{formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}</span>
+                        </div>
+                      </div>
+                      <p className="text-sm font-bold text-black leading-relaxed mb-4">{post.content}</p>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <button 
+                          onClick={() => toggleLike(post.id)}
+                          className={`flex items-center gap-2 text-[11px] font-bold text-black group px-2 py-1 border border-transparent hover:border-black transition-all ${userLikes.has(post.id) ? 'bg-[#ff6b6b] border-black shadow-[2px_2px_0px_#111111]' : 'hover:bg-[#ff6b6b]'}`}>
+                          <ThumbsUp size={14} strokeWidth={3} className={`group-hover:rotate-12 ${userLikes.has(post.id) ? 'fill-black' : ''}`} /> {post.likes_count}
+                        </button>
+                        <button className="flex items-center gap-2 text-[11px] font-bold text-black group hover:bg-[#b68cf2] px-2 py-1 border border-transparent hover:border-black transition-all">
+                          <MessageCircle size={14} strokeWidth={3} className="group-hover:scale-110" /> {post.comments_count}
+                        </button>
+                        <button className="flex items-center gap-2 text-[11px] font-bold text-black group hover:bg-[var(--primary)] px-2 py-1 border border-transparent hover:border-black transition-all">
+                          <Share2 size={14} strokeWidth={3} className="group-hover:-translate-y-0.5" /> Share
+                        </button>
                       </div>
                     </div>
-                    <p className="text-sm font-bold text-black leading-relaxed mb-4">{post.content}</p>
-                    <div className="flex flex-wrap items-center gap-4">
-                      <button className="flex items-center gap-2 text-[11px] font-bold text-black group hover:bg-[#ff6b6b] px-2 py-1 border border-transparent hover:border-black transition-all">
-                        <ThumbsUp size={14} strokeWidth={3} className="group-hover:rotate-12" /> {post.likes}
-                      </button>
-                      <button className="flex items-center gap-2 text-[11px] font-bold text-black group hover:bg-[#b68cf2] px-2 py-1 border border-transparent hover:border-black transition-all">
-                        <MessageCircle size={14} strokeWidth={3} className="group-hover:scale-110" /> {post.comments}
-                      </button>
-                      <button className="flex items-center gap-2 text-[11px] font-bold text-black group hover:bg-[var(--primary)] px-2 py-1 border border-transparent hover:border-black transition-all">
-                        <Share2 size={14} strokeWidth={3} className="group-hover:-translate-y-0.5" /> Share
-                      </button>
-                    </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              ))
+            )}
           </div>
         </div>
       </div>

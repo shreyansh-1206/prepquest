@@ -7,10 +7,15 @@ import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import { Crosshair } from 'lucide-react';
 
-const CATEGORIES = ['aptitude', 'coding', 'reasoning', 'verbal', 'technical'];
+const CATEGORIES = ['aptitude', 'reasoning', 'verbal', 'coding', 'technical'];
 
 export default function SkillRadar() {
-  const [data, setData] = useState(CATEGORIES.map(c => ({ subject: c, score: 0 })));
+  const [data, setData] = useState([
+    { subject: 'Quant', score: 0 },
+    { subject: 'Logical', score: 0 },
+    { subject: 'Verbal', score: 0 },
+    { subject: 'Technical', score: 0 },
+  ]);
   const [loading, setLoading] = useState(true);
   const { user } = useUser();
   const supabase = createClient();
@@ -41,21 +46,33 @@ export default function SkillRadar() {
       const qCatMap: Record<string, string> = {};
       (questions ?? []).forEach(q => { qCatMap[q.id] = q.category; });
 
-      const catStats: Record<string, { correct: number; total: number }> = {};
-      CATEGORIES.forEach(c => { catStats[c] = { correct: 0, total: 0 }; });
+      const catStats: Record<string, { correct: number; total: number }> = {
+        'Quant': { correct: 0, total: 0 },
+        'Logical': { correct: 0, total: 0 },
+        'Verbal': { correct: 0, total: 0 },
+        'Technical': { correct: 0, total: 0 },
+      };
 
       allAnswers.forEach(ans => {
-        const cat = qCatMap[ans.question_id];
-        if (cat && catStats[cat]) {
-          catStats[cat].total++;
-          if (ans.is_correct) catStats[cat].correct++;
+        const cat = qCatMap[ans.question_id]?.toLowerCase() || '';
+        let mappedCat = '';
+        if (cat.includes('aptitude') || cat.includes('quant')) mappedCat = 'Quant';
+        else if (cat.includes('reasoning') || cat.includes('logic')) mappedCat = 'Logical';
+        else if (cat.includes('verbal')) mappedCat = 'Verbal';
+        else if (cat.includes('coding') || cat.includes('technical')) mappedCat = 'Technical';
+
+        if (mappedCat) {
+          catStats[mappedCat].total++;
+          if (ans.is_correct) catStats[mappedCat].correct++;
         }
       });
 
-      setData(CATEGORIES.map(c => ({
-        subject: c.charAt(0).toUpperCase() + c.slice(1),
-        score: catStats[c].total > 0 ? Math.round((catStats[c].correct / catStats[c].total) * 100) : 0,
-      })));
+      setData([
+        { subject: 'Quant', score: catStats['Quant'].total > 0 ? Math.round((catStats['Quant'].correct / catStats['Quant'].total) * 100) : 0 },
+        { subject: 'Logical', score: catStats['Logical'].total > 0 ? Math.round((catStats['Logical'].correct / catStats['Logical'].total) * 100) : 0 },
+        { subject: 'Verbal', score: catStats['Verbal'].total > 0 ? Math.round((catStats['Verbal'].correct / catStats['Verbal'].total) * 100) : 0 },
+        { subject: 'Technical', score: catStats['Technical'].total > 0 ? Math.round((catStats['Technical'].correct / catStats['Technical'].total) * 100) : 0 },
+      ]);
       setLoading(false);
     }
     fetchData();
