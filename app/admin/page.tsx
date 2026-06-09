@@ -22,11 +22,10 @@ export default function AdminDashboardPage() {
 
   // Basic category mock until enough real data flows for avgScore
   const categoryPerformance = [
-    { category: 'Aptitude', avgScore: 72, color: '#d1ff4d' },
-    { category: 'Coding', avgScore: 58, color: '#b68cf2' },
-    { category: 'Reasoning', avgScore: 75, color: '#ffda4d' },
-    { category: 'Verbal', avgScore: 81, color: '#ff6b6b' },
-    { category: 'Technical', avgScore: 55, color: '#06b6d4' },
+    { category: 'Reading Comprehension', avgScore: 72, color: '#d1ff4d' },
+    { category: 'Sentence Correction', avgScore: 58, color: '#b68cf2' },
+    { category: 'Vocabulary', avgScore: 75, color: '#ffda4d' },
+    { category: 'Grammar', avgScore: 81, color: '#ff6b6b' },
   ];
 
   // Basic company mock

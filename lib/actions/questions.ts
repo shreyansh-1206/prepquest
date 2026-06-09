@@ -17,7 +17,7 @@ export async function createQuestion(data: Partial<QuestionInsert>) {
     correct_answer: data.correct_answer ?? 0,
     explanation: data.explanation ?? '',
     difficulty: data.difficulty ?? 'medium',
-    category: data.category ?? 'aptitude',
+    category: data.category ?? 'reading comprehension',
     company: data.company ?? 'general',
     xp_reward: data.xp_reward ?? 15,
     coin_reward: data.coin_reward ?? 5,

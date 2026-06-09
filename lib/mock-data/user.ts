@@ -37,7 +37,7 @@ export const mockUser: UserProfile = {
   totalCorrect: 389,
   joinDate: '2025-12-15',
   selectedCompanies: ['amazon', 'tcs', 'infosys', 'google', 'wipro'],
-  selectedPrepTypes: ['aptitude', 'coding', 'reasoning', 'verbal'],
+  selectedPrepTypes: ['reading comprehension', 'sentence correction', 'vocabulary', 'grammar'],
   dailyGoalMinutes: 30,
   targetDate: '2026-06-30',
   onboardingComplete: true,

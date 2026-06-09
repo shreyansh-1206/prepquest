@@ -318,9 +318,10 @@ export default function UploadPage() {
                           </select>
                           <select value={eq.question_data.category} onChange={e => updateQuestion(eq.id, 'category', e.target.value)}
                             className="p-3 bg-white border-4 border-black text-[10px] font-black uppercase focus:outline-none">
-                            <option value="aptitude">Aptitude</option><option value="coding">Coding</option>
-                            <option value="reasoning">Reasoning</option><option value="verbal">Verbal</option>
-                            <option value="technical">Technical</option>
+                            <option value="reading comprehension">Reading Comprehension</option>
+                            <option value="sentence correction">Sentence Correction</option>
+                            <option value="vocabulary">Vocabulary</option>
+                            <option value="grammar">Grammar</option>
                           </select>
                           <select value={eq.question_data.company} onChange={e => updateQuestion(eq.id, 'company', e.target.value)}
                             className="p-3 bg-white border-4 border-black text-[10px] font-black uppercase focus:outline-none">

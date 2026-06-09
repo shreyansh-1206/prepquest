@@ -54,11 +54,10 @@ export const engagementFunnel = [
 
 // ---- Category Analytics ----
 export const categoryPerformance = [
-  { category: 'Aptitude', avgScore: 72, totalAttempts: 48200, passRate: 68, color: '#8b5cf6' },
-  { category: 'Coding', avgScore: 58, totalAttempts: 31400, passRate: 52, color: '#06b6d4' },
-  { category: 'Reasoning', avgScore: 75, totalAttempts: 42100, passRate: 71, color: '#10b981' },
-  { category: 'Verbal', avgScore: 81, totalAttempts: 35600, passRate: 78, color: '#f59e0b' },
-  { category: 'Technical', avgScore: 55, totalAttempts: 27000, passRate: 48, color: '#f43f5e' },
+  { category: 'Reading Comprehension', avgScore: 72, totalAttempts: 48200, passRate: 68, color: '#8b5cf6' },
+  { category: 'Sentence Correction', avgScore: 58, totalAttempts: 31400, passRate: 52, color: '#06b6d4' },
+  { category: 'Vocabulary', avgScore: 75, totalAttempts: 42100, passRate: 71, color: '#10b981' },
+  { category: 'Grammar', avgScore: 81, totalAttempts: 35600, passRate: 78, color: '#f59e0b' },
 ];
 
 // ---- Company Prep Insights ----
@@ -86,14 +85,14 @@ export interface AdminQuestion {
 }
 
 export const adminQuestions: AdminQuestion[] = [
-  { id: 'aq1', text: 'If the sum of two numbers is 15 and their difference is 3...', category: 'aptitude', difficulty: 'easy', company: 'TCS', avgScore: 78, attempts: 3420, status: 'active', createdAt: '2026-01-15', author: 'Admin' },
-  { id: 'aq2', text: 'Find the next number in the series: 2, 6, 12, 20...', category: 'reasoning', difficulty: 'medium', company: 'Infosys', avgScore: 62, attempts: 2810, status: 'active', createdAt: '2026-01-20', author: 'Admin' },
-  { id: 'aq3', text: 'Implement a function to reverse a linked list...', category: 'coding', difficulty: 'hard', company: 'Amazon', avgScore: 45, attempts: 1520, status: 'active', createdAt: '2026-02-05', author: 'Admin' },
-  { id: 'aq4', text: 'Choose the correct synonym for "Ephemeral"...', category: 'verbal', difficulty: 'easy', company: 'General', avgScore: 85, attempts: 4100, status: 'active', createdAt: '2026-02-10', author: 'Admin' },
-  { id: 'aq5', text: 'What is the time complexity of merge sort?', category: 'coding', difficulty: 'medium', company: 'Google', avgScore: 58, attempts: 2200, status: 'draft', createdAt: '2026-03-01', author: 'Admin' },
-  { id: 'aq6', text: 'A train 150m long passes a pole in 15 seconds...', category: 'aptitude', difficulty: 'medium', company: 'TCS', avgScore: 66, attempts: 3800, status: 'active', createdAt: '2026-03-10', author: 'Admin' },
-  { id: 'aq7', text: 'Find the odd one out: Lion, Tiger, Elephant...', category: 'reasoning', difficulty: 'easy', company: 'Wipro', avgScore: 88, attempts: 5200, status: 'archived', createdAt: '2025-12-20', author: 'Admin' },
-  { id: 'aq8', text: 'Design a URL shortener system...', category: 'coding', difficulty: 'hard', company: 'Google', avgScore: 32, attempts: 890, status: 'draft', createdAt: '2026-04-01', author: 'Admin' },
+  { id: 'aq1', text: 'Choose the correct option: "Neither the teacher nor the students ______ present."', category: 'grammar', difficulty: 'easy', company: 'TCS', avgScore: 78, attempts: 3420, status: 'active', createdAt: '2026-01-15', author: 'Admin' },
+  { id: 'aq2', text: 'Identify the sentence correction that improves the sentence structure.', category: 'sentence correction', difficulty: 'medium', company: 'Infosys', avgScore: 62, attempts: 2810, status: 'active', createdAt: '2026-01-20', author: 'Admin' },
+  { id: 'aq3', text: 'Read the passage and select the author\'s primary thesis.', category: 'reading comprehension', difficulty: 'hard', company: 'Amazon', avgScore: 45, attempts: 1520, status: 'active', createdAt: '2026-02-05', author: 'Admin' },
+  { id: 'aq4', text: 'Choose the correct synonym for "Ephemeral"...', category: 'vocabulary', difficulty: 'easy', company: 'General', avgScore: 85, attempts: 4100, status: 'active', createdAt: '2026-02-10', author: 'Admin' },
+  { id: 'aq5', text: 'Select the appropriate conjunction to fill the blank.', category: 'grammar', difficulty: 'medium', company: 'Google', avgScore: 58, attempts: 2200, status: 'draft', createdAt: '2026-03-01', author: 'Admin' },
+  { id: 'aq6', text: 'Choose the sentence with correct subject-verb agreement.', category: 'grammar', difficulty: 'medium', company: 'TCS', avgScore: 66, attempts: 3800, status: 'active', createdAt: '2026-03-10', author: 'Admin' },
+  { id: 'aq7', text: 'Match the vocabulary words with their antonyms.', category: 'vocabulary', difficulty: 'easy', company: 'Wipro', avgScore: 88, attempts: 5200, status: 'archived', createdAt: '2025-12-20', author: 'Admin' },
+  { id: 'aq8', text: 'Analyze the argument in the passage and identify the logical flaw.', category: 'reading comprehension', difficulty: 'hard', company: 'Google', avgScore: 32, attempts: 890, status: 'draft', createdAt: '2026-04-01', author: 'Admin' },
 ];
 
 // ---- Admin Users ----
@@ -155,21 +154,21 @@ export interface AppNotification {
 export const notifications: AppNotification[] = [
   { id: 'n1', title: 'New Achievement!', message: 'You unlocked "Quiz Master" badge', type: 'success', read: false, time: '2 min ago', icon: '🏆' },
   { id: 'n2', title: 'Streak Milestone', message: 'You hit a 12-day streak! +50 bonus XP', type: 'success', read: false, time: '1 hour ago', icon: '🔥' },
-  { id: 'n3', title: 'New TCS Papers', message: '3 new TCS 2026 papers just added', type: 'info', read: false, time: '3 hours ago', icon: '📄' },
-  { id: 'n4', title: 'Friend Challenge', message: 'Priya challenged you to a quiz duel!', type: 'info', read: true, time: '5 hours ago', icon: '⚔️' },
-  { id: 'n5', title: 'Weak Area Alert', message: 'Your Probability score dropped below 40%', type: 'warning', read: true, time: '1 day ago', icon: '⚠️' },
+  { id: 'n3', title: 'New TCS Papers', message: '3 new TCS 2026 verbal papers just added', type: 'info', read: false, time: '3 hours ago', icon: '📄' },
+  { id: 'n4', title: 'Friend Challenge', message: 'Priya challenged you to a verbal duel!', type: 'info', read: true, time: '5 hours ago', icon: '⚔️' },
+  { id: 'n5', title: 'Weak Area Alert', message: 'Your Grammar score dropped below 40%', type: 'warning', read: true, time: '1 day ago', icon: '⚠️' },
   { id: 'n6', title: 'Weekly Report', message: 'Your weekly prep summary is ready', type: 'info', read: true, time: '2 days ago', icon: '📊' },
 ];
 
 // ---- System Activity Log ----
 export const activityLog = [
-  { time: '10:42 AM', user: 'Admin One', action: 'Added 5 new questions to TCS bank', type: 'content' },
+  { time: '10:42 AM', user: 'Admin One', action: 'Added 5 new questions to TCS verbal bank', type: 'content' },
   { time: '10:15 AM', user: 'System', action: 'Daily quiz rotation completed', type: 'system' },
   { time: '09:30 AM', user: 'Super Admin', action: 'Updated subscription pricing', type: 'config' },
   { time: '09:00 AM', user: 'System', action: 'Server health check passed', type: 'system' },
   { time: '08:45 AM', user: 'Admin Two', action: 'Moderated 3 community posts', type: 'moderation' },
   { time: '08:30 AM', user: 'System', action: 'Backup completed successfully', type: 'system' },
-  { time: '08:00 AM', user: 'Admin One', action: 'Created new quiz: "Infosys DSE 2026"', type: 'content' },
+  { time: '08:00 AM', user: 'Admin One', action: 'Created new verbal quiz: "Infosys NQT 2026"', type: 'content' },
 ];
 
 // ---- Role Permissions ----

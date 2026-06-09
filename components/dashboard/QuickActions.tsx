@@ -6,9 +6,9 @@ import Link from 'next/link';
 import { BookOpen, Zap, Swords, Map, TreePine, Gift, ArrowRight, Bot } from 'lucide-react';
 
 const actions = [
-  { label: 'Continue Practice', description: 'Amazon Aptitude 2025', href: '/practice', icon: BookOpen, color: '#b68cf2', text: 'black' },
+  { label: 'Continue Practice', description: 'Amazon Verbal 2025', href: '/practice', icon: BookOpen, color: '#b68cf2', text: 'black' },
   { label: 'Start Quiz', description: '5 new quizzes available', href: '/quiz', icon: Zap, color: '#d1ff4d', text: 'black' },
-  { label: 'Boss Battle', description: 'Amazon Titan awaits!', href: '/battles', icon: Swords, color: '#ff6b6b', text: 'black' },
+  { label: 'Boss Battle', description: 'TCS Verbal Guardian', href: '/battles', icon: Swords, color: '#ff6b6b', text: 'black' },
   { label: 'Journey Map', description: 'Track your progress', href: '/journey', icon: Map, color: '#ffda4d', text: 'black' },
   { label: 'AI Coach', description: 'Get personalized help', href: '/ai-coach', icon: Bot, color: '#68764a', text: 'white' },
   { label: 'Daily Spin', description: 'Free reward today!', href: '/rewards', icon: Gift, color: '#ffffff', text: 'black' },

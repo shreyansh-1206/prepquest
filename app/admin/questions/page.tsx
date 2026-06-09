@@ -27,7 +27,7 @@ type QuestionForm = {
 
 const defaultForm: QuestionForm = {
   text: '', options: ['', '', '', ''], correct_answer: 0,
-  explanation: '', difficulty: 'medium', category: 'aptitude',
+  explanation: '', difficulty: 'medium', category: 'reading comprehension',
   company: 'general', xp_reward: 25, coin_reward: 10, status: 'draft',
 };
 
@@ -177,7 +177,7 @@ export default function QuestionBankPage() {
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {[
                       { label: 'Difficulty', key: 'difficulty', opts: ['easy', 'medium', 'hard'] },
-                      { label: 'Category', key: 'category', opts: ['aptitude', 'coding', 'reasoning', 'verbal', 'technical'] },
+                      { label: 'Category', key: 'category', opts: ['reading comprehension', 'sentence correction', 'vocabulary', 'grammar'] },
                       { label: 'Company', key: 'company', opts: ['general', 'tcs', 'amazon', 'infosys', 'google'] },
                     ].map(field => (
                       <div key={field.key}>

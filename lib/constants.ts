@@ -29,10 +29,8 @@ export const DIFFICULTY_COLORS: Record<string, { bg: string, text: string, borde
 };
 
 export const PREP_TYPES = [
-  { id: 'amcat', label: 'AMCAT', icon: '📝', color: '#8b5cf6' },
-  { id: 'aptitude', label: 'Aptitude', icon: '🧮', color: '#06b6d4' },
-  { id: 'coding', label: 'Coding', icon: '💻', color: '#10b981' },
-  { id: 'reasoning', label: 'Reasoning', icon: '🧩', color: '#f59e0b' },
-  { id: 'verbal', label: 'Verbal', icon: '📖', color: '#f43f5e' },
-  { id: 'technical', label: 'Technical', icon: '⚙️', color: '#3b82f6' },
+  { id: 'reading comprehension', label: 'Reading Comprehension', icon: '📖', color: '#8b5cf6' },
+  { id: 'sentence correction', label: 'Sentence Correction', icon: '📝', color: '#06b6d4' },
+  { id: 'vocabulary', label: 'Vocabulary', icon: '✨', color: '#10b981' },
+  { id: 'grammar', label: 'Grammar', icon: '🧠', color: '#f59e0b' },
 ] as const;

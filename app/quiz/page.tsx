@@ -7,7 +7,7 @@ import { Search, BookOpen, FileText, ChevronRight, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/cn';
 
-const categories = ['All', 'Aptitude', 'Coding', 'Reasoning', 'Verbal', 'Technical'];
+const categories = ['All', 'Reading Comprehension', 'Sentence Correction', 'Vocabulary', 'Grammar'];
 
 interface CompanyGroup {
   name: string;

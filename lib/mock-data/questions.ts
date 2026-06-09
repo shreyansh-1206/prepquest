@@ -12,35 +12,136 @@ export interface Question {
 }
 
 export const questionBank: Question[] = [
-  // Aptitude - TCS
-  { id: 'q1', text: 'A train 120m long passes a platform 80m long in 20 seconds. What is the speed of the train?', options: ['36 km/hr', '40 km/hr', '32 km/hr', '28 km/hr'], correctAnswer: 0, explanation: 'Distance = 120 + 80 = 200m. Time = 20s. Speed = 200/20 = 10 m/s = 36 km/hr.', difficulty: 'easy', category: 'aptitude', company: 'tcs', xpReward: 15, coinReward: 5 },
-  { id: 'q2', text: 'If the ratio of the ages of A and B is 3:5 and the sum of their ages is 48, find B\'s age.', options: ['18', '30', '28', '20'], correctAnswer: 1, explanation: '3x + 5x = 48, so x = 6. B\'s age = 5 × 6 = 30.', difficulty: 'easy', category: 'aptitude', company: 'tcs', xpReward: 15, coinReward: 5 },
-  { id: 'q3', text: 'A man can row 6 km/hr in still water. If the river flows at 2 km/hr, it takes 3 hours to row to a place and back. How far is the place?', options: ['6 km', '8 km', '4 km', '10 km'], correctAnswer: 1, explanation: 'Upstream speed = 4, downstream speed = 8. Let distance = d. d/4 + d/8 = 3. 3d/8 = 3, d = 8 km.', difficulty: 'medium', category: 'aptitude', company: 'tcs', xpReward: 25, coinReward: 10 },
-  { id: 'q4', text: 'What is the compound interest on ₹10,000 at 10% per annum for 2 years?', options: ['₹2,100', '₹2,000', '₹1,900', '₹2,200'], correctAnswer: 0, explanation: 'CI = P(1+r/100)^n - P = 10000(1.1)^2 - 10000 = 12100 - 10000 = ₹2,100.', difficulty: 'easy', category: 'aptitude', company: 'tcs', xpReward: 15, coinReward: 5 },
+  // Grammar - TCS
+  { 
+    id: 'q1', 
+    text: 'Choose the correct option: "Neither the teacher nor the students ______ present at the meeting."', 
+    options: ['was', 'were', 'is', 'are'], 
+    correctAnswer: 1, 
+    explanation: 'In a subject joined by "neither... nor", the verb agrees with the closer subject ("students", which is plural), hence "were" is correct for past tense.', 
+    difficulty: 'easy', 
+    category: 'grammar', 
+    company: 'tcs', 
+    xpReward: 15, 
+    coinReward: 5 
+  },
+  { 
+    id: 'q2', 
+    text: 'Select the correct preposition: "She has been studying here ______ three years."', 
+    options: ['since', 'for', 'from', 'during'], 
+    correctAnswer: 1, 
+    explanation: '"For" is used to denote a period/duration of time, whereas "since" denotes a specific starting point in time.', 
+    difficulty: 'easy', 
+    category: 'grammar', 
+    company: 'tcs', 
+    xpReward: 15, 
+    coinReward: 5 
+  },
+  { 
+    id: 'q3', 
+    text: 'Choose the correct form of verb: "By the time the doctor arrived, the patient ______."', 
+    options: ['died', 'has died', 'had died', 'was dying'], 
+    correctAnswer: 2, 
+    explanation: 'For two past actions, the action that happened first takes the Past Perfect tense ("had died").', 
+    difficulty: 'medium', 
+    category: 'grammar', 
+    company: 'tcs', 
+    xpReward: 25, 
+    coinReward: 10 
+  },
 
-  // Reasoning - Infosys
-  { id: 'q5', text: 'Complete the series: 2, 6, 12, 20, 30, ?', options: ['42', '40', '38', '44'], correctAnswer: 0, explanation: 'Differences: 4, 6, 8, 10, 12. Next term = 30 + 12 = 42.', difficulty: 'easy', category: 'reasoning', company: 'infosys', xpReward: 15, coinReward: 5 },
-  { id: 'q6', text: 'If APPLE is coded as 50, what is MANGO coded as?', options: ['52', '56', '48', '54'], correctAnswer: 1, explanation: 'A=1,P=16,P=16,L=12,E=5 → 50. M=13,A=1,N=14,G=7,O=15 → 50+6=56 (position sum).', difficulty: 'medium', category: 'reasoning', company: 'infosys', xpReward: 25, coinReward: 10 },
-  { id: 'q7', text: 'If all roses are flowers, and some flowers are red, which is definitely true?', options: ['Some roses are red', 'All flowers are roses', 'Some roses may be red', 'No roses are red'], correctAnswer: 2, explanation: 'From the given statements, we can only conclude that some roses may be red. We cannot definitively say some roses ARE red.', difficulty: 'medium', category: 'reasoning', company: 'infosys', xpReward: 25, coinReward: 10 },
-  { id: 'q8', text: 'A clock shows 3:15. What is the angle between the hour and minute hands?', options: ['7.5°', '0°', '15°', '22.5°'], correctAnswer: 0, explanation: 'At 3:15, minute hand is at 90°. Hour hand = 90 + 15×0.5 = 97.5°. Angle = 97.5 - 90 = 7.5°.', difficulty: 'hard', category: 'reasoning', company: 'infosys', xpReward: 35, coinReward: 15 },
+  // Vocabulary - Infosys
+  { 
+    id: 'q4', 
+    text: 'Choose the synonym of "Ephemeral":', 
+    options: ['Permanent', 'Transient', 'Eternal', 'Durable'], 
+    correctAnswer: 1, 
+    explanation: '"Ephemeral" means lasting for a very short time, which matches "Transient".', 
+    difficulty: 'easy', 
+    category: 'vocabulary', 
+    company: 'infosys', 
+    xpReward: 15, 
+    coinReward: 5 
+  },
+  { 
+    id: 'q5', 
+    text: 'Choose the antonym of "Benevolent":', 
+    options: ['Kind', 'Generous', 'Malevolent', 'Charitable'], 
+    correctAnswer: 2, 
+    explanation: '"Benevolent" means well-meaning and kindly. Its antonym is "Malevolent" (wishing evil to others).', 
+    difficulty: 'easy', 
+    category: 'vocabulary', 
+    company: 'infosys', 
+    xpReward: 15, 
+    coinReward: 5 
+  },
+  { 
+    id: 'q6', 
+    text: 'What does the idiom "Spill the beans" mean?', 
+    options: ['Reveal a secret', 'Waste food', 'Work hard', 'Create a mess'], 
+    correctAnswer: 0, 
+    explanation: '"Spill the beans" means to disclose confidential information or reveal a secret prematurely.', 
+    difficulty: 'medium', 
+    category: 'vocabulary', 
+    company: 'infosys', 
+    xpReward: 25, 
+    coinReward: 10 
+  },
 
-  // Coding - Amazon
-  { id: 'q9', text: 'What is the time complexity of binary search?', options: ['O(n)', 'O(log n)', 'O(n²)', 'O(1)'], correctAnswer: 1, explanation: 'Binary search divides the search space in half each time, resulting in O(log n) complexity.', difficulty: 'easy', category: 'coding', company: 'amazon', xpReward: 15, coinReward: 5 },
-  { id: 'q10', text: 'Which data structure uses LIFO principle?', options: ['Queue', 'Stack', 'Array', 'Linked List'], correctAnswer: 1, explanation: 'Stack follows Last In First Out (LIFO) principle where the last element added is the first to be removed.', difficulty: 'easy', category: 'coding', company: 'amazon', xpReward: 15, coinReward: 5 },
-  { id: 'q11', text: 'What is the worst-case time complexity of QuickSort?', options: ['O(n log n)', 'O(n)', 'O(n²)', 'O(log n)'], correctAnswer: 2, explanation: 'QuickSort worst case occurs when the pivot is always the smallest or largest element, giving O(n²).', difficulty: 'medium', category: 'coding', company: 'amazon', xpReward: 25, coinReward: 10 },
-  { id: 'q12', text: 'In a BST, what is the in-order traversal result?', options: ['Random order', 'Sorted ascending', 'Sorted descending', 'Level order'], correctAnswer: 1, explanation: 'In-order traversal of a BST always produces elements in sorted ascending order (Left, Root, Right).', difficulty: 'medium', category: 'coding', company: 'amazon', xpReward: 25, coinReward: 10 },
+  // Sentence Correction - Amazon
+  { 
+    id: 'q7', 
+    text: 'Identify the correction for: "One of the key factor of success is hard work."', 
+    options: [
+      'One of the key factor of success are hard work.',
+      'One of the key factors of success is hard work.',
+      'One of the key factors of success are hard work.',
+      'No correction needed'
+    ], 
+    correctAnswer: 1, 
+    explanation: 'The phrase "one of the" must be followed by a plural noun ("key factors") but takes a singular verb ("is").', 
+    difficulty: 'medium', 
+    category: 'sentence correction', 
+    company: 'amazon', 
+    xpReward: 25, 
+    coinReward: 10 
+  },
+  { 
+    id: 'q8', 
+    text: 'Correct the sentence: "Although he worked hard, but he failed the exam."', 
+    options: [
+      'Although he worked hard, he failed the exam.',
+      'Although he worked hard but he failed the exam.',
+      'Although he worked hard, yet he failed the exam.',
+      'He worked hard, although he failed the exam.'
+    ], 
+    correctAnswer: 0, 
+    explanation: 'Do not use both "although" and "but" in the same sentence as they are redundant. Use a comma instead.', 
+    difficulty: 'medium', 
+    category: 'sentence correction', 
+    company: 'amazon', 
+    xpReward: 25, 
+    coinReward: 10 
+  },
 
-  // Verbal - Wipro
-  { id: 'q13', text: 'Choose the synonym of "Ephemeral":', options: ['Permanent', 'Transient', 'Eternal', 'Durable'], correctAnswer: 1, explanation: '"Ephemeral" means lasting for a very short time, i.e., transient.', difficulty: 'easy', category: 'verbal', company: 'wipro', xpReward: 15, coinReward: 5 },
-  { id: 'q14', text: 'Choose the antonym of "Benevolent":', options: ['Kind', 'Generous', 'Malevolent', 'Charitable'], correctAnswer: 2, explanation: '"Benevolent" means well-meaning and kind. Its antonym is "Malevolent" meaning having evil intent.', difficulty: 'easy', category: 'verbal', company: 'wipro', xpReward: 15, coinReward: 5 },
-  { id: 'q15', text: 'Select the correctly punctuated sentence:', options: ['Its a beautiful day, isnt it?', "It's a beautiful day, isn't it?", "Its a beautiful day, isn't it?", "It's a beautiful day isnt it?"], correctAnswer: 1, explanation: '"It\'s" is the contraction of "it is" and "isn\'t" is the contraction of "is not". Both need apostrophes.', difficulty: 'medium', category: 'verbal', company: 'wipro', xpReward: 25, coinReward: 10 },
-
-  // More questions for variety
-  { id: 'q16', text: 'A pipe can fill a tank in 6 hours. Another pipe can empty it in 8 hours. If both are opened, how long to fill the tank?', options: ['24 hours', '20 hours', '12 hours', '18 hours'], correctAnswer: 0, explanation: 'Fill rate = 1/6, Empty rate = 1/8. Net rate = 1/6 - 1/8 = 1/24. Time = 24 hours.', difficulty: 'medium', category: 'aptitude', company: 'amazon', xpReward: 25, coinReward: 10 },
-  { id: 'q17', text: 'What is the space complexity of merge sort?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], correctAnswer: 2, explanation: 'Merge sort requires O(n) additional space for the temporary arrays used during merging.', difficulty: 'medium', category: 'coding', company: 'google', xpReward: 25, coinReward: 10 },
-  { id: 'q18', text: 'Find the missing number: 1, 1, 2, 3, 5, 8, 13, ?', options: ['18', '20', '21', '16'], correctAnswer: 2, explanation: 'This is the Fibonacci sequence. Each number is the sum of the two preceding ones: 8 + 13 = 21.', difficulty: 'easy', category: 'reasoning', company: 'google', xpReward: 15, coinReward: 5 },
-  { id: 'q19', text: 'What does the "volatile" keyword mean in Java?', options: ['Variable cannot be changed', 'Variable is thread-safe', 'Variable is always read from main memory', 'Variable is stored on stack'], correctAnswer: 2, explanation: 'The volatile keyword ensures the variable is always read from and written to main memory, not cached locally by threads.', difficulty: 'hard', category: 'coding', company: 'microsoft', xpReward: 35, coinReward: 15 },
-  { id: 'q20', text: 'If 20% of a number equals 120, what is 35% of that number?', options: ['180', '200', '210', '240'], correctAnswer: 2, explanation: '20% of x = 120, so x = 600. 35% of 600 = 210.', difficulty: 'easy', category: 'aptitude', company: 'wipro', xpReward: 15, coinReward: 5 },
+  // Reading Comprehension - Google
+  { 
+    id: 'q9', 
+    text: 'Read the text and answer: "The rise of automation has sparked debates about the future of labor. While optimists argue it increases efficiency, pessimists fear widespread unemployment." What is the main idea?', 
+    options: [
+      'Automation will lead to 100% unemployment.',
+      'The impact of automation on labor is highly debated.',
+      'Automation is universally accepted as positive.',
+      'Manual labor is superior to automation.'
+    ], 
+    correctAnswer: 1, 
+    explanation: 'The text highlights both optimistic and pessimistic viewpoints, showing that the overall impact is highly debated.', 
+    difficulty: 'hard', 
+    category: 'reading comprehension', 
+    company: 'google', 
+    xpReward: 35, 
+    coinReward: 15 
+  },
 ];
 
 export interface Quiz {
@@ -59,14 +160,10 @@ export interface Quiz {
 }
 
 export const quizzes: Quiz[] = [
-  { id: 'quiz-1', title: 'TCS Aptitude Basics', category: 'aptitude', company: 'tcs', difficulty: 'easy', questionCount: 5, duration: 10, xpReward: 75, coinReward: 25, unlocked: true, bestScore: 80, attempts: 3 },
-  { id: 'quiz-2', title: 'Amazon Coding Challenge', category: 'coding', company: 'amazon', difficulty: 'medium', questionCount: 5, duration: 15, xpReward: 125, coinReward: 50, unlocked: true, bestScore: 60, attempts: 2 },
-  { id: 'quiz-3', title: 'Infosys Reasoning Round', category: 'reasoning', company: 'infosys', difficulty: 'medium', questionCount: 5, duration: 12, xpReward: 100, coinReward: 40, unlocked: true, attempts: 0 },
-  { id: 'quiz-4', title: 'Wipro Verbal Ability', category: 'verbal', company: 'wipro', difficulty: 'easy', questionCount: 5, duration: 8, xpReward: 60, coinReward: 20, unlocked: true, bestScore: 100, attempts: 1 },
-  { id: 'quiz-5', title: 'Google DSA Expert', category: 'coding', company: 'google', difficulty: 'hard', questionCount: 5, duration: 20, xpReward: 200, coinReward: 80, unlocked: true, attempts: 0 },
-  { id: 'quiz-6', title: 'Mixed Aptitude Challenge', category: 'aptitude', company: 'mixed', difficulty: 'medium', questionCount: 5, duration: 12, xpReward: 100, coinReward: 40, unlocked: false, attempts: 0 },
-  { id: 'quiz-7', title: 'Advanced Reasoning', category: 'reasoning', company: 'mixed', difficulty: 'hard', questionCount: 5, duration: 15, xpReward: 150, coinReward: 60, unlocked: false, attempts: 0 },
-  { id: 'quiz-8', title: 'Microsoft Technical', category: 'coding', company: 'microsoft', difficulty: 'hard', questionCount: 5, duration: 20, xpReward: 180, coinReward: 70, unlocked: false, attempts: 0 },
+  { id: 'quiz-1', title: 'TCS Grammar Basics', category: 'grammar', company: 'tcs', difficulty: 'easy', questionCount: 3, duration: 10, xpReward: 75, coinReward: 25, unlocked: true, bestScore: 80, attempts: 3 },
+  { id: 'quiz-2', title: 'Amazon Sentence Correction', category: 'sentence correction', company: 'amazon', difficulty: 'medium', questionCount: 2, duration: 15, xpReward: 125, coinReward: 50, unlocked: true, bestScore: 60, attempts: 2 },
+  { id: 'quiz-3', title: 'Infosys Vocabulary Duel', category: 'vocabulary', company: 'infosys', difficulty: 'medium', questionCount: 3, duration: 12, xpReward: 100, coinReward: 40, unlocked: true, attempts: 0 },
+  { id: 'quiz-4', title: 'Google Reading Prep', category: 'reading comprehension', company: 'google', difficulty: 'hard', questionCount: 1, duration: 20, xpReward: 200, coinReward: 80, unlocked: true, attempts: 0 },
 ];
 
 export function getQuizQuestions(quizId: string): Question[] {

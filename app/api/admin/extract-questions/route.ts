@@ -14,7 +14,7 @@ Extract ALL multiple-choice questions from the following text. For each question
     "correct_answer": 0,  // index of correct option (0-based)
     "explanation": "Brief explanation of why this is correct",
     "difficulty": "easy" | "medium" | "hard",
-    "category": "aptitude" | "coding" | "reasoning" | "verbal" | "technical",
+    "category": "reading comprehension" | "sentence correction" | "vocabulary" | "grammar",
     "company": "tcs" | "amazon" | "infosys" | "google" | "wipro" | "microsoft" | "general",
     "xp_reward": 15,  // 15 for easy, 25 for medium, 35 for hard
     "coin_reward": 5   // 5 for easy, 10 for medium, 15 for hard
@@ -23,7 +23,7 @@ Extract ALL multiple-choice questions from the following text. For each question
 
 If you cannot determine the correct answer, use 0 as a placeholder.
 If you cannot determine difficulty, default to "medium".
-If you cannot determine category, use "aptitude".
+If you cannot determine category, use "reading comprehension".
 Return ONLY the JSON array, no other text.
 IMPORTANT: Ensure proper spacing between words in the question text and options. Do not squash words together (e.g., use "CHOOSE THE CORRECT SYNONYM", not "CHOOSETHECORRECTSYNONYM").
 

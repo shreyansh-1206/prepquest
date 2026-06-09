@@ -264,9 +264,9 @@ export default function SuperAdminUsersPage() {
                       </h4>
                       <div className="space-y-3">
                         {[
-                          { title: 'TCS NQT Mock', score: 85, date: '2 days ago' },
-                          { title: 'Amazon Coding', score: 72, date: '5 days ago' },
-                          { title: 'Aptitude Test', score: 94, date: '1 week ago' },
+                          { title: 'TCS RC Mock', score: 85, date: '2 days ago' },
+                          { title: 'Amazon Grammar Challenge', score: 72, date: '5 days ago' },
+                          { title: 'Vocabulary Test', score: 94, date: '1 week ago' },
                         ].map((q, i) => (
                           <div key={i} className="p-4 border-2 border-black bg-black/5 hover:bg-black hover:text-white transition-all group/q">
                             <div className="flex justify-between items-start mb-1">

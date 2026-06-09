@@ -4,9 +4,9 @@ import { UserProvider } from "@/lib/context/UserContext";
 import { GameProvider } from "@/lib/context/GameContext";
 
 export const metadata: Metadata = {
-  title: "PrepQuest — Level Up Your Recruitment Game",
-  description: "Gamified interview preparation platform. Practice company-specific papers, take quizzes, earn XP, and track your progress to land your dream job.",
-  keywords: ["interview preparation", "placement papers", "TCS", "Amazon", "aptitude", "coding", "quiz"],
+  title: "Verbal Hub — Level Up Your Verbal Ability Game",
+  description: "Gamified verbal ability preparation platform. Practice Reading Comprehension, Sentence Correction, Vocabulary, and Grammar, take quizzes, earn XP, and track your progress to land your dream job.",
+  keywords: ["verbal ability", "interview preparation", "placement papers", "TCS", "Amazon", "reading comprehension", "sentence correction", "vocabulary", "grammar", "quiz"],
 };
 
 export default function RootLayout({

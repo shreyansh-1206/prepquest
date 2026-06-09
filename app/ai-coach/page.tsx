@@ -44,7 +44,7 @@ export default function AICoachPage() {
 
             <div className="bg-black/5 border-2 border-black p-6 mb-6 shadow-[4px_4px_0px_#111111]">
               <p className="text-sm font-bold text-black font-mono italic leading-relaxed">
-                "Hi Shreyansh! Based on your recent performance, I recommend focusing on <span className="bg-[var(--primary)] px-1">Probability</span> and <span className="bg-[var(--primary)] px-1">Data Interpretation</span> today. Your coding scores are strong — consider attempting the Amazon Boss Battle!"
+                "Hi Shreyansh! Based on your recent performance, I recommend focusing on <span className="bg-[var(--primary)] px-1">Subject-Verb Agreement</span> and <span className="bg-[var(--primary)] px-1">Vocabulary</span> today. Your grammar scores are strong — consider attempting the Amazon Verbal challenge!"
               </p>
             </div>
 

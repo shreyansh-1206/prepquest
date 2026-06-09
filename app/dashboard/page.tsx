@@ -5,7 +5,6 @@ import WelcomeBanner from '@/components/dashboard/WelcomeBanner';
 import StatsBar from '@/components/dashboard/StatsBar';
 import QuickActions from '@/components/dashboard/QuickActions';
 import ActivityHeatmap from '@/components/dashboard/ActivityHeatmap';
-import SkillRadar from '@/components/dashboard/SkillRadar';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import { motion } from 'framer-motion';
@@ -86,8 +85,6 @@ export default function DashboardPage() {
         {/* Left Column: Skill Tree & Actions */}
         <div className="lg:col-span-2 space-y-8">
           <QuickActions />
-          
-          <SkillRadar />
         </div>
 
         {/* Right Column: Recent Activity & Battle Arena */}

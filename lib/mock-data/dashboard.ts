@@ -9,22 +9,20 @@ export const weeklyProgressData = [
 ];
 
 export const skillRadarData = [
-  { skill: 'Quantitative', score: 78, fullMark: 100 },
-  { skill: 'Verbal', score: 65, fullMark: 100 },
-  { skill: 'Logical', score: 82, fullMark: 100 },
-  { skill: 'Coding', score: 71, fullMark: 100 },
-  { skill: 'Technical', score: 60, fullMark: 100 },
+  { skill: 'Reading Comprehension', score: 78, fullMark: 100 },
+  { skill: 'Sentence Correction', score: 65, fullMark: 100 },
+  { skill: 'Vocabulary', score: 82, fullMark: 100 },
+  { skill: 'Grammar', score: 71, fullMark: 100 },
 ];
 
 export const interviewReadiness = {
   score: 73,
   label: 'Good',
   breakdown: [
-    { category: 'Aptitude', score: 78, color: '#8b5cf6' },
-    { category: 'Coding', score: 71, color: '#06b6d4' },
-    { category: 'Reasoning', score: 82, color: '#10b981' },
-    { category: 'Verbal', score: 65, color: '#f59e0b' },
-    { category: 'Technical', score: 60, color: '#f43f5e' },
+    { category: 'Reading Comprehension', score: 78, color: '#8b5cf6' },
+    { category: 'Sentence Correction', score: 65, color: '#06b6d4' },
+    { category: 'Vocabulary', score: 82, color: '#10b981' },
+    { category: 'Grammar', score: 71, color: '#f59e0b' },
   ],
 };
 
@@ -69,21 +67,20 @@ export const leaderboardData = [
 ];
 
 export const weakTopics = [
-  { topic: 'Probability', category: 'Quantitative', score: 35, totalQuestions: 20, correctAnswers: 7 },
-  { topic: 'Permutations & Combinations', category: 'Quantitative', score: 42, totalQuestions: 15, correctAnswers: 6 },
-  { topic: 'Reading Comprehension', category: 'Verbal', score: 48, totalQuestions: 25, correctAnswers: 12 },
-  { topic: 'Data Structures', category: 'Coding', score: 52, totalQuestions: 18, correctAnswers: 9 },
-  { topic: 'Syllogisms', category: 'Logical', score: 55, totalQuestions: 20, correctAnswers: 11 },
+  { topic: 'Subject-Verb Agreement', category: 'Grammar', score: 35, totalQuestions: 20, correctAnswers: 7 },
+  { topic: 'Inference Passages', category: 'Reading Comprehension', score: 48, totalQuestions: 25, correctAnswers: 12 },
+  { topic: 'Contextual Synonyms', category: 'Vocabulary', score: 52, totalQuestions: 18, correctAnswers: 9 },
+  { topic: 'Tenses & Prepositions', category: 'Grammar', score: 55, totalQuestions: 20, correctAnswers: 11 },
 ];
 
 export const roadmapMilestones = [
   { id: 1, title: 'Complete Onboarding', description: 'Set up your profile and goals', status: 'completed' as const, xpReward: 50, date: '2025-12-15' },
   { id: 2, title: 'First Quiz Completed', description: 'Take your first practice quiz', status: 'completed' as const, xpReward: 100, date: '2025-12-18' },
-  { id: 3, title: 'TCS Paper 2023', description: 'Complete all sections of TCS 2023 paper', status: 'completed' as const, xpReward: 200, date: '2026-01-05' },
+  { id: 3, title: 'TCS Verbal Paper 2023', description: 'Complete all verbal sections of TCS 2023 paper', status: 'completed' as const, xpReward: 200, date: '2026-01-05' },
   { id: 4, title: '7-Day Streak', description: 'Maintain a 7-day practice streak', status: 'completed' as const, xpReward: 150, date: '2026-01-22' },
   { id: 5, title: 'Reach Level 5', description: 'Earn enough XP to reach Level 5', status: 'completed' as const, xpReward: 250, date: '2026-02-10' },
-  { id: 6, title: 'Amazon Paper 2024', description: 'Complete Amazon 2024 aptitude paper', status: 'current' as const, xpReward: 200, date: '' },
-  { id: 7, title: 'Master Probability', description: 'Score 80%+ in probability questions', status: 'upcoming' as const, xpReward: 300, date: '' },
+  { id: 6, title: 'Amazon Verbal Paper 2024', description: 'Complete Amazon 2024 verbal paper', status: 'current' as const, xpReward: 200, date: '' },
+  { id: 7, title: 'Master Sentence Correction', description: 'Score 80%+ in sentence correction questions', status: 'upcoming' as const, xpReward: 300, date: '' },
   { id: 8, title: '30-Day Streak', description: 'Maintain a 30-day practice streak', status: 'upcoming' as const, xpReward: 500, date: '' },
   { id: 9, title: 'All Companies Covered', description: 'Complete at least 1 paper from each company', status: 'upcoming' as const, xpReward: 400, date: '' },
   { id: 10, title: 'Interview Ready!', description: 'Achieve 85%+ readiness score', status: 'upcoming' as const, xpReward: 1000, date: '' },
@@ -132,9 +129,9 @@ export const achievements = [
 ];
 
 export const xpHistory = [
-  { action: 'Quiz: Amazon Aptitude', xp: 75, time: '2 hours ago' },
+  { action: 'Quiz: Amazon Verbal Round', xp: 75, time: '2 hours ago' },
   { action: 'Daily Login Bonus', xp: 10, time: '5 hours ago' },
   { action: 'Study Session (30 min)', xp: 25, time: 'Yesterday' },
-  { action: 'Quiz: TCS Reasoning', xp: 60, time: 'Yesterday' },
+  { action: 'Quiz: TCS Grammar', xp: 60, time: 'Yesterday' },
   { action: 'Streak Bonus (10 days)', xp: 100, time: '2 days ago' },
 ];

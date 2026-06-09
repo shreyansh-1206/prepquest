@@ -39,18 +39,26 @@ export default function SuperAdminAnalyticsPage() {
         catMap[cat].count += 1;
       });
 
+      const categoryColors: Record<string, string> = {
+        'reading comprehension': '#06b6d4',
+        'sentence correction': '#8b5cf6',
+        'vocabulary': '#f59e0b',
+        'grammar': '#10b981'
+      };
+
       const categoryData = Object.values(catMap).map(c => ({
         category: c.category,
         avgScore: Math.round(c.totalScore / c.count),
-        color: c.category === 'aptitude' ? '#06b6d4' : c.category === 'coding' ? '#8b5cf6' : '#f59e0b'
+        color: categoryColors[c.category.toLowerCase()] ?? '#6b7280'
       }));
 
       setStats({
         growth: Object.values(growthMap),
         categories: categoryData.length > 0 ? categoryData : [
-          { category: 'Aptitude', avgScore: 78, color: '#06b6d4' },
-          { category: 'Coding', avgScore: 64, color: '#8b5cf6' },
-          { category: 'Reasoning', avgScore: 82, color: '#f59e0b' }
+          { category: 'Reading Comprehension', avgScore: 78, color: '#06b6d4' },
+          { category: 'Sentence Correction', avgScore: 64, color: '#8b5cf6' },
+          { category: 'Vocabulary', avgScore: 82, color: '#f59e0b' },
+          { category: 'Grammar', avgScore: 88, color: '#10b981' }
         ]
       });
       setLoading(false);

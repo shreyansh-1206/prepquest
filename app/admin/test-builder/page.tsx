@@ -92,7 +92,7 @@ function TestBuilderContent() {
 
     // Auto-derive metadata from selected questions
     const catCount = selectedQs.reduce((acc, q) => { acc[q.category] = (acc[q.category] ?? 0) + 1; return acc; }, {} as Record<string, number>);
-    const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'aptitude';
+    const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'reading comprehension';
     const compCount = selectedQs.reduce((acc, q) => { acc[q.company] = (acc[q.company] ?? 0) + 1; return acc; }, {} as Record<string, number>);
     const company = Object.entries(compCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'general';
     const diffCount = selectedQs.reduce((acc, q) => { acc[q.difficulty] = (acc[q.difficulty] ?? 0) + 1; return acc; }, {} as Record<string, number>);

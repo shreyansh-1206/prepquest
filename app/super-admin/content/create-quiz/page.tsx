@@ -45,7 +45,7 @@ export default function CreateLiveQuizPage() {
   
   const [quizTitle, setQuizTitle] = useState('');
   const [quizCompany, setQuizCompany] = useState('TCS');
-  const [quizCategory, setQuizCategory] = useState('aptitude');
+  const [quizCategory, setQuizCategory] = useState('reading comprehension');
 
   const processFile = useCallback(async (file: File) => {
     if (!user) return;
@@ -284,10 +284,10 @@ export default function CreateLiveQuizPage() {
                 <label className="block text-[10px] font-black text-black uppercase tracking-widest mb-2 font-mono">Quiz Category</label>
                 <select value={quizCategory} onChange={e => setQuizCategory(e.target.value)}
                   className="w-full bg-white border-2 border-black rounded-none px-4 py-3 text-sm font-black text-black outline-none focus:shadow-[4px_4px_0px_#111111] transition-all appearance-none cursor-pointer">
-                  <option value="aptitude">Aptitude</option>
-                  <option value="reasoning">Logical Reasoning</option>
-                  <option value="verbal">Verbal Ability</option>
-                  <option value="coding">Technical / Coding</option>
+                  <option value="reading comprehension">Reading Comprehension</option>
+                  <option value="sentence correction">Sentence Correction</option>
+                  <option value="vocabulary">Vocabulary</option>
+                  <option value="grammar">Grammar</option>
                 </select>
               </div>
             </div>

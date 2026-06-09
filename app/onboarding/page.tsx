@@ -19,12 +19,10 @@ const companies = [
 ];
 
 const prepTypes = [
-  { id: 'amcat', label: 'AMCAT', icon: '📝', description: 'AMCAT standardized test prep' },
-  { id: 'aptitude', label: 'Aptitude', icon: '🧮', description: 'Quantitative & numerical ability' },
-  { id: 'coding', label: 'Coding', icon: '💻', description: 'DSA, algorithms & programming' },
-  { id: 'reasoning', label: 'Reasoning', icon: '🧩', description: 'Logical & analytical reasoning' },
-  { id: 'verbal', label: 'Verbal', icon: '📖', description: 'English & communication skills' },
-  { id: 'technical', label: 'Technical', icon: '⚙️', description: 'Core CS & technical concepts' },
+  { id: 'reading comprehension', label: 'Reading Comprehension', icon: '📖', description: 'Critical reading & passage analysis' },
+  { id: 'sentence correction', label: 'Sentence Correction', icon: '🧩', description: 'Grammar structure & syntax correction' },
+  { id: 'vocabulary', label: 'Vocabulary', icon: '✨', description: 'Synonyms, antonyms & word usage' },
+  { id: 'grammar', label: 'Grammar', icon: '📝', description: 'Parts of speech & subject-verb agreement' },
 ];
 
 const goalOptions = [
@@ -141,7 +139,7 @@ export default function OnboardingPage() {
             {step === 0 && (
               <div className="bg-white border-4 border-black p-8 text-center shadow-[8px_8px_0px_#111111]">
                 <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }} className="text-7xl mb-8 drop-shadow-[4px_4px_0px_#111111]">🚀</motion.div>
-                <h2 className="text-3xl font-display font-bold mb-4 uppercase text-black tracking-tighter">Welcome to PrepQuest!</h2>
+                <h2 className="text-3xl font-display font-bold mb-4 uppercase text-black tracking-tighter">Welcome to Verbal Hub!</h2>
                 <p className="text-black font-mono font-bold text-sm mb-8 leading-relaxed">Let&apos;s build your elite interview preparation plan.</p>
                 <div className="grid grid-cols-3 gap-3">
                   {[
