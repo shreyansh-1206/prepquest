@@ -42,6 +42,7 @@ function OnboardingContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isReconfigure = searchParams.get('reconfigure') === 'true';
+  const stepParam = searchParams.get('step');
   const { completeOnboarding, onboardingComplete, profile } = useUser();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -51,6 +52,15 @@ function OnboardingContent() {
   const [saving, setSaving] = useState(false);
 
   const totalSteps = 5;
+
+  useEffect(() => {
+    if (stepParam) {
+      const parsed = parseInt(stepParam, 10);
+      if (!isNaN(parsed) && parsed >= 0 && parsed <= 4) {
+        setStep(parsed);
+      }
+    }
+  }, [stepParam]);
 
   useEffect(() => {
     if (isReconfigure && profile) {
