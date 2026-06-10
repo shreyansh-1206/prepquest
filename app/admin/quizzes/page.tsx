@@ -30,6 +30,21 @@ export default function QuizManagerPage() {
     setLoading(false);
   };
 
+  const handleDeleteQuiz = async (quizId: string) => {
+    if (!window.confirm('Are you sure you want to delete this quiz?')) return;
+    
+    const { error } = await supabase
+      .from('quizzes')
+      .delete()
+      .eq('id', quizId);
+
+    if (error) {
+      alert('Failed to delete quiz: ' + error.message);
+    } else {
+      setQuizzes(prev => prev.filter(q => q.id !== quizId));
+    }
+  };
+
   const filtered = quizzes.filter(q => 
     q.title.toLowerCase().includes(search.toLowerCase()) || 
     q.company?.toLowerCase().includes(search.toLowerCase())
@@ -140,7 +155,10 @@ export default function QuizManagerPage() {
                     >
                       <Edit size={18} strokeWidth={3} />
                     </button>
-                    <button className="w-10 h-10 border-[3px] border-black bg-white flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all shadow-[3px_3px_0px_#000] rounded-xl">
+                    <button 
+                      onClick={() => handleDeleteQuiz(quiz.id)}
+                      className="w-10 h-10 border-[3px] border-black bg-white flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all shadow-[3px_3px_0px_#000] rounded-xl"
+                    >
                       <Trash2 size={18} strokeWidth={3} />
                     </button>
                   </div>
