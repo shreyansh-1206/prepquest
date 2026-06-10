@@ -17,8 +17,8 @@ export async function createQuestion(data: Partial<QuestionInsert>) {
     correct_answer: data.correct_answer ?? 0,
     explanation: data.explanation ?? '',
     difficulty: data.difficulty ?? 'medium',
-    category: data.category ?? 'reading comprehension',
-    company: data.company ?? 'general',
+    category: data.category ? data.category.toLowerCase() : 'reading comprehension',
+    company: data.company ? data.company.toLowerCase() : 'general',
     xp_reward: data.xp_reward ?? 15,
     coin_reward: data.coin_reward ?? 5,
     status: data.status ?? 'draft',
@@ -36,7 +36,11 @@ export async function updateQuestion(id: string, data: Partial<QuestionInsert>) 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not authenticated', data: null };
 
-  const { data: q, error } = await supabase.from('questions').update({ ...data, updated_at: new Date().toISOString() }).eq('id', id).select().single();
+  const formattedData = { ...data };
+  if (formattedData.category) formattedData.category = formattedData.category.toLowerCase();
+  if (formattedData.company) formattedData.company = formattedData.company.toLowerCase();
+
+  const { data: q, error } = await supabase.from('questions').update({ ...formattedData, updated_at: new Date().toISOString() }).eq('id', id).select().single();
   if (error) return { error: error.message, data: null };
   revalidatePath('/admin/questions');
   return { error: null, data: q };
@@ -62,6 +66,8 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
   // Insert into questions table
   const questionsToInsert = extracted.map(eq => ({
     ...eq.question_data,
+    company: eq.question_data.company ? eq.question_data.company.toLowerCase() : 'general',
+    category: eq.question_data.category ? eq.question_data.category.toLowerCase() : 'reading comprehension',
     status: 'active' as const,
     created_by: user.id,
   }));
@@ -104,6 +110,8 @@ export async function createQuiz(data: {
 
   const { data: quiz, error } = await supabase.from('quizzes').insert({
     ...quizData,
+    company: quizData.company ? quizData.company.toLowerCase() : 'general',
+    category: quizData.category ? quizData.category.toLowerCase() : 'mixed',
     status: 'active',
     created_by: user.id,
   }).select().single();

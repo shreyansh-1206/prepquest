@@ -241,6 +241,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
+    window.location.href = '/login';
   };
 
   const updateProfileField = useCallback((updates: Partial<Profile>) => {

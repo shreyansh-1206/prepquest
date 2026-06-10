@@ -16,7 +16,6 @@ const navSections = [
     label: 'Main',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { label: 'Journey', href: '/journey', icon: Map },
     ]
   },
   {

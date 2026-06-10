@@ -132,9 +132,9 @@ export default function ProfilePage() {
         </h2>
         <div className="bg-white border-4 border-black shadow-[10px_10px_0px_#000] divide-y-4 divide-black overflow-hidden">
           {[
-            { icon: Target, label: 'Optimization: Daily Goal', value: `${profile?.daily_goal ?? 30} MIN/DAY`, href: '/onboarding' },
+            { icon: Target, label: 'Optimization: Daily Goal', value: `${profile?.daily_goal ?? 30} MIN/DAY`, href: '/onboarding?reconfigure=true' },
             { icon: BookOpen, label: 'Access: Network Join', value: 'ENTER NODE CODE', href: '/join-class' },
-            { icon: Settings, label: 'Config: User Preferences', value: 'RECONFIGURE', href: '/onboarding' },
+            { icon: Settings, label: 'Config: User Preferences', value: 'RECONFIGURE', href: '/onboarding?reconfigure=true' },
           ].map((item) => {
             const Icon = item.icon;
             return (

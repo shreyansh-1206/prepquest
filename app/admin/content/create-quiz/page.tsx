@@ -138,6 +138,8 @@ export default function AdminCreateLiveQuizPage() {
     ));
   };
 
+  const [quizCategory, setQuizCategory] = useState('reading comprehension');
+
   const handleCreateLiveQuiz = async () => {
     if (selected.size === 0 || !user || !quizTitle.trim()) return;
     setSaving(true);
@@ -147,6 +149,8 @@ export default function AdminCreateLiveQuizPage() {
     // 1. Insert into questions table
     const questionsToInsert = selectedQs.map(eq => ({
       ...eq.question_data,
+      company: quizCompany.toLowerCase(),
+      category: quizCategory.toLowerCase(),
       status: 'active' as const,
       created_by: user.id,
     }));
@@ -164,9 +168,9 @@ export default function AdminCreateLiveQuizPage() {
     
     const { data: quiz, error: quizError } = await supabase.from('quizzes').insert({
       title: quizTitle,
-      description: 'AI-extracted adaptive live quiz.',
-      category: 'adaptive_quiz',
-      company: quizCompany,
+      description: `AI-extracted live quiz for ${quizCompany} ${quizCategory}.`,
+      category: quizCategory.toLowerCase(),
+      company: quizCompany.toLowerCase(),
       difficulty: 'medium',
       duration: selectedQs.length * 2,
       passing_score: 60,
@@ -249,14 +253,30 @@ export default function AdminCreateLiveQuizPage() {
         {/* Results */}
         {uploadState === 'done' && extractedQuestions.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <div className="glass-card p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="glass-card p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-[10px] text-slate-500 uppercase font-bold mb-1 ml-1">Quiz Title</label>
                 <input type="text" value={quizTitle} onChange={e => setQuizTitle(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40" />
               </div>
               <div>
                 <label className="block text-[10px] text-slate-500 uppercase font-bold mb-1 ml-1">Company</label>
-                <input type="text" value={quizCompany} onChange={e => setQuizCompany(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40" />
+                <select value={quizCompany} onChange={e => setQuizCompany(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40 appearance-none cursor-pointer">
+                  <option value="general">General</option>
+                  <option value="tcs">TCS</option>
+                  <option value="amazon">Amazon</option>
+                  <option value="infosys">Infosys</option>
+                  <option value="google">Google</option>
+                  <option value="wipro">Wipro</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[10px] text-slate-500 uppercase font-bold mb-1 ml-1">Category</label>
+                <select value={quizCategory} onChange={e => setQuizCategory(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40 appearance-none cursor-pointer">
+                  <option value="reading comprehension">Reading Comprehension</option>
+                  <option value="sentence correction">Sentence Correction</option>
+                  <option value="vocabulary">Vocabulary</option>
+                  <option value="grammar">Grammar</option>
+                </select>
               </div>
             </div>
 

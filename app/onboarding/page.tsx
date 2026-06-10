@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowLeft, Check, Clock, Target, Sparkles, Building2, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -38,9 +38,11 @@ const slideVariants = {
   exit: (direction: number) => ({ x: direction > 0 ? -50 : 50, opacity: 0 }),
 };
 
-export default function OnboardingPage() {
+function OnboardingContent() {
   const router = useRouter();
-  const { completeOnboarding, onboardingComplete } = useUser();
+  const searchParams = useSearchParams();
+  const isReconfigure = searchParams.get('reconfigure') === 'true';
+  const { completeOnboarding, onboardingComplete, profile } = useUser();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
@@ -50,7 +52,15 @@ export default function OnboardingPage() {
 
   const totalSteps = 5;
 
-  if (onboardingComplete) {
+  useEffect(() => {
+    if (isReconfigure && profile) {
+      if (profile.target_companies) setSelectedCompanies(profile.target_companies);
+      if (profile.prep_types) setSelectedPrep(profile.prep_types);
+      if (profile.daily_goal) setDailyGoal(profile.daily_goal);
+    }
+  }, [isReconfigure, profile]);
+
+  if (onboardingComplete && !isReconfigure) {
     router.push('/dashboard');
     return null;
   }
@@ -276,5 +286,13 @@ export default function OnboardingPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--bg-deep)] flex items-center justify-center font-bold text-black">Loading Preferences...</div>}>
+      <OnboardingContent />
+    </Suspense>
   );
 }

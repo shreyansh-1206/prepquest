@@ -70,8 +70,8 @@ export default function QuestionBankPage() {
         correct_answer: editForm.correct_answer,
         explanation: editForm.explanation,
         difficulty: editForm.difficulty,
-        company: editForm.company,
-        category: editForm.category,
+        company: editForm.company ? editForm.company.toLowerCase() : undefined,
+        category: editForm.category ? editForm.category.toLowerCase() : undefined,
       })
       .eq('id', editingId);
 

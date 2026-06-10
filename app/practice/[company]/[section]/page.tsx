@@ -11,7 +11,7 @@ import confetti from 'canvas-confetti';
 export default function PracticeArena() {
   const { company, section } = useParams();
   const router = useRouter();
-  const { user, profile } = useUser();
+  const { user, profile, refreshProfile } = useUser();
   const supabase = createClient();
 
   const [loading, setLoading] = useState(true);
@@ -142,10 +142,14 @@ export default function PracticeArena() {
     // Add XP/Coins based on score (mock logic for practice)
     const earnedXp = score * 10;
     if (profile && earnedXp > 0) {
-      await supabase.from('profiles').update({
+      const { error: updateErr } = await supabase.from('profiles').update({
         xp: (profile.xp || 0) + earnedXp,
         coins: (profile.coins || 0) + Math.round(earnedXp / 3)
       }).eq('id', profile.id);
+
+      if (!updateErr) {
+        refreshProfile();
+      }
     }
   };
 

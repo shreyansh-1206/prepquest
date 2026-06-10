@@ -11,7 +11,7 @@ import confetti from 'canvas-confetti';
 export default function LiveQuizArena() {
   const { code } = useParams();
   const router = useRouter();
-  const { user, profile } = useUser();
+  const { user, profile, refreshProfile } = useUser();
   const supabase = createClient();
 
   const [quiz, setQuiz] = useState<any>(null);
@@ -58,6 +58,19 @@ export default function LiveQuizArena() {
       return;
     }
 
+    // Check 24-hour expiration
+    const createdAtTime = new Date(qData.created_at).getTime();
+    const currentTime = Date.now();
+    const diffHours = (currentTime - createdAtTime) / (1000 * 60 * 60);
+
+    if (diffHours >= 24) {
+      // Soft-expire the quiz
+      await supabase.from('quizzes').update({ is_live: false, status: 'archived' }).eq('id', qData.id);
+      setError('This live quiz has expired. Live quizzes are only active for 24 hours.');
+      setLoading(false);
+      return;
+    }
+
     setQuiz(qData);
     setTimeLeft(qData.duration * 60);
 
@@ -69,7 +82,10 @@ export default function LiveQuizArena() {
       .order('sort_order', { ascending: true });
 
     if (qqData) {
-      setQuestions(qqData.map(qq => qq.questions));
+      const fetchedQs = qqData.map(qq => qq.questions);
+      // Shuffle the questions array client-side on load
+      const shuffled = [...fetchedQs].sort(() => Math.random() - 0.5);
+      setQuestions(shuffled);
     }
     setLoading(false);
   };
@@ -113,10 +129,14 @@ export default function LiveQuizArena() {
 
     // Update Profile XP
     if (profile) {
-      await supabase.from('profiles').update({
+      const { error: updateErr } = await supabase.from('profiles').update({
         xp: (profile.xp || 0) + earnedXp,
         coins: (profile.coins || 0) + Math.round(earnedXp / 3)
       }).eq('id', profile.id);
+      
+      if (!updateErr) {
+        refreshProfile();
+      }
     }
   };
 
