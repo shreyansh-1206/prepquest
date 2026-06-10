@@ -145,11 +145,11 @@ export default function CreateLiveQuizPage() {
     
     const selectedQs = extractedQuestions.filter(q => selected.has(q.id));
     
-    // 1. Insert into questions table
+    // 1. Insert into questions table (with lowercase normalization)
     const questionsToInsert = selectedQs.map(eq => ({
       ...eq.question_data,
-      category: quizCategory, // Use the selected category
-      company: quizCompany,   // Use the selected company
+      category: quizCategory.toLowerCase(),
+      company: quizCompany.toLowerCase(),
       status: 'active' as const,
       created_by: user.id,
     }));
@@ -163,17 +163,21 @@ export default function CreateLiveQuizPage() {
     }
 
     // 2. Create the Quiz
+    const joinCode = Math.floor(100000 + Math.random() * 900000).toString();
+
     const { data: quiz, error: quizError } = await supabase.from('quizzes').insert({
       title: quizTitle,
       description: `AI-generated quiz for ${quizCompany} ${quizCategory}.`,
-      category: quizCategory, 
-      company: quizCompany,
+      category: quizCategory.toLowerCase(), 
+      company: quizCompany.toLowerCase(),
       difficulty: 'medium',
-      duration: selectedQs.length * 2, // 2 mins per question avg
+      duration: selectedQs.length * 2,
       passing_score: 60,
       xp_reward: selectedQs.length * 20,
       coin_reward: selectedQs.length * 5,
       status: 'active',
+      is_live: true,
+      join_code: joinCode,
       created_by: user.id,
     }).select().single();
 

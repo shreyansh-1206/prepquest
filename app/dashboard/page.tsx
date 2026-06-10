@@ -12,6 +12,7 @@ import { Clock, Zap, Map, Trophy, Swords, Star, ChevronRight } from 'lucide-reac
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { QuizAttempt } from '@/lib/supabase/types';
+import { roadmapMilestones } from '@/lib/mock-data/dashboard';
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -48,6 +49,11 @@ export default function DashboardPage() {
           <WelcomeBanner />
         </div>
         <div className="lg:col-span-1">
+          {(() => {
+            const currentMilestone = roadmapMilestones.find(m => m.status === 'current') || roadmapMilestones[roadmapMilestones.length - 1];
+            const completedCount = roadmapMilestones.filter(m => m.status === 'completed').length;
+            const progressPct = Math.round((completedCount / roadmapMilestones.length) * 100);
+            return (
           <div className="bg-white border-4 border-black p-8 h-full flex flex-col justify-between shadow-[8px_8px_0px_#111111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[6px_6px_0px_#111111] transition-all">
             <div className="flex items-center justify-between mb-6 border-b-4 border-black pb-4">
               <div className="flex items-center gap-3">
@@ -56,16 +62,16 @@ export default function DashboardPage() {
                 </div>
                 <h3 className="text-sm font-black uppercase tracking-widest text-black">Next Milestone</h3>
               </div>
-              <Link href="/journey" className="text-[10px] font-black uppercase tracking-widest text-black/40 hover:text-black transition-colors">VIEW MAP</Link>
+              <span className="text-[10px] font-black uppercase tracking-widest text-black/40 font-mono">{completedCount}/{roadmapMilestones.length}</span>
             </div>
             <div>
-              <p className="text-lg font-black uppercase tracking-tighter mb-2 text-black leading-none">Project Build-Up</p>
-              <p className="text-[10px] text-black/60 font-mono font-black uppercase tracking-tight mb-5 leading-tight">Complete your first React project to unlock the "Advanced Frontend" stage.</p>
+              <p className="text-lg font-black uppercase tracking-tighter mb-2 text-black leading-none">{currentMilestone.title}</p>
+              <p className="text-[10px] text-black/60 font-mono font-black uppercase tracking-tight mb-5 leading-tight">{currentMilestone.description}</p>
               <div className="h-4 bg-black/5 border-2 border-black overflow-hidden relative">
                 <motion.div 
                   className="h-full bg-[var(--primary)] border-r-2 border-black" 
                   initial={{ width: 0 }} 
-                  animate={{ width: '65%' }} 
+                  animate={{ width: `${progressPct}%` }} 
                   transition={{ duration: 1, delay: 0.5 }} 
                 />
               </div>
@@ -74,6 +80,8 @@ export default function DashboardPage() {
               CONTINUE QUEST <ChevronRight size={18} strokeWidth={4} />
             </Link>
           </div>
+            );
+          })()}
         </div>
       </div>
 
