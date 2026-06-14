@@ -4,39 +4,41 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowLeft, Check, Clock, Target, Sparkles, Building2, BookOpen } from 'lucide-react';
-import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
 
 const companies = [
-  { id: 'tcs', name: 'TCS', logo: '🔷' },
-  { id: 'amazon', name: 'Amazon', logo: '🔶' },
-  { id: 'infosys', name: 'Infosys', logo: '🟢' },
-  { id: 'google', name: 'Google', logo: '🟣' },
-  { id: 'wipro', name: 'Wipro', logo: '🔴' },
-  { id: 'microsoft', name: 'Microsoft', logo: '🟦' },
-  { id: 'cognizant', name: 'Cognizant', logo: '🔵' },
-  { id: 'accenture', name: 'Accenture', logo: '🟡' },
+  { id: 'tcs',        name: 'TCS',        logo: '🔷' },
+  { id: 'amazon',     name: 'Amazon',     logo: '📦' },
+  { id: 'infosys',    name: 'Infosys',    logo: '💙' },
+  { id: 'google',     name: 'Google',     logo: '🌐' },
+  { id: 'wipro',      name: 'Wipro',      logo: '🌿' },
+  { id: 'microsoft',  name: 'Microsoft',  logo: '🟦' },
+  { id: 'cognizant',  name: 'Cognizant',  logo: '🔵' },
+  { id: 'accenture',  name: 'Accenture',  logo: '🟡' },
 ];
 
 const prepTypes = [
-  { id: 'reading comprehension', label: 'Reading Comprehension', icon: '📖', description: 'Critical reading & passage analysis' },
-  { id: 'sentence correction', label: 'Sentence Correction', icon: '🧩', description: 'Grammar structure & syntax correction' },
-  { id: 'vocabulary', label: 'Vocabulary', icon: '✨', description: 'Synonyms, antonyms & word usage' },
-  { id: 'grammar', label: 'Grammar', icon: '📝', description: 'Parts of speech & subject-verb agreement' },
+  { id: 'reading comprehension', label: 'Reading Comprehension', icon: '📖', description: 'Critical reading & passage analysis',     color: '#6D5DFC' },
+  { id: 'sentence correction',   label: 'Sentence Correction',   icon: '🧩', description: 'Grammar structure & syntax correction',   color: '#3B82F6' },
+  { id: 'vocabulary',            label: 'Vocabulary',            icon: '✨', description: 'Synonyms, antonyms & word usage',         color: '#22C55E' },
+  { id: 'grammar',               label: 'Grammar',               icon: '📝', description: 'Parts of speech & subject-verb agreement', color: '#F59E0B' },
 ];
 
 const goalOptions = [
-  { value: 15, label: '15 min', desc: 'Casual' },
-  { value: 30, label: '30 min', desc: 'Regular' },
-  { value: 45, label: '45 min', desc: 'Serious' },
-  { value: 60, label: '60 min', desc: 'Intense' },
+  { value: 15, label: '15 min', desc: 'Casual',  icon: '☕' },
+  { value: 30, label: '30 min', desc: 'Regular', icon: '📚' },
+  { value: 45, label: '45 min', desc: 'Serious', icon: '🔥' },
+  { value: 60, label: '60 min', desc: 'Intense', icon: '⚡' },
 ];
 
 const slideVariants = {
-  enter: (direction: number) => ({ x: direction > 0 ? 50 : -50, opacity: 0 }),
+  enter: (d: number) => ({ x: d > 0 ? 40 : -40, opacity: 0 }),
   center: { x: 0, opacity: 1 },
-  exit: (direction: number) => ({ x: direction > 0 ? -50 : 50, opacity: 0 }),
+  exit:  (d: number) => ({ x: d > 0 ? -40 : 40,  opacity: 0 }),
 };
+
+const stepIcons = [Sparkles, Building2, BookOpen, Clock, Target];
+const stepLabels = ['Welcome', 'Companies', 'Focus Areas', 'Daily Goal', 'Ready!'];
 
 function OnboardingContent() {
   const router = useRouter();
@@ -50,16 +52,10 @@ function OnboardingContent() {
   const [selectedPrep, setSelectedPrep] = useState<string[]>([]);
   const [dailyGoal, setDailyGoal] = useState(30);
   const [saving, setSaving] = useState(false);
-
   const totalSteps = 5;
 
   useEffect(() => {
-    if (stepParam) {
-      const parsed = parseInt(stepParam, 10);
-      if (!isNaN(parsed) && parsed >= 0 && parsed <= 4) {
-        setStep(parsed);
-      }
-    }
+    if (stepParam) { const p = parseInt(stepParam, 10); if (!isNaN(p) && p >= 0 && p <= 4) setStep(p); }
   }, [stepParam]);
 
   useEffect(() => {
@@ -70,204 +66,178 @@ function OnboardingContent() {
     }
   }, [isReconfigure, profile]);
 
-  if (onboardingComplete && !isReconfigure) {
-    router.push('/dashboard');
-    return null;
-  }
+  if (onboardingComplete && !isReconfigure) { router.push('/dashboard'); return null; }
 
-  const next = () => {
-    if (step < totalSteps - 1) { setDirection(1); setStep(s => s + 1); }
-  };
-  const back = () => {
-    if (step > 0) { setDirection(-1); setStep(s => s - 1); }
-  };
-
+  const next = () => { if (step < totalSteps - 1) { setDirection(1); setStep(s => s + 1); } };
+  const back = () => { if (step > 0) { setDirection(-1); setStep(s => s - 1); } };
   const finish = async () => {
     setSaving(true);
-    await completeOnboarding({
-      targetCompanies: selectedCompanies,
-      prepTypes: selectedPrep,
-      dailyGoal,
-    });
+    await completeOnboarding({ targetCompanies: selectedCompanies, prepTypes: selectedPrep, dailyGoal });
     router.push('/dashboard');
     router.refresh();
   };
 
-  const toggleCompany = (id: string) => {
-    setSelectedCompanies(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
-  };
-  const togglePrep = (id: string) => {
-    setSelectedPrep(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
-  };
-
-  const stepIcons = [Sparkles, Building2, BookOpen, Clock, Target];
+  const toggleCompany = (id: string) => setSelectedCompanies(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
+  const togglePrep = (id: string) => setSelectedPrep(prev => prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-deep)] flex flex-col items-center justify-center px-4 relative overflow-hidden font-bold">
-      {/* Decorative Background Elements */}
-      <div className="absolute top-10 left-10 w-32 h-32 bg-[var(--primary)] border-4 border-black -rotate-12 opacity-20" />
-      <div className="absolute bottom-10 right-10 w-48 h-48 bg-[var(--secondary)] border-8 border-black rotate-12 opacity-20" />
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10 relative overflow-hidden" style={{ background: 'var(--color-bg)' }}>
+      {/* Soft glow bg */}
+      <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(109,93,252,0.08) 0%, transparent 60%)' }} />
 
-      {/* Progress Section */}
-      <div className="w-full max-w-lg mb-8 relative z-10">
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-black uppercase tracking-widest font-mono text-black/40">Step {step + 1} of {totalSteps}</span>
-          <span className="text-sm font-black text-black bg-white border-2 border-black px-2 py-0.5 shadow-[2px_2px_0px_#111111]">
-            {Math.round(((step + 1) / totalSteps) * 100)}%
-          </span>
-        </div>
-        
-        <div className="h-4 bg-black/10 border-2 border-black rounded-none mb-6 overflow-hidden">
-          <motion.div
-            className="h-full bg-[var(--primary)] border-r-2 border-black"
-            animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-          />
-        </div>
+      {/* Logo */}
+      <div className="flex items-center gap-2 mb-8">
+        <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm" style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-sm)' }}>P</div>
+        <span className="font-bold" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
+      </div>
 
-        <div className="flex justify-between">
+      {/* Step Indicators */}
+      <div className="w-full max-w-lg mb-6">
+        <div className="flex justify-between mb-3">
+          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Step {step + 1} of {totalSteps}</span>
+          <span className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>{Math.round(((step + 1) / totalSteps) * 100)}%</span>
+        </div>
+        <div className="h-1.5 rounded-full overflow-hidden mb-4" style={{ background: 'var(--color-surface-secondary)' }}>
+          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }}
+            animate={{ width: `${((step + 1) / totalSteps) * 100}%` }} transition={{ duration: 0.4, ease: 'easeOut' }} />
+        </div>
+        <div className="flex justify-between gap-2">
           {Array.from({ length: totalSteps }).map((_, i) => {
             const Icon = stepIcons[i];
             const isDone = i < step;
             const isCurrent = i === step;
             return (
-              <div key={i} className={cn(
-                'w-10 h-10 border-2 border-black flex items-center justify-center transition-all duration-300 shadow-[2px_2px_0px_#111111]',
-                isDone ? 'bg-[#d1ff4d] text-black' :
-                isCurrent ? 'bg-black text-[var(--primary)] shadow-[4px_4px_0px_var(--primary)]' :
-                'bg-white text-black/20'
-              )}>
-                {isDone ? <Check size={18} strokeWidth={3} /> : <Icon size={18} strokeWidth={3} />}
+              <div key={i} className="flex flex-col items-center gap-1.5 flex-1">
+                <div className="w-9 h-9 flex items-center justify-center transition-all duration-300"
+                  style={{ background: isDone ? 'var(--color-success)' : isCurrent ? 'var(--color-primary)' : 'var(--color-surface)', borderRadius: 'var(--radius-full)', border: `2px solid ${isDone ? 'transparent' : isCurrent ? 'var(--color-primary)' : 'var(--color-border)'}`, boxShadow: isCurrent ? 'var(--shadow-primary)' : 'none' }}>
+                  {isDone ? <Check size={16} className="text-white" /> : <Icon size={16} style={{ color: isCurrent ? 'white' : 'var(--color-text-muted)' }} />}
+                </div>
+                <span className="text-xs hidden sm:block" style={{ color: isCurrent ? 'var(--color-primary)' : 'var(--color-text-muted)', fontWeight: isCurrent ? 600 : 400 }}>{stepLabels[i]}</span>
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* Content Area */}
-      <div className="w-full max-w-lg relative z-10">
+      {/* Content card */}
+      <div className="w-full max-w-lg">
         <AnimatePresence mode="wait" custom={direction}>
-          <motion.div
-            key={step}
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.25, ease: 'easeInOut' }}
-          >
+          <motion.div key={step} custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.2, ease: 'easeInOut' }}
+            className="p-7" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-2xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)' }}>
+
+            {/* Step 0 — Welcome */}
             {step === 0 && (
-              <div className="bg-white border-4 border-black p-8 text-center shadow-[8px_8px_0px_#111111]">
-                <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2, repeat: Infinity }} className="text-7xl mb-8 drop-shadow-[4px_4px_0px_#111111]">🚀</motion.div>
-                <h2 className="text-3xl font-display font-bold mb-4 uppercase text-black tracking-tighter">Welcome to Verbal Hub!</h2>
-                <p className="text-black font-mono font-bold text-sm mb-8 leading-relaxed">Let&apos;s build your elite interview preparation plan.</p>
+              <div className="text-center">
+                <motion.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 2, repeat: Infinity }} className="text-6xl mb-6">🚀</motion.div>
+                <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>Welcome to PrepQuest!</h2>
+                <p className="text-sm mb-7" style={{ color: 'var(--color-text-muted)' }}>Let's set up your personalized preparation plan in just a few steps.</p>
                 <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { icon: '📚', label: 'SMART PRACTICE' },
-                    { icon: '🎮', label: 'GAMIFIED' },
-                    { icon: '📊', label: 'TRACKING' }
-                  ].map(item => (
-                    <div key={item.label} className="p-4 border-2 border-black bg-black/5 shadow-[2px_2px_0px_#111111]">
-                      <div className="text-2xl mb-1">{item.icon}</div>
-                      <div className="text-[9px] font-black tracking-widest text-black/60 uppercase font-mono">{item.label}</div>
+                  {[{ icon: '📚', label: 'Smart Practice' }, { icon: '🎮', label: 'Gamified' }, { icon: '📊', label: 'Progress Tracking' }].map(item => (
+                    <div key={item.label} className="p-4" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                      <div className="text-2xl mb-1.5">{item.icon}</div>
+                      <div className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>{item.label}</div>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
+            {/* Step 1 — Companies */}
             {step === 1 && (
-              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-                <h2 className="text-2xl font-display font-bold mb-2 uppercase text-black">Target Companies</h2>
-                <p className="font-bold font-mono text-black/60 text-xs mb-6 uppercase tracking-widest">Select your dream companies (pick at least 1)</p>
+              <div>
+                <h2 className="text-lg font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>Target Companies</h2>
+                <p className="text-sm mb-5" style={{ color: 'var(--color-text-muted)' }}>Select your dream companies (at least 1)</p>
                 <div className="grid grid-cols-2 gap-3">
                   {companies.map(company => {
                     const isSelected = selectedCompanies.includes(company.id);
                     return (
-                      <motion.button key={company.id} onClick={() => toggleCompany(company.id)}
-                        whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                        className={cn('p-4 border-2 transition-all duration-300 text-left flex items-center gap-3 shadow-[2px_2px_0px_#111111]',
-                          isSelected ? 'border-black bg-[var(--primary)] shadow-[4px_4px_0px_#111111]' : 'border-black bg-white hover:bg-black/5')}>
-                        <span className="text-2xl">{company.logo}</span>
+                      <button key={company.id} onClick={() => toggleCompany(company.id)}
+                        className="p-3 text-left flex items-center gap-3 transition-all duration-150"
+                        style={{ background: isSelected ? 'var(--color-primary-subtle)' : 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: `1.5px solid ${isSelected ? 'var(--color-primary)' : 'var(--color-border)'}` }}>
+                        <span className="text-xl">{company.logo}</span>
                         <div>
-                          <div className="font-bold text-xs text-black uppercase">{company.name}</div>
-                          {isSelected && <div className="text-[8px] font-black text-black/60 mt-0.5 uppercase tracking-tighter font-mono">✓ Selected</div>}
+                          <div className="text-sm font-medium" style={{ color: isSelected ? 'var(--color-primary)' : 'var(--color-text-primary)' }}>{company.name}</div>
+                          {isSelected && <div className="text-xs" style={{ color: 'var(--color-primary)' }}>✓ Selected</div>}
                         </div>
-                      </motion.button>
+                      </button>
                     );
                   })}
                 </div>
               </div>
             )}
 
+            {/* Step 2 — Focus Areas */}
             {step === 2 && (
-              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-                <h2 className="text-2xl font-display font-bold mb-2 uppercase text-black">Focus Areas</h2>
-                <p className="font-bold font-mono text-black/60 text-xs mb-6 uppercase tracking-widest">What do you want to master?</p>
+              <div>
+                <h2 className="text-lg font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>Focus Areas</h2>
+                <p className="text-sm mb-5" style={{ color: 'var(--color-text-muted)' }}>What do you want to master?</p>
                 <div className="space-y-3">
                   {prepTypes.map(prep => {
                     const isSelected = selectedPrep.includes(prep.id);
                     return (
-                      <motion.button key={prep.id} onClick={() => togglePrep(prep.id)}
-                        whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}
-                        className={cn('w-full p-4 border-2 transition-all duration-300 text-left flex items-center gap-4 shadow-[2px_2px_0px_#111111]',
-                          isSelected ? 'border-black bg-[var(--secondary)] shadow-[4px_4px_0px_#111111]' : 'border-black bg-white hover:bg-black/5')}>
-                        <div className="w-10 h-10 bg-black border-2 border-black flex items-center justify-center text-xl flex-shrink-0 shadow-[2px_2px_0px_#ffffff]">{prep.icon}</div>
-                        <div className="flex-1">
-                          <div className="font-bold text-sm text-black uppercase">{prep.label}</div>
-                          <div className="text-[10px] font-bold font-mono text-black/60 uppercase">{prep.description}</div>
+                      <button key={prep.id} onClick={() => togglePrep(prep.id)}
+                        className="w-full p-4 text-left flex items-center gap-4 transition-all duration-150"
+                        style={{ background: isSelected ? `${prep.color}08` : 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: `1.5px solid ${isSelected ? prep.color : 'var(--color-border)'}` }}>
+                        <div className="w-10 h-10 flex items-center justify-center text-xl flex-shrink-0" style={{ background: isSelected ? `${prep.color}15` : 'var(--color-surface)', borderRadius: 'var(--radius-md)' }}>
+                          {prep.icon}
                         </div>
-                        {isSelected && <div className="w-6 h-6 bg-black border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#ffffff]"><Check size={14} strokeWidth={3} className="text-[var(--primary)]" /></div>}
-                      </motion.button>
+                        <div className="flex-1">
+                          <div className="text-sm font-medium" style={{ color: isSelected ? prep.color : 'var(--color-text-primary)' }}>{prep.label}</div>
+                          <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{prep.description}</div>
+                        </div>
+                        {isSelected && <Check size={16} style={{ color: prep.color, flexShrink: 0 }} />}
+                      </button>
                     );
                   })}
                 </div>
               </div>
             )}
 
+            {/* Step 3 — Daily Goal */}
             {step === 3 && (
-              <div className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-                <h2 className="text-2xl font-display font-bold mb-2 uppercase text-black">Daily Goal</h2>
-                <p className="font-bold font-mono text-black/60 text-xs mb-6 uppercase tracking-widest">How much time can you commit?</p>
-                <div className="grid grid-cols-2 gap-4">
+              <div>
+                <h2 className="text-lg font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>Daily Goal</h2>
+                <p className="text-sm mb-5" style={{ color: 'var(--color-text-muted)' }}>How much time can you commit each day?</p>
+                <div className="grid grid-cols-2 gap-3 mb-5">
                   {goalOptions.map(option => (
-                    <motion.button key={option.value} onClick={() => setDailyGoal(option.value)}
-                      whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                      className={cn('p-6 border-2 transition-all duration-300 text-center shadow-[4px_4px_0px_#111111]',
-                        dailyGoal === option.value ? 'border-black bg-[var(--primary)]' : 'border-black bg-white hover:bg-black/5')}>
-                      <Clock size={24} strokeWidth={3} className={cn('mx-auto mb-3', dailyGoal === option.value ? 'text-black' : 'text-black/20')} />
-                      <div className="text-2xl font-display font-black text-black">{option.label}</div>
-                      <div className="text-[10px] font-black text-black/60 font-mono uppercase tracking-widest">{option.desc}</div>
-                    </motion.button>
+                    <button key={option.value} onClick={() => setDailyGoal(option.value)}
+                      className="p-5 text-center transition-all duration-150"
+                      style={{ background: dailyGoal === option.value ? 'var(--color-primary-subtle)' : 'var(--color-surface-secondary)', borderRadius: 'var(--radius-xl)', border: `1.5px solid ${dailyGoal === option.value ? 'var(--color-primary)' : 'var(--color-border)'}`, boxShadow: dailyGoal === option.value ? 'var(--shadow-primary)' : 'none' }}>
+                      <div className="text-2xl mb-2">{option.icon}</div>
+                      <div className="text-lg font-bold" style={{ color: dailyGoal === option.value ? 'var(--color-primary)' : 'var(--color-text-primary)' }}>{option.label}</div>
+                      <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{option.desc}</div>
+                    </button>
                   ))}
                 </div>
-                <div className="mt-8 p-4 bg-black border-2 border-black shadow-[4px_4px_0px_var(--primary)]">
-                  <p className="text-[10px] font-bold font-mono text-[var(--primary)] text-center uppercase tracking-widest">💡 HABIT {'>'} DURATION. STAY CONSISTENT.</p>
+                <div className="flex items-center gap-2 p-3 text-sm" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(109,93,252,0.15)', color: 'var(--color-primary)' }}>
+                  💡 Habit beats duration. Stay consistent.
                 </div>
               </div>
             )}
 
+            {/* Step 4 — Ready */}
             {step === 4 && (
-              <div className="bg-white border-4 border-black p-8 text-center shadow-[8px_8px_0px_#111111]">
+              <div className="text-center">
                 <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                  className="w-24 h-24 bg-black border-4 border-black flex items-center justify-center mx-auto mb-8 shadow-[4px_4px_0px_var(--primary)]">
-                  <Target size={48} strokeWidth={3} className="text-[var(--primary)]" />
+                  className="w-20 h-20 flex items-center justify-center mx-auto mb-6"
+                  style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-full)', boxShadow: 'var(--shadow-primary-lg)' }}>
+                  <Target size={36} className="text-white" />
                 </motion.div>
-                <h2 className="text-3xl font-display font-bold mb-4 uppercase text-black">Elite Ready! 🎉</h2>
-                <p className="text-black font-mono font-bold text-sm mb-8 leading-relaxed">Your personalized preparation plan is synchronized.</p>
+                <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>All Set! 🎉</h2>
+                <p className="text-sm mb-6" style={{ color: 'var(--color-text-muted)' }}>Your personalized preparation plan is ready.</p>
                 <div className="space-y-3 text-left">
-                  <div className="flex items-center gap-4 p-4 bg-black/5 border-2 border-black">
-                    <Building2 size={20} strokeWidth={3} className="text-black" />
-                    <span className="text-xs font-black uppercase font-mono">{selectedCompanies.length || 0} Targets Locked</span>
-                  </div>
-                  <div className="flex items-center gap-4 p-4 bg-black/5 border-2 border-black">
-                    <BookOpen size={20} strokeWidth={3} className="text-black" />
-                    <span className="text-xs font-black uppercase font-mono">{selectedPrep.length || 0} Focus Modules</span>
-                  </div>
-                  <div className="flex items-center gap-4 p-4 bg-black/5 border-2 border-black">
-                    <Clock size={20} strokeWidth={3} className="text-black" />
-                    <span className="text-xs font-black uppercase font-mono">{dailyGoal} Min Daily Drill</span>
-                  </div>
+                  {[
+                    { icon: Building2, label: `${selectedCompanies.length} Companies targeted` },
+                    { icon: BookOpen,  label: `${selectedPrep.length} Focus areas selected` },
+                    { icon: Clock,    label: `${dailyGoal} min daily goal` },
+                  ].map(({ icon: Icon, label }) => (
+                    <div key={label} className="flex items-center gap-3 p-3" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                      <div className="w-8 h-8 flex items-center justify-center" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                        <Icon size={14} style={{ color: 'var(--color-primary)' }} />
+                      </div>
+                      <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -275,24 +245,20 @@ function OnboardingContent() {
         </AnimatePresence>
       </div>
 
-      {/* Navigation Controls */}
-      <div className="w-full max-w-lg flex items-center justify-between mt-8 relative z-10">
-        <motion.button onClick={back} disabled={step === 0}
-          className={cn('flex items-center gap-2 px-6 py-3 bg-white border-2 border-black text-xs font-black uppercase transition-all shadow-[2px_2px_0px_#111111]',
-            step === 0 ? 'opacity-0 pointer-events-none' : 'hover:bg-black hover:text-white')}>
-          <ArrowLeft size={16} strokeWidth={3} /> Back
-        </motion.button>
-
+      {/* Navigation */}
+      <div className="w-full max-w-lg flex items-center justify-between mt-6">
+        <button onClick={back} disabled={step === 0}
+          className="btn-ghost px-6 py-2.5 gap-2 disabled:opacity-0 disabled:pointer-events-none">
+          <ArrowLeft size={15} /> Back
+        </button>
         {step < totalSteps - 1 ? (
-          <motion.button onClick={next}
-            className="flex items-center gap-2 px-8 py-4 bg-black border-2 border-black text-[var(--primary)] text-sm font-black uppercase hover:shadow-[4px_4px_0px_#ffffff] transition-all shadow-[4px_4px_0px_#111111]">
-            Next Phase <ArrowRight size={18} strokeWidth={3} />
-          </motion.button>
+          <button onClick={next} className="btn-primary px-7 py-2.5 gap-2">
+            Continue <ArrowRight size={15} />
+          </button>
         ) : (
-          <motion.button onClick={finish} disabled={saving}
-            className="flex items-center gap-2 px-8 py-4 bg-[#d1ff4d] border-2 border-black text-black text-sm font-black uppercase hover:shadow-[4px_4px_0px_#111111] transition-all shadow-[4px_4px_0px_#111111]">
-            {saving ? <div className="w-5 h-5 border-4 border-black border-t-white rounded-none animate-spin" /> : 'Launch Arena 🚀'}
-          </motion.button>
+          <button onClick={finish} disabled={saving} className="btn-primary px-7 py-2.5 gap-2">
+            {saving ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : 'Launch Dashboard 🚀'}
+          </button>
         )}
       </div>
     </div>
@@ -301,7 +267,7 @@ function OnboardingContent() {
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[var(--bg-deep)] flex items-center justify-center font-bold text-black">Loading Preferences...</div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--color-bg)' }}><div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }} /></div>}>
       <OnboardingContent />
     </Suspense>
   );

@@ -1,23 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Coins, Check, X, Sparkles, Loader2 } from 'lucide-react';
 import { useUser } from '@/lib/context/UserContext';
-import { cn } from '@/lib/cn';
 import { createClient } from '@/lib/supabase/client';
 
-type StoreItem = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  type: string;
-  rarity: string;
-  icon: string;
-};
-
+type StoreItem = { id: string; name: string; description: string; price: number; type: string; rarity: string; icon: string; };
 const categories = ['All', 'avatar', 'title'];
+const rarityColors: Record<string, { color: string; bg: string }> = {
+  common:    { color: 'var(--color-text-muted)',  bg: 'var(--color-surface-secondary)' },
+  rare:      { color: '#3B82F6',                  bg: 'rgba(59,130,246,0.08)' },
+  epic:      { color: '#8B5CF6',                  bg: 'rgba(139,92,246,0.08)' },
+  legendary: { color: '#F59E0B',                  bg: 'rgba(245,158,11,0.08)' },
+};
 
 export default function StorePage() {
   const { profile, spendCoins } = useUser();
@@ -32,67 +28,56 @@ export default function StorePage() {
   useEffect(() => {
     async function loadStore() {
       if (!profile?.id) return;
-      
-      // Fetch store items
       const { data: storeData } = await supabase.from('store_items').select('*');
-      
-      // Fetch user inventory
       const { data: invData } = await supabase.from('user_inventory').select('item_id').eq('user_id', profile.id);
-
       if (storeData) setItems(storeData as StoreItem[]);
       if (invData) setPurchased(new Set(invData.map(i => i.item_id)));
-      
       setLoading(false);
     }
     loadStore();
-  }, [profile?.id, supabase]);
+  }, [profile?.id]);
 
   const filtered = activeCategory === 'All' ? items : items.filter(i => i.type === activeCategory);
 
   const handleRedeem = async (item: StoreItem) => {
-    if (!profile?.id) return;
-    if ((profile?.coins ?? 0) >= item.price && !purchased.has(item.id)) {
-      setModal(null);
-      // Deduct locally and optimistically
-      spendCoins(item.price);
-      setPurchased(prev => new Set(prev).add(item.id));
-      setJustPurchased(item.id);
-      
-      // DB call
-      await supabase.from('user_inventory').insert({
-        user_id: profile.id,
-        item_id: item.id
-      });
-      
-      // Spend coins on profile
-      await supabase.from('profiles').update({ coins: profile.coins - item.price }).eq('id', profile.id);
-
-      setTimeout(() => setJustPurchased(null), 2000);
-    }
+    if (!profile?.id || (profile?.coins ?? 0) < item.price || purchased.has(item.id)) return;
+    setModal(null);
+    spendCoins(item.price);
+    setPurchased(prev => new Set(prev).add(item.id));
+    setJustPurchased(item.id);
+    await supabase.from('user_inventory').insert({ user_id: profile.id, item_id: item.id });
+    await supabase.from('profiles').update({ coins: profile.coins - item.price }).eq('id', profile.id);
+    setTimeout(() => setJustPurchased(null), 2000);
   };
 
-  if (loading) return <div className="flex justify-center p-20"><Loader2 className="animate-spin text-black" size={40} /></div>;
+  if (loading) return (
+    <div className="flex justify-center p-20">
+      <Loader2 className="animate-spin" size={28} style={{ color: 'var(--color-primary)' }} />
+    </div>
+  );
 
   return (
     <div className="max-w-5xl mx-auto">
-      <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6">
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-3xl font-display font-bold flex items-center gap-2 text-black"><ShoppingBag size={28} strokeWidth={3} className="text-black" /> Rewards Store</h1>
-          <p className="text-sm font-bold font-mono text-black/60 mt-1">Spend your hard-earned coins on premium content</p>
+          <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+            <ShoppingBag size={22} style={{ color: 'var(--color-primary)' }} /> Rewards Store
+          </h1>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Spend your hard-earned coins on premium content</p>
         </div>
-        <div className="flex items-center gap-2 bg-[#ffda4d] border-2 border-black shadow-[2px_2px_0px_#111111] rounded-none px-4 py-2.5">
-          <Coins size={18} strokeWidth={3} className="text-black" />
-          <span className="font-bold text-black text-lg">{(profile?.coins ?? 0).toLocaleString()}</span>
-          <span className="text-[10px] text-black/60 font-bold uppercase tracking-wider">coins</span>
+        <div className="flex items-center gap-2 px-4 py-2.5" style={{ background: 'rgba(245,158,11,0.1)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(245,158,11,0.2)' }}>
+          <Coins size={16} style={{ color: '#B45309' }} />
+          <span className="font-bold text-base" style={{ color: '#B45309' }}>{(profile?.coins ?? 0).toLocaleString()}</span>
+          <span className="text-xs" style={{ color: 'rgba(180,83,9,0.7)' }}>coins</span>
         </div>
       </motion.div>
 
-      {/* Categories */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.05 }} className="flex gap-2 mb-6 overflow-x-auto pb-2">
+      {/* Category Tabs */}
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.05 }} className="flex gap-2 mb-6 overflow-x-auto pb-1">
         {categories.map(cat => (
-          <button key={cat} onClick={() => setActiveCategory(cat)}
-            className={cn('px-4 py-2 rounded-none border-2 text-xs font-bold whitespace-nowrap capitalize transition-all',
-              activeCategory === cat ? 'bg-[var(--primary)] text-black border-black shadow-[2px_2px_0px_#111111]' : 'bg-white border-transparent text-black/60 hover:text-black hover:border-black')}>
+          <button key={cat} onClick={() => setActiveCategory(cat)} className="px-4 py-2 text-sm font-medium whitespace-nowrap capitalize transition-all duration-150"
+            style={{ borderRadius: 'var(--radius-full)', background: activeCategory === cat ? 'var(--color-primary)' : 'var(--color-surface)', color: activeCategory === cat ? 'white' : 'var(--color-text-secondary)', border: `1px solid ${activeCategory === cat ? 'transparent' : 'var(--color-border)'}`, fontWeight: activeCategory === cat ? 600 : 400 }}>
             {cat}
           </button>
         ))}
@@ -100,43 +85,59 @@ export default function StorePage() {
 
       {/* Items Grid */}
       {filtered.length === 0 ? (
-        <div className="text-center py-20 text-black/40 font-bold font-mono uppercase tracking-widest leading-relaxed">No items available in the store yet.<br/>(Please run gamification_schema.sql in your Supabase dashboard to seed items)</div>
+        <div className="text-center py-16" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px dashed var(--color-border)' }}>
+          <ShoppingBag size={32} className="mx-auto mb-4" style={{ color: 'var(--color-text-muted)' }} />
+          <p className="font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>No items available yet</p>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Run gamification_schema.sql to seed store items</p>
+        </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((item, i) => {
             const owned = purchased.has(item.id);
             const canAfford = (profile?.coins ?? 0) >= item.price;
+            const rarityStyle = rarityColors[item.rarity] ?? rarityColors.common;
             return (
-              <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.05 }}
-                whileHover={!owned ? { y: -4 } : {}}>
-                <div className={cn('bg-white border-2 border-black p-5 h-full relative overflow-hidden shadow-[4px_4px_0px_#111111] transition-all', owned && 'opacity-60')}>
+              <motion.div key={item.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 + i * 0.05 }}>
+                <div className="relative p-5 h-full transition-all duration-200"
+                  style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)', opacity: owned ? 0.7 : 1 }}
+                  onMouseEnter={e => { if (!owned) { e.currentTarget.style.boxShadow = 'var(--shadow-3)'; e.currentTarget.style.transform = 'translateY(-2px)'; } }}
+                  onMouseLeave={e => { e.currentTarget.style.boxShadow = 'var(--shadow-2)'; e.currentTarget.style.transform = 'translateY(0)'; }}>
+                  {/* Legendary badge */}
                   {item.rarity === 'legendary' && !owned && (
-                    <div className="absolute top-3 right-3 bg-black text-[var(--primary)] text-[8px] font-bold px-2 py-0.5 rounded-none flex items-center gap-0.5 shadow-[2px_2px_0px_#d1ff4d]">
-                      <Sparkles size={8} strokeWidth={3} /> LEGENDARY
+                    <div className="absolute top-3 right-3 flex items-center gap-1 text-xs font-semibold px-2 py-0.5" style={{ background: 'rgba(245,158,11,0.12)', color: '#B45309', borderRadius: 'var(--radius-full)', border: '1px solid rgba(245,158,11,0.2)' }}>
+                      <Sparkles size={10} /> Legendary
                     </div>
                   )}
+                  {/* Success overlay */}
                   {justPurchased === item.id && (
-                    <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute inset-0 bg-[#d1ff4d] flex items-center justify-center z-10 border-2 border-black">
-                      <div className="flex items-center gap-2 text-black font-bold text-xl"><Check size={28} strokeWidth={3} /> Purchased!</div>
+                    <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute inset-0 flex items-center justify-center z-10"
+                      style={{ background: 'rgba(34,197,94,0.95)', borderRadius: 'var(--radius-xl)' }}>
+                      <div className="flex items-center gap-2 text-white font-bold text-lg"><Check size={24} /> Purchased!</div>
                     </motion.div>
                   )}
-                  <div className="text-4xl mb-4 p-3 border-2 border-black bg-white inline-block shadow-[2px_2px_0px_#111111]">{item.icon || '🎁'}</div>
-                  <h3 className="font-bold text-lg mb-1 text-black font-display">{item.name}</h3>
-                  <p className="text-xs font-mono font-bold text-black/60 mb-6 line-clamp-2">{item.description}</p>
-                  <div className="flex items-center justify-between mt-auto">
+                  <div className="text-4xl mb-4 w-14 h-14 flex items-center justify-center" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+                    {item.icon || '🎁'}
+                  </div>
+                  <div className="mb-1 flex items-center gap-2">
+                    <h3 className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)' }}>{item.name}</h3>
+                    <span className="text-xs px-2 py-0.5 capitalize" style={{ background: rarityStyle.bg, color: rarityStyle.color, borderRadius: 'var(--radius-full)' }}>{item.rarity}</span>
+                  </div>
+                  <p className="text-xs mb-5 leading-relaxed line-clamp-2" style={{ color: 'var(--color-text-muted)' }}>{item.description}</p>
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Coins size={16} strokeWidth={3} className="text-[#ffda4d]" style={{ filter: 'drop-shadow(1px 1px 0px black)' }} />
-                      <span className="font-bold text-lg text-black">{item.price}</span>
+                      <Coins size={14} style={{ color: '#B45309' }} />
+                      <span className="font-bold" style={{ color: 'var(--color-text-primary)' }}>{item.price}</span>
                     </div>
                     {owned ? (
-                      <span className="text-[10px] bg-[#d1ff4d] text-black border-2 border-black px-2 py-1 font-bold flex items-center gap-1"><Check size={12} strokeWidth={3} /> Owned</span>
+                      <span className="flex items-center gap-1 text-xs font-medium px-2.5 py-1" style={{ background: 'rgba(34,197,94,0.08)', color: 'var(--color-success)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(34,197,94,0.2)' }}>
+                        <Check size={11} /> Owned
+                      </span>
                     ) : (
-                      <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setModal(item)}
-                        className={cn('px-4 py-2 rounded-none border-2 border-black text-xs font-bold transition-all',
-                          canAfford ? 'bg-black text-[var(--primary)] hover:shadow-[2px_2px_0px_#ffffff]' :
-                          'bg-white text-black/40 cursor-not-allowed shadow-none')}>
-                        {canAfford ? 'Redeem' : 'Not enough'}
-                      </motion.button>
+                      <button onClick={() => setModal(item)} disabled={!canAfford}
+                        className="text-sm font-medium px-3 py-1.5 transition-all duration-150"
+                        style={{ background: canAfford ? 'var(--color-primary)' : 'var(--color-surface-secondary)', color: canAfford ? 'white' : 'var(--color-text-muted)', borderRadius: 'var(--radius-md)', cursor: canAfford ? 'pointer' : 'not-allowed', opacity: canAfford ? 1 : 0.6 }}>
+                        {canAfford ? 'Redeem' : 'Need more'}
+                      </button>
                     )}
                   </div>
                 </div>
@@ -149,25 +150,29 @@ export default function StorePage() {
       {/* Confirm Modal */}
       <AnimatePresence>
         {modal && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-white/80 backdrop-blur-sm"
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center px-4"
+            style={{ background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(8px)' }}
             onClick={() => setModal(null)}>
-            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }} onClick={e => e.stopPropagation()}
-              className="bg-white border-4 border-black p-6 max-w-sm w-full relative shadow-[8px_8px_0px_#111111]">
-              <button onClick={() => setModal(null)} className="absolute top-4 right-4 text-black hover:text-[var(--primary)] transition-colors bg-black p-1"><X size={18} strokeWidth={3} /></button>
+            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }}
+              onClick={e => e.stopPropagation()} className="max-w-sm w-full p-8 relative"
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-2xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-4)' }}>
+              <button onClick={() => setModal(null)} className="absolute top-4 right-4 p-1.5 transition-colors"
+                style={{ color: 'var(--color-text-muted)', borderRadius: 'var(--radius-sm)' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                <X size={16} />
+              </button>
               <div className="text-5xl mb-4">{modal.icon || '🎁'}</div>
-              <h3 className="font-bold text-2xl mb-1 text-black font-display">{modal.name}</h3>
-              <p className="text-sm font-bold font-mono text-black/60 mb-6">{modal.description}</p>
-              <div className="flex items-center gap-2 mb-8 p-3 bg-[#ffda4d] border-2 border-black shadow-[2px_2px_0px_#111111]">
-                <Coins size={18} strokeWidth={3} className="text-black" />
-                <span className="font-bold text-black text-xl">{modal.price}</span>
-                <span className="text-xs font-bold text-black/60 uppercase tracking-wider">coins will be deducted</span>
+              <h3 className="text-lg font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>{modal.name}</h3>
+              <p className="text-sm mb-5 leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>{modal.description}</p>
+              <div className="flex items-center gap-2 mb-6 p-3" style={{ background: 'rgba(245,158,11,0.08)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(245,158,11,0.2)' }}>
+                <Coins size={16} style={{ color: '#B45309' }} />
+                <span className="font-bold" style={{ color: '#B45309' }}>{modal.price} coins will be deducted</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => setModal(null)} className="py-3 bg-white text-black border-2 border-black rounded-none text-sm font-bold hover:bg-black hover:text-white transition-all shadow-[2px_2px_0px_#111111]">Cancel</button>
-                <button onClick={() => handleRedeem(modal)}
-                  className="py-3 bg-black text-[var(--primary)] border-2 border-black rounded-none text-sm font-bold hover:shadow-[2px_2px_0px_#ffffff] transition-all shadow-[2px_2px_0px_#111111]">
-                  Confirm
-                </button>
+                <button onClick={() => setModal(null)} className="btn-ghost py-2.5">Cancel</button>
+                <button onClick={() => handleRedeem(modal)} className="btn-primary py-2.5 justify-center">Confirm</button>
               </div>
             </motion.div>
           </motion.div>

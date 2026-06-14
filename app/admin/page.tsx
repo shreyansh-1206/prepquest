@@ -7,116 +7,96 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell, Tooltip } from 
 import { TrendingUp, TrendingDown, FileText, Users, HelpCircle, BarChart3, Clock, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { cn } from '@/lib/cn';
 
 export default function AdminDashboardPage() {
-  const [stats, setStats] = useState({
-    totalUsers: 0,
-    activeQuizzes: 0,
-    totalQuestions: 0,
-  });
+  const [stats, setStats] = useState({ totalUsers: 0, activeQuizzes: 0, totalQuestions: 0 });
   const [recentQuestions, setRecentQuestions] = useState<any[]>([]);
-  const [activityLog, setActivityLog] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
-  // Basic category mock until enough real data flows for avgScore
   const categoryPerformance = [
-    { category: 'Reading Comprehension', avgScore: 72, color: '#d1ff4d' },
-    { category: 'Sentence Correction', avgScore: 58, color: '#b68cf2' },
-    { category: 'Vocabulary', avgScore: 75, color: '#ffda4d' },
-    { category: 'Grammar', avgScore: 81, color: '#ff6b6b' },
+    { category: 'Reading', avgScore: 72, color: '#6D5DFC' },
+    { category: 'Sentence', avgScore: 58, color: '#3B82F6' },
+    { category: 'Vocabulary', avgScore: 75, color: '#22C55E' },
+    { category: 'Grammar', avgScore: 81, color: '#F59E0B' },
   ];
 
-  // Basic company mock
   const companyInsights = [
-    { company: 'Google', students: 1200, avgScore: 68, color: '#b68cf2', logo: 'G' },
-    { company: 'Microsoft', students: 950, avgScore: 72, color: '#06b6d4', logo: 'M' },
-    { company: 'Amazon', students: 880, avgScore: 65, color: '#ffda4d', logo: 'A' },
+    { company: 'Google',    students: 1200, avgScore: 68, color: '#6D5DFC' },
+    { company: 'Microsoft', students: 950,  avgScore: 72, color: '#3B82F6' },
+    { company: 'Amazon',    students: 880,  avgScore: 65, color: '#F59E0B' },
   ];
 
   useEffect(() => {
     async function loadData() {
-      // Fetch users
-      const { count: usersCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
-      // Fetch quizzes
-      const { count: quizzesCount } = await supabase.from('quizzes').select('*', { count: 'exact', head: true }).eq('status', 'active');
-      // Fetch questions count
+      const { count: usersCount }     = await supabase.from('profiles').select('*', { count: 'exact', head: true });
+      const { count: quizzesCount }   = await supabase.from('quizzes').select('*', { count: 'exact', head: true }).eq('status', 'active');
       const { count: questionsCount } = await supabase.from('questions').select('*', { count: 'exact', head: true });
-      
-      // Fetch recent questions
-      const { data: questions } = await supabase.from('questions').select('*').order('created_at', { ascending: false }).limit(5);
-
-      setStats({
-        totalUsers: usersCount || 0,
-        activeQuizzes: quizzesCount || 0,
-        totalQuestions: questionsCount || 0,
-      });
-
+      const { data: questions }       = await supabase.from('questions').select('*').order('created_at', { ascending: false }).limit(5);
+      setStats({ totalUsers: usersCount || 0, activeQuizzes: quizzesCount || 0, totalQuestions: questionsCount || 0 });
       if (questions) setRecentQuestions(questions);
-
-      // Create a mock activity log since we don't have a dedicated audit log table yet
-      setActivityLog([
-        { action: 'Admin logged in', time: new Date().toLocaleTimeString(), user: 'System', type: 'system' }
-      ]);
-      
       setLoading(false);
     }
     loadData();
-  }, [supabase]);
+  }, []);
 
   const kpis = [
-    { label: 'Total Users', value: stats.totalUsers.toLocaleString(), change: 5.2, icon: <Users className="text-black" /> },
-    { label: 'Active Quizzes', value: stats.activeQuizzes.toLocaleString(), change: 2.1, icon: <FileText className="text-black" /> },
-    { label: 'Total Questions', value: stats.totalQuestions.toLocaleString(), change: 1.5, icon: <HelpCircle className="text-black" /> },
-    { label: 'Completion Rate', value: '68%', change: -1.2, icon: <TrendingUp className="text-black" /> }
+    { label: 'Total Users',      value: stats.totalUsers.toLocaleString(),      change: 5.2,  icon: Users,       color: '#6D5DFC' },
+    { label: 'Active Quizzes',   value: stats.activeQuizzes.toLocaleString(),   change: 2.1,  icon: FileText,    color: '#22C55E' },
+    { label: 'Total Questions',  value: stats.totalQuestions.toLocaleString(),  change: 1.5,  icon: HelpCircle,  color: '#F59E0B' },
+    { label: 'Completion Rate',  value: '68%',                                  change: -1.2, icon: TrendingUp,  color: '#3B82F6' },
   ];
+
+  const diffBadge = (change: number) => (
+    <span className="flex items-center gap-1 px-2 py-0.5 text-xs font-semibold" style={{ background: change >= 0 ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)', color: change >= 0 ? 'var(--color-success)' : 'var(--color-danger)', borderRadius: 'var(--radius-full)' }}>
+      {change >= 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />} {Math.abs(change)}%
+    </span>
+  );
 
   return (
     <AdminLayout role="admin">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl font-bold font-display text-black">Admin Dashboard</h1>
-          <p className="text-sm font-bold text-black/60 font-mono uppercase tracking-tight mt-1">Manage content, track engagement, and monitor platform health</p>
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>Admin Dashboard</h1>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Manage content, track engagement, and monitor platform health</p>
         </motion.div>
 
-        {/* KPIs */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-          {kpis.map((kpi, i) => (
-            <motion.div key={kpi.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 + i * 0.04 }}
-              className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111] hover:bg-[var(--primary)] transition-all group hover:translate-x-[-2px] hover:translate-y-[-2px]">
-              <div className="flex items-center justify-between mb-4 text-black">
-                <div className="p-2.5 border-4 border-black bg-white shadow-[4px_4px_0px_#000] group-hover:shadow-none transition-all">
-                  {kpi.icon}
+        {/* KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {kpis.map((kpi, i) => {
+            const Icon = kpi.icon;
+            return (
+              <motion.div key={kpi.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + i * 0.04 }}
+                className="p-5" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-9 h-9 flex items-center justify-center" style={{ background: `${kpi.color}12`, borderRadius: 'var(--radius-md)', border: `1px solid ${kpi.color}25` }}>
+                    <Icon size={16} style={{ color: kpi.color }} />
+                  </div>
+                  {diffBadge(kpi.change)}
                 </div>
-                <div className={`flex items-center gap-1 text-[10px] font-black border-2 border-black px-2 py-1 shadow-[2px_2px_0px_#000] ${kpi.change >= 0 ? 'bg-[var(--primary)]' : 'bg-[#ff6b6b]'}`}>
-                  {kpi.change >= 0 ? <TrendingUp size={12} strokeWidth={4} /> : <TrendingDown size={12} strokeWidth={4} />}
-                  {Math.abs(kpi.change)}%
-                </div>
-              </div>
-              <div className="text-3xl font-black font-mono text-black mb-1 tracking-tighter">{loading ? '...' : kpi.value}</div>
-              <div className="text-[10px] text-black/60 font-black uppercase tracking-widest font-mono">{kpi.label}</div>
-            </motion.div>
-          ))}
+                <div className="text-2xl font-bold mb-0.5" style={{ color: 'var(--color-text-primary)' }}>{loading ? '—' : kpi.value}</div>
+                <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</div>
+              </motion.div>
+            );
+          })}
         </div>
 
-        {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Category Performance */}
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-            className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-            <h3 className="text-lg font-black text-black uppercase tracking-tight mb-1">Category Performance</h3>
-            <p className="text-[10px] font-black text-black/40 font-mono mb-8 uppercase tracking-widest">Average scores by category</p>
-            <div className="h-[250px]">
+        {/* Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Category Bar Chart */}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+            className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--color-text-primary)' }}>Category Performance</h3>
+            <p className="text-xs mb-5" style={{ color: 'var(--color-text-muted)' }}>Average scores by category</p>
+            <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categoryPerformance} barSize={40}>
-                  <XAxis dataKey="category" axisLine={false} tickLine={false} tick={{ fill: 'black', fontSize: 10, fontWeight: '900' }} />
+                <BarChart data={categoryPerformance} barSize={36}>
+                  <XAxis dataKey="category" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} />
                   <YAxis hide />
-                  <Tooltip contentStyle={{ background: 'white', border: '4px solid black', borderRadius: 0, fontSize: 11, color: 'black', fontWeight: '900', boxShadow: '6px 6px 0px 0px rgba(17,17,17,1)' }} />
-                  <Bar dataKey="avgScore">
-                    {categoryPerformance.map((e, i) => <Cell key={i} fill={e.color} stroke="black" strokeWidth={4} />)}
+                  <Tooltip contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '8px', fontSize: 12, boxShadow: 'var(--shadow-2)' }} />
+                  <Bar dataKey="avgScore" radius={[6, 6, 0, 0]}>
+                    {categoryPerformance.map((e, i) => <Cell key={i} fill={e.color} opacity={0.85} />)}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -124,106 +104,99 @@ export default function AdminDashboardPage() {
           </motion.div>
 
           {/* Company Insights */}
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-            <h3 className="text-lg font-black text-black uppercase tracking-tight mb-1">Company Prep Insights</h3>
-            <p className="text-[10px] font-black font-mono text-black/40 mb-8 uppercase tracking-widest">Students preparing by company</p>
-            <div className="space-y-6">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+            className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--color-text-primary)' }}>Company Prep Insights</h3>
+            <p className="text-xs mb-5" style={{ color: 'var(--color-text-muted)' }}>Students preparing by company</p>
+            <div className="space-y-5">
               {companyInsights.map((c, i) => (
-                <div key={c.company} className="flex items-center gap-5">
-                  <span className="text-2xl font-black border-4 border-black w-12 h-12 flex items-center justify-center bg-white shadow-[4px_4px_0px_#111111] text-black font-display rotate-[-3deg]">{c.logo}</span>
+                <div key={c.company} className="flex items-center gap-4">
+                  <div className="w-9 h-9 flex-shrink-0 flex items-center justify-center font-bold text-white text-sm" style={{ background: c.color, borderRadius: 'var(--radius-md)' }}>{c.company[0]}</div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-black text-black uppercase tracking-widest">{c.company}</span>
-                      <span className="text-[10px] font-black text-black/40 font-mono tracking-widest">{c.students.toLocaleString()} STUDENTS</span>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{c.company}</span>
+                      <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{c.students.toLocaleString()} students</span>
                     </div>
-                    <div className="h-4 bg-black/5 border-4 border-black rounded-none overflow-hidden relative">
-                      <motion.div className="h-full border-r-4 border-black shadow-[2px_0px_0px_rgba(0,0,0,0.2)]" style={{ background: c.color }}
-                        initial={{ width: 0 }} animate={{ width: `${c.avgScore}%` }}
-                        transition={{ duration: 1, delay: 0.25 + i * 0.1 }} />
+                    <div className="h-2 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-secondary)' }}>
+                      <motion.div className="h-full rounded-full" style={{ background: c.color, opacity: 0.7 }}
+                        initial={{ width: 0 }} animate={{ width: `${c.avgScore}%` }} transition={{ duration: 1, delay: 0.3 + i * 0.1 }} />
                     </div>
                   </div>
-                  <span className="text-sm font-black font-mono w-12 text-right" style={{ color: c.color }}>{c.avgScore}%</span>
+                  <span className="text-sm font-bold w-10 text-right" style={{ color: c.color }}>{c.avgScore}%</span>
                 </div>
               ))}
             </div>
           </motion.div>
         </div>
 
-        {/* Quick Stats + Activity */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Quick Links */}
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-            className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-            <h3 className="text-lg font-black text-black uppercase tracking-tight mb-6">Quick Actions</h3>
-            <div className="space-y-4">
+        {/* Bottom row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Quick Actions */}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+            className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+            <h3 className="text-sm font-semibold mb-4" style={{ color: 'var(--color-text-primary)' }}>Quick Actions</h3>
+            <div className="space-y-2">
               {[
-                { label: 'Add Questions', icon: HelpCircle, href: '/admin/questions', count: `${stats.totalQuestions} total`, color: '#d1ff4d' },
-                { label: 'Create Quiz', icon: FileText, href: '/admin/quizzes', count: `${stats.activeQuizzes} active`, color: '#b68cf2' },
-                { label: 'View Students', icon: Users, href: '/admin/users', count: `${stats.totalUsers} users`, color: '#ffda4d' },
-                { label: 'Analytics', icon: BarChart3, href: '/admin/analytics', count: 'Live data', color: '#ff6b6b' },
-              ].map((item, i) => (
-                <Link key={item.label} href={item.href}
-                  className="flex items-center gap-4 p-5 rounded-none bg-white border-4 border-black hover:bg-[var(--primary)] shadow-[6px_6px_0px_#111111] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all group">
-                  <div className="p-2.5 border-4 border-black bg-white group-hover:shadow-none transition-all shadow-[3px_3px_0px_#000]" style={{ background: item.color }}>
-                    <item.icon size={20} strokeWidth={4} className="text-black" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-xs font-black text-black uppercase tracking-widest">{item.label}</div>
-                    <div className="text-[10px] font-mono font-black text-black/40 uppercase tracking-widest">{loading ? '...' : item.count}</div>
-                  </div>
-                  <ChevronRight size={20} strokeWidth={4} className="text-black opacity-0 group-hover:opacity-100 transition-all group-hover:translate-x-1" />
-                </Link>
-              ))}
+                { label: 'Add Questions',  icon: HelpCircle, href: '/admin/questions', count: `${stats.totalQuestions} total`, color: '#6D5DFC' },
+                { label: 'Create Quiz',    icon: FileText,   href: '/admin/quizzes',   count: `${stats.activeQuizzes} active`, color: '#22C55E' },
+                { label: 'View Students', icon: Users,      href: '/admin/users',     count: `${stats.totalUsers} users`,    color: '#F59E0B' },
+                { label: 'Analytics',     icon: BarChart3,  href: '/admin/analytics', count: 'Live data',                    color: '#3B82F6' },
+              ].map(item => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.label} href={item.href}>
+                    <div className="flex items-center gap-3 p-3 group transition-all duration-150" style={{ borderRadius: 'var(--radius-lg)' }}
+                      onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                      <div className="w-8 h-8 flex items-center justify-center" style={{ background: `${item.color}12`, borderRadius: 'var(--radius-sm)' }}>
+                        <Icon size={15} style={{ color: item.color }} />
+                      </div>
+                      <div className="flex-1">
+                        <div className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{item.label}</div>
+                        <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{loading ? '—' : item.count}</div>
+                      </div>
+                      <ChevronRight size={14} style={{ color: 'var(--color-text-muted)' }} className="transition-transform duration-150 group-hover:translate-x-1" />
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </motion.div>
 
           {/* Recent Questions */}
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-            className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-            <div className="flex items-center justify-between mb-6 text-black">
-              <h3 className="text-lg font-black uppercase tracking-tight">Recent Activity</h3>
-              <Link href="/admin/questions" className="text-[10px] font-black uppercase tracking-widest bg-[var(--primary)] border-2 border-black px-3 py-1 shadow-[3px_3px_0px_#111111] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px] transition-all">View All</Link>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+            className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Recent Questions</h3>
+              <Link href="/admin/questions"><span className="text-xs font-medium" style={{ color: 'var(--color-primary)' }}>View all →</span></Link>
             </div>
-            <div className="space-y-4">
-              {loading ? <div className="text-xs font-black font-mono text-black/40 text-center py-12 uppercase tracking-widest animate-pulse">Fetching latest data...</div> : 
-               recentQuestions.map(q => (
-                <div key={q.id} className="p-5 rounded-none bg-white border-4 border-black shadow-[6px_6px_0px_#111111] hover:bg-black/5 transition-all cursor-pointer group">
-                  <p className="text-xs font-black text-black truncate mb-3 uppercase tracking-tight group-hover:text-[var(--primary)] transition-colors">{q.text}</p>
-                  <div className="flex items-center gap-3 text-[9px] font-mono font-black uppercase tracking-widest text-black/40">
-                    <span className="bg-black text-white px-2 py-0.5 border-2 border-black">{q.category}</span>
-                    <span className={cn(
-                      "px-2 py-0.5 border-4 border-black shadow-[2px_2px_0px_#111111]",
-                      q.status === 'active' ? 'bg-[var(--primary)] text-black' : 'bg-[var(--secondary)] text-black'
-                    )}>{q.status}</span>
+            <div className="space-y-3">
+              {loading ? (
+                [...Array(3)].map((_, i) => <div key={i} className="skeleton h-12 rounded-lg" />)
+              ) : recentQuestions.map(q => (
+                <div key={q.id} className="p-3 transition-colors" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                  <p className="text-xs font-medium truncate mb-1.5" style={{ color: 'var(--color-text-primary)' }}>{q.text}</p>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs px-2 py-0.5 capitalize" style={{ background: 'var(--color-primary-subtle)', color: 'var(--color-primary)', borderRadius: 'var(--radius-full)' }}>{q.category}</span>
+                    <span className="text-xs px-2 py-0.5 capitalize" style={{ background: q.status === 'active' ? 'rgba(34,197,94,0.1)' : 'rgba(245,158,11,0.1)', color: q.status === 'active' ? 'var(--color-success)' : '#B45309', borderRadius: 'var(--radius-full)' }}>{q.status}</span>
                   </div>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* Activity Log */}
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
-            className="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-            <h3 className="text-lg font-black mb-6 text-black uppercase tracking-tight">System Events</h3>
-            <div className="space-y-6">
-              {activityLog.map((log, i) => (
-                <div key={i} className="flex gap-5">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-5 h-5 border-4 border-black shadow-[3px_3px_0px_#000] rotate-45 ${
-                      log.type === 'content' ? 'bg-[#b68cf2]' : log.type === 'system' ? 'bg-[#d1ff4d]' :
-                      log.type === 'config' ? 'bg-[#ffda4d]' : 'bg-[#ff6b6b]'
-                    }`} />
-                    {i < activityLog.length - 1 && <div className="w-1.5 flex-1 bg-black mt-3 shadow-[1px_0px_0px_rgba(255,255,255,0.2)]" />}
-                  </div>
-                  <div className="flex-1 pb-6 border-b-4 border-black/10 last:border-0">
-                    <p className="text-xs font-black text-black uppercase tracking-tighter leading-none mb-3">{log.action}</p>
-                    <div className="flex items-center gap-3 text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">
-                      <Clock size={12} strokeWidth={4} /> {log.time} · {log.user}
-                    </div>
-                  </div>
-                </div>
-              ))}
+          {/* System Events */}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
+            className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+            <h3 className="text-sm font-semibold mb-4" style={{ color: 'var(--color-text-primary)' }}>System Events</h3>
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center" style={{ background: 'rgba(34,197,94,0.1)', borderRadius: 'var(--radius-md)' }}>
+                <Clock size={14} style={{ color: 'var(--color-success)' }} />
+              </div>
+              <div>
+                <p className="text-sm font-medium mb-0.5" style={{ color: 'var(--color-text-primary)' }}>Admin logged in</p>
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Just now · System</p>
+              </div>
             </div>
           </motion.div>
         </div>

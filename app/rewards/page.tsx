@@ -4,19 +4,16 @@ import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { spinPrizes } from '@/lib/mock-data/game';
 import { useUser } from '@/lib/context/UserContext';
-import { ArrowLeft, Gift, Sparkles } from 'lucide-react';
+import { ArrowLeft, Gift, Sparkles, Star } from 'lucide-react';
 import Link from 'next/link';
-import AppShell from '@/components/layout/AppShell';
-import { cn } from '@/lib/cn';
 
 export default function SpinWheelPage() {
   const { addXP, addCoins, gainHeart, refreshProfile } = useUser();
-  const [spinAvailable, setSpinAvailable] = React.useState(true);
+  const [spinAvailable, setSpinAvailable] = useState(true);
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [result, setResult] = useState<typeof spinPrizes[0] | null>(null);
   const [showResult, setShowResult] = useState(false);
-
   const segmentAngle = 360 / spinPrizes.length;
 
   const spin = useCallback(() => {
@@ -25,7 +22,6 @@ export default function SpinWheelPage() {
     setShowResult(false);
     setResult(null);
 
-    // Weighted random
     const rand = Math.random();
     let cumulative = 0;
     let winnerIdx = 0;
@@ -38,7 +34,6 @@ export default function SpinWheelPage() {
     const targetAngle = 360 - (winnerIdx * segmentAngle + segmentAngle / 2);
     const spins = 5 + Math.random() * 3;
     const finalRotation = rotation + spins * 360 + targetAngle;
-
     setRotation(finalRotation);
 
     setTimeout(() => {
@@ -46,129 +41,116 @@ export default function SpinWheelPage() {
       setSpinning(false);
       setShowResult(true);
       setSpinAvailable(false);
-
-      // Apply reward
       if (prize.type === 'xp') addXP(prize.value);
       else if (prize.type === 'coins') addCoins(prize.value);
       else if (prize.type === 'hearts') gainHeart();
-
       refreshProfile();
     }, 4500);
   }, [spinning, spinAvailable, rotation, segmentAngle, addXP, addCoins, gainHeart, refreshProfile]);
 
   return (
-    <AppShell>
-      <div className="max-w-xl mx-auto bg-white border-4 border-black p-8 md:p-12 shadow-[12px_12px_0px_#000] text-black relative z-10 text-center my-6">
-        <div className="mb-8 text-left border-b-4 border-black pb-4">
-          <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-black/40 hover:text-black transition-colors mb-4 font-mono">
-            <ArrowLeft size={14} strokeWidth={4} /> Back to Dashboard
-          </Link>
-          <h1 className="text-3xl font-black uppercase tracking-tighter text-black flex items-center gap-3">
-            <Gift size={28} strokeWidth={4} className="text-[var(--primary)]" /> Daily Reward Protocol
-          </h1>
-          <p className="text-xs font-black font-mono text-black/40 mt-1 uppercase tracking-widest">
-            Spin the wheel for complimentary resources every 24 hours
-          </p>
-        </div>
+    <div className="max-w-lg mx-auto">
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <Link href="/dashboard">
+          <button className="flex items-center gap-2 text-sm mb-4 transition-colors duration-150" style={{ color: 'var(--color-text-muted)' }}
+            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-text-primary)'}
+            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-muted)'}>
+            <ArrowLeft size={15} /> Back to Dashboard
+          </button>
+        </Link>
+        <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+          <Gift size={22} style={{ color: 'var(--color-primary)' }} /> Daily Reward Spin
+        </h1>
+        <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Spin once every 24 hours to claim free rewards</p>
+      </motion.div>
 
-        {/* Wheel Container */}
-        <div className="relative w-80 h-80 mx-auto mb-10 flex items-center justify-center">
+      {/* Card */}
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+        className="p-8 text-center" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-2xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)' }}>
+
+        {/* Wheel */}
+        <div className="relative w-72 h-72 mx-auto mb-8 flex items-center justify-center">
           {/* Pointer */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 z-20">
-            <div className="w-0 h-0 border-l-[16px] border-r-[16px] border-t-[28px] border-l-transparent border-r-transparent border-t-black drop-shadow-[3px_3px_0px_rgba(0,0,0,0.2)]" />
-            <div className="w-0 h-0 border-l-[12px] border-r-[12px] border-t-[22px] border-l-transparent border-r-transparent border-t-[var(--primary)] absolute top-0.5 left-1/2 -translate-x-1/2" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-3 z-20">
+            <div className="w-0 h-0 border-l-[12px] border-r-[12px] border-t-[20px] border-l-transparent border-r-transparent" style={{ borderTopColor: 'var(--color-primary)' }} />
           </div>
 
-          {/* Wheel */}
+          {/* Spinning wheel */}
           <motion.div
-            className="w-full h-full rounded-full border-4 border-black relative overflow-hidden bg-transparent shadow-[6px_6px_0px_#000]"
+            className="w-full h-full rounded-full relative overflow-hidden"
+            style={{ boxShadow: 'var(--shadow-4)', border: '4px solid var(--color-border)' }}
             animate={{ rotate: rotation }}
             transition={{ duration: 4.5, ease: [0.2, 0.8, 0.2, 1] }}
           >
             {spinPrizes.map((prize, i) => {
               const angle = i * segmentAngle;
               return (
-                <div key={prize.id}
-                  className="absolute inset-0 origin-center"
-                  style={{ transform: `rotate(${angle}deg)` }}>
-                  {/* Sector divider line */}
-                  <div className="absolute top-0 left-1/2 w-1 h-1/2 origin-bottom bg-black" />
-                  
-                  {/* Container rotated to the center of the sector */}
-                  <div className="absolute inset-0 origin-center"
-                    style={{ transform: `rotate(${segmentAngle / 2}deg)` }}>
-                    
-                    {/* Aligned radially: icon at the outer rim, text running inwards */}
-                    <div className="absolute flex items-center gap-1.5"
-                      style={{
-                        top: '24%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%) rotate(90deg)',
-                        transformOrigin: 'center center',
-                        width: '105px',
-                        justifyContent: 'flex-start',
-                      }}>
-                      <span className="text-2xl filter drop-shadow-[1.5px_1.5px_0px_rgba(0,0,0,0.8)] flex-shrink-0">{prize.icon}</span>
-                      <span className="text-[9px] font-black text-white uppercase tracking-wider filter drop-shadow-[1px_1px_0px_rgba(0,0,0,0.9)] font-mono truncate">{prize.label}</span>
+                <div key={prize.id} className="absolute inset-0 origin-center" style={{ transform: `rotate(${angle}deg)` }}>
+                  <div className="absolute top-0 left-1/2 w-0.5 h-1/2 origin-bottom" style={{ background: 'rgba(255,255,255,0.3)' }} />
+                  <div className="absolute inset-0 origin-center" style={{ transform: `rotate(${segmentAngle / 2}deg)` }}>
+                    <div className="absolute flex items-center gap-1" style={{ top: '22%', left: '50%', transform: 'translate(-50%, -50%) rotate(90deg)', width: '90px', justifyContent: 'flex-start' }}>
+                      <span className="text-xl flex-shrink-0 filter drop-shadow-sm">{prize.icon}</span>
+                      <span className="text-[9px] font-bold text-white uppercase tracking-wide truncate" style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.8)' }}>{prize.label}</span>
                     </div>
                   </div>
                 </div>
               );
             })}
-
-            {/* Center Hub */}
-            <div className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white border-4 border-black flex items-center justify-center z-10 shadow-[3px_3px_0px_#000]">
-              <Sparkles size={24} className="text-black" />
+            {/* Conic bg */}
+            <div className="absolute inset-0 rounded-full -z-10" style={{ background: `conic-gradient(${spinPrizes.map((p, i) => `${p.color} ${i * segmentAngle}deg ${(i + 1) * segmentAngle}deg`).join(', ')})` }} />
+            {/* Center hub */}
+            <div className="absolute inset-0 m-auto w-14 h-14 rounded-full flex items-center justify-center z-10" style={{ background: 'var(--color-surface)', border: '3px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+              <Sparkles size={20} style={{ color: 'var(--color-primary)' }} />
             </div>
-
-            {/* Conic gradient background */}
-            <div className="absolute inset-0 rounded-full -z-10" style={{
-              background: `conic-gradient(${spinPrizes.map((p, i) => `${p.color} ${i * segmentAngle}deg ${(i + 1) * segmentAngle}deg`).join(', ')})`,
-            }} />
           </motion.div>
         </div>
 
-        {/* Spin Button */}
-        <button
-          onClick={spin}
-          disabled={spinning || !spinAvailable}
-          className={cn(
-            "px-10 py-5 border-4 border-black text-sm font-black uppercase tracking-widest transition-all shadow-[6px_6px_0px_#000] font-mono",
-            !spinAvailable
-              ? "bg-black/5 text-black/30 cursor-not-allowed shadow-none translate-x-[2px] translate-y-[2px]"
-              : spinning
-              ? "bg-[var(--primary)] text-black cursor-wait shadow-none translate-x-[2px] translate-y-[2px]"
-              : "bg-[var(--primary)] text-black hover:bg-black hover:text-[var(--primary)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]"
-          )}
-        >
-          {spinning ? '✨ Spinning...' : !spinAvailable ? '🔒 Protocol Locked (24h)' : '🎰 Spin Wheel'}
+        {/* Spin button */}
+        <button onClick={spin} disabled={spinning || !spinAvailable}
+          className="px-10 py-3.5 text-sm font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            background: spinAvailable && !spinning ? 'linear-gradient(135deg, var(--color-primary), var(--color-accent))' : 'var(--color-surface-secondary)',
+            color: spinAvailable && !spinning ? 'white' : 'var(--color-text-muted)',
+            borderRadius: 'var(--radius-full)',
+            boxShadow: spinAvailable && !spinning ? 'var(--shadow-primary)' : 'none',
+          }}>
+          {spinning ? '✨ Spinning...' : !spinAvailable ? '🔒 Come back in 24h' : '🎰 Spin the Wheel'}
         </button>
 
-        {/* Result Area */}
+        {/* Result */}
         <AnimatePresence>
           {showResult && result && (
-            <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.8 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20 }}
-              className="mt-10 bg-white border-4 border-black p-6 inline-block shadow-[6px_6px_0px_#000] text-black w-full"
-            >
-              <motion.div animate={{ scale: [1, 1.25, 1], rotate: [0, -5, 5, 0] }} transition={{ duration: 0.5 }}
-                className="text-5xl mb-3">{result.icon}</motion.div>
-              <h3 className="text-xl font-black uppercase tracking-tight mb-1">
-                {result.type === 'nothing' ? 'Try again tomorrow!' : `Received: ${result.label}!`}
+            <motion.div initial={{ opacity: 0, y: 20, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20 }}
+              className="mt-7 p-5" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-xl)', border: '1px solid rgba(109,93,252,0.2)' }}>
+              <motion.div animate={{ scale: [1, 1.2, 1], rotate: [0, -5, 5, 0] }} transition={{ duration: 0.5 }} className="text-4xl mb-3">{result.icon}</motion.div>
+              <h3 className="text-base font-bold mb-1" style={{ color: 'var(--color-primary)' }}>
+                {result.type === 'nothing' ? 'Try again tomorrow!' : `🎉 You won: ${result.label}!`}
               </h3>
-              <p className="text-xs font-black font-mono text-black/40 uppercase tracking-widest">
-                {result.type === 'xp' && 'Experience points injected into your profile.'}
-                {result.type === 'coins' && 'Coins added to your secure wallet.'}
-                {result.type === 'hearts' && 'Energy heart restored to maximum capacity.'}
+              <p className="text-xs" style={{ color: 'var(--color-primary)', opacity: 0.75 }}>
+                {result.type === 'xp'      && 'XP has been added to your profile.'}
+                {result.type === 'coins'   && 'Coins added to your wallet.'}
+                {result.type === 'hearts'  && 'Energy heart restored!'}
                 {result.type === 'powerup' && 'Token added to your inventory.'}
-                {result.type === 'nothing' && 'No loot extracted. Better luck next spin.'}
+                {result.type === 'nothing' && 'Better luck next time!'}
               </p>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-    </AppShell>
+
+        {/* Prize table */}
+        <div className="mt-7 pt-5" style={{ borderTop: '1px solid var(--color-border)' }}>
+          <p className="text-xs font-semibold mb-3 text-left" style={{ color: 'var(--color-text-muted)' }}>Possible rewards</p>
+          <div className="grid grid-cols-3 gap-2">
+            {spinPrizes.filter(p => p.type !== 'nothing').slice(0, 6).map(p => (
+              <div key={p.id} className="flex items-center gap-1.5 p-2" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+                <span className="text-sm">{p.icon}</span>
+                <span className="text-xs truncate" style={{ color: 'var(--color-text-secondary)' }}>{p.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+    </div>
   );
 }
