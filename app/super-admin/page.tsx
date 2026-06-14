@@ -6,7 +6,6 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
 import { Users, Shield, BookOpen, Crown, Activity, HelpCircle, Loader2, ChevronRight, Settings } from 'lucide-react';
 import Link from 'next/link';
-import { cn } from '@/lib/cn';
 
 export default function SuperAdminPage() {
   const supabase = createClient();
@@ -41,107 +40,115 @@ export default function SuperAdminPage() {
       setLoading(false);
     }
     loadStats();
-  }, [supabase]);
+  }, []);
 
   const kpis = [
-    { label: 'Total Users', value: stats.totalUsers, icon: <Users size={24} strokeWidth={4} className="text-black" />, color: '#b68cf2' },
-    { label: 'Active Quizzes', value: stats.activeQuizzes, icon: <Activity size={24} strokeWidth={4} className="text-black" />, color: '#ffda4d' },
-    { label: 'Admin Staff', value: stats.adminUsers, icon: <Shield size={24} strokeWidth={4} className="text-black" />, color: '#ff6b6b' },
-    { label: 'Total Questions', value: stats.totalQuestions, icon: <HelpCircle size={24} strokeWidth={4} className="text-black" />, color: '#d1ff4d' },
+    { label: 'Total Users', value: stats.totalUsers, icon: Users, color: '#6D5DFC' },
+    { label: 'Active Quizzes', value: stats.activeQuizzes, icon: Activity, color: '#22C55E' },
+    { label: 'Admin Staff', value: stats.adminUsers, icon: Shield, color: '#EF4444' },
+    { label: 'Total Questions', value: stats.totalQuestions, icon: HelpCircle, color: '#F59E0B' },
   ];
 
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-7xl mx-auto space-y-12">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-4 border-black pb-8">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-6xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Crown size={56} className="text-black" strokeWidth={5} /> Dashboard
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <Crown size={24} style={{ color: '#F59E0B' }} /> Super Admin Overview
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-2 border-black shadow-[2px_2px_0px_#222]">Platform Overview & System Metrics</p>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Monitor system-wide metrics and control administrative actions</p>
           </div>
-          <div className="flex gap-4">
-             <div className="bg-black text-[var(--primary)] border-2 border-black px-6 py-4 shadow-[4px_4px_0px_#222] flex flex-col justify-center">
-                <span className="text-[10px] font-black uppercase text-white/40 leading-none mb-1">Status</span>
-                <span className="text-xs font-black uppercase text-white leading-none">All Systems GO</span>
-             </div>
+          <div className="flex items-center gap-2 px-3 py-1.5" style={{ background: 'rgba(34,197,94,0.1)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(34,197,94,0.2)', color: 'var(--color-success)', fontSize: '12px', fontWeight: 600 }}>
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> All Systems Operational
           </div>
         </motion.div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-32 space-y-6">
-            <Loader2 className="animate-spin text-black" size={64} strokeWidth={4} />
-            <span className="text-xs font-black font-mono uppercase tracking-widest">Decoding Stream...</span>
+          <div className="flex justify-center py-20">
+            <Loader2 className="animate-spin" size={28} style={{ color: 'var(--color-primary)' }} />
           </div>
         ) : (
           <>
-            {/* 4 KPIs */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-              {kpis.map((kpi, i) => (
-                <motion.div key={kpi.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + i * 0.05 }}
-                  className="bg-white border-2 border-black p-8 hover:bg-black group shadow-[6px_6px_0px_#222] transition-all hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none">
-                  <div className="flex items-center justify-between mb-8">
-                    <div className="p-4 border-2 border-black shadow-[2px_2px_0px_#222] group-hover:shadow-none group-hover:bg-white transition-all" style={{ background: kpi.color }}>{kpi.icon}</div>
-                  </div>
-                  <div className="text-5xl font-black font-mono mb-2 text-black group-hover:text-white tracking-tighter leading-none">{kpi.value.toLocaleString()}</div>
-                  <div className="text-[10px] text-black/60 group-hover:text-white/40 font-black uppercase tracking-[0.2em] font-mono">{kpi.label}</div>
-                </motion.div>
-              ))}
+            {/* KPI Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {kpis.map((kpi, i) => {
+                const Icon = kpi.icon;
+                return (
+                  <motion.div key={kpi.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+                    className="p-5" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                    <div className="w-9 h-9 flex items-center justify-center mb-4" style={{ background: `${kpi.color}12`, borderRadius: 'var(--radius-md)', border: `1px solid ${kpi.color}25` }}>
+                      <Icon size={16} style={{ color: kpi.color }} />
+                    </div>
+                    <div className="text-2xl font-bold mb-0.5" style={{ color: 'var(--color-text-primary)' }}>{kpi.value.toLocaleString()}</div>
+                    <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</div>
+                  </motion.div>
+                );
+              })}
             </div>
 
-            {/* Content Summary */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-              <div className="bg-white border-2 border-black p-10 shadow-[8px_8px_0px_var(--primary)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all">
-                <h3 className="text-3xl font-black text-black mb-8 flex items-center gap-4 uppercase tracking-tighter border-b-2 border-black pb-4">
-                  <BookOpen size={32} strokeWidth={4} className="text-black" /> Content Management
-                </h3>
-                <p className="text-sm font-black font-mono text-black/60 mb-10 leading-relaxed uppercase tracking-tight">
-                  You have <span className="bg-[var(--primary)] text-black px-3 py-1 border-2 border-black font-black">{stats.totalQuestions} questions</span> and <span className="bg-[var(--secondary)] text-black px-3 py-1 border-2 border-black font-black">{stats.activeQuizzes} active quizzes</span> live on the platform.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-6">
-                  <Link href="/super-admin/content/create-quiz" className="px-8 py-5 bg-black text-[var(--primary)] border-2 border-black text-xs font-black hover:bg-[var(--primary)] hover:text-black transition-all shadow-[4px_4px_0px_#222] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] uppercase tracking-widest text-center">
-                    Create New Quiz
-                  </Link>
-                  <Link href="/super-admin/content" className="px-8 py-5 bg-white text-black border-2 border-black text-xs font-black hover:bg-black hover:text-white transition-all shadow-[4px_4px_0px_#222] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] uppercase tracking-widest text-center">
-                    Manage Content
-                  </Link>
+            {/* Quick Management Areas */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Content Panel */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+                className="p-6 flex flex-col justify-between" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
+                    <BookOpen size={18} style={{ color: 'var(--color-primary)' }} /> Content & Question Bank
+                  </h3>
+                  <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--color-text-muted)' }}>
+                    Manage curriculum quizzes and items. There are currently <strong style={{ color: 'var(--color-text-primary)' }}>{stats.totalQuestions} questions</strong> configured within <strong style={{ color: 'var(--color-text-primary)' }}>{stats.activeQuizzes} active quizzes</strong>.
+                  </p>
                 </div>
-              </div>
+                <div className="flex flex-wrap gap-3">
+                  <Link href="/super-admin/content/create-quiz" className="btn-primary px-5 py-2.5 text-xs">Create New Quiz</Link>
+                  <Link href="/super-admin/content" className="btn-ghost px-5 py-2.5 text-xs">Manage Content</Link>
+                </div>
+              </motion.div>
 
-              <div className="bg-white border-2 border-black p-10 shadow-[8px_8px_0px_var(--secondary)] hover:translate-x-[-2px] hover:translate-y-[-2px] transition-all">
-                <h3 className="text-3xl font-black text-black mb-8 flex items-center gap-4 uppercase tracking-tighter border-b-2 border-black pb-4">
-                  <Shield size={32} strokeWidth={4} className="text-black" /> Admin Management
-                </h3>
-                <p className="text-sm font-black font-mono text-black/60 mb-10 leading-relaxed uppercase tracking-tight">
-                  Manage roles and permissions for your <span className="text-black font-black underline decoration-4 decoration-[var(--primary)] underline-offset-8">{stats.adminUsers} staff members</span>.
-                </p>
-                <div className="flex">
-                  <Link href="/super-admin/admins" className="px-8 py-5 bg-[var(--primary)] text-black border-2 border-black text-xs font-black hover:bg-black hover:text-[var(--primary)] transition-all shadow-[4px_4px_0px_#222] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] uppercase tracking-widest text-center w-full sm:w-auto">
-                    Manage Admins
-                  </Link>
+              {/* Admin staff panel */}
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+                className="p-6 flex flex-col justify-between" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
+                    <Shield size={18} style={{ color: '#EF4444' }} /> Admin Management
+                  </h3>
+                  <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--color-text-muted)' }}>
+                    Configure, onboard, and audit staff members. You have <strong style={{ color: 'var(--color-text-primary)' }}>{stats.adminUsers} administrator accounts</strong> active on this platform.
+                  </p>
                 </div>
-              </div>
+                <div>
+                  <Link href="/super-admin/admins" className="btn-primary px-5 py-2.5 text-xs" style={{ background: '#EF4444' }}>Manage Administrators</Link>
+                </div>
+              </motion.div>
             </div>
 
             {/* Quick Links */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-               {[
-                { label: 'User Analytics', href: '/super-admin/analytics', icon: Users, color: '#b68cf2' },
-                { label: 'System Settings', href: '/super-admin/settings', icon: Settings, color: '#ff6b6b' },
-                { label: 'Platform Logs', href: '/super-admin/analytics', icon: Activity, color: '#d1ff4d' },
-              ].map((item, i) => (
-                <Link key={item.label} href={item.href} className="bg-white border-2 border-black p-6 flex items-center justify-between group hover:bg-black shadow-[4px_4px_0px_#222] transition-all hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-                  <div className="flex items-center gap-5">
-                    <div className="p-3 border-2 border-black bg-white shadow-[2px_2px_0px_#222] group-hover:shadow-none group-hover:bg-white transition-all" style={{ background: item.color }}>
-                      <item.icon size={24} strokeWidth={4} className="text-black" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {[
+                { label: 'User Analytics', href: '/super-admin/analytics', icon: Users, color: '#6D5DFC' },
+                { label: 'System Settings', href: '/super-admin/settings', icon: Settings, color: '#EF4444' },
+                { label: 'Platform Logs', href: '/super-admin/analytics', icon: Activity, color: '#22C55E' },
+              ].map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <Link key={item.label} href={item.href}>
+                    <div className="p-4 flex items-center justify-between group transition-all duration-150"
+                      style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}
+                      onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = 'var(--shadow-3)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'var(--shadow-2)'; }}>
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 flex items-center justify-center" style={{ background: `${item.color}12`, borderRadius: 'var(--radius-md)' }}>
+                          <Icon size={15} style={{ color: item.color }} />
+                        </div>
+                        <span className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>{item.label}</span>
+                      </div>
+                      <ChevronRight size={15} style={{ color: 'var(--color-text-muted)' }} className="transition-transform duration-150 group-hover:translate-x-1" />
                     </div>
-                    <span className="text-xs font-black text-black group-hover:text-white uppercase tracking-[0.15em]">{item.label}</span>
-                  </div>
-                  <ChevronRight size={24} strokeWidth={4} className="text-black group-hover:text-white opacity-0 group-hover:opacity-100 group-hover:translate-x-2 transition-all" />
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </>
         )}
@@ -149,4 +156,3 @@ export default function SuperAdminPage() {
     </AdminLayout>
   );
 }
-

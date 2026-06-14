@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { engagementFunnel, companyInsights } from '@/lib/mock-data/admin';
 import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, Tooltip, BarChart, Bar, Cell } from 'recharts';
-import { BarChart3, TrendingUp, Globe, Loader2 } from 'lucide-react';
+import { Globe, Loader2, TrendingUp, BarChart3 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 export default function SuperAdminAnalyticsPage() {
@@ -55,10 +55,10 @@ export default function SuperAdminAnalyticsPage() {
       setStats({
         growth: Object.values(growthMap),
         categories: categoryData.length > 0 ? categoryData : [
-          { category: 'Reading Comprehension', avgScore: 78, color: '#06b6d4' },
-          { category: 'Sentence Correction', avgScore: 64, color: '#8b5cf6' },
-          { category: 'Vocabulary', avgScore: 82, color: '#f59e0b' },
-          { category: 'Grammar', avgScore: 88, color: '#10b981' }
+          { category: 'Reading Comp', avgScore: 78, color: '#6D5DFC' },
+          { category: 'Sentence Corr', avgScore: 64, color: '#8B5CF6' },
+          { category: 'Vocabulary', avgScore: 82, color: '#F59E0B' },
+          { category: 'Grammar', avgScore: 88, color: '#10B981' }
         ]
       });
       setLoading(false);
@@ -68,65 +68,72 @@ export default function SuperAdminAnalyticsPage() {
 
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-7xl mx-auto space-y-12">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Globe size={48} strokeWidth={4} className="text-black" /> Platform Analytics
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <Globe size={24} style={{ color: 'var(--color-primary)' }} /> Platform Analytics
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Comprehensive Performance Data & User Metrics</p>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Analyze traffic, performance metrics, and question category accuracy</p>
           </div>
-          <div className="flex gap-4">
-             <div className="bg-black text-[var(--primary)] border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
-                <span className="text-[10px] font-black uppercase text-white/40 leading-none mb-1">Integrity</span>
-                <span className="text-xs font-black uppercase text-white leading-none">Optimized 100%</span>
-             </div>
+          <div className="flex items-center gap-2 px-3 py-1.5" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(109,93,252,0.15)', color: 'var(--color-primary)', fontSize: '12px', fontWeight: 600 }}>
+            Optimized Integrity
           </div>
         </motion.div>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-32 space-y-6">
-            <Loader2 className="animate-spin text-black" size={64} strokeWidth={4} />
-            <span className="text-xs font-black font-mono uppercase tracking-widest">Compiling Analytics Data...</span>
+          <div className="flex justify-center py-20">
+            <Loader2 className="animate-spin" size={28} style={{ color: 'var(--color-primary)' }} />
           </div>
         ) : (
           <>
             {/* User Growth */}
-            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-              className="bg-white border-4 border-black p-8 shadow-[16px_16px_0px_#111111]">
-              <div className="flex items-center justify-between mb-10 border-b-4 border-black pb-4">
-                <h3 className="text-2xl font-black text-black uppercase tracking-tighter">User Growth</h3>
-                <div className="text-[10px] font-black font-mono text-black/40 uppercase">Mode: Cumulative Users</div>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.05 }}
+              className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+              <div className="flex items-center justify-between mb-6 pb-4" style={{ borderBottom: '1px solid var(--color-border)' }}>
+                <h3 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
+                  <TrendingUp size={16} style={{ color: 'var(--color-primary)' }} /> User Growth Trend
+                </h3>
+                <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Cumulative Users</span>
               </div>
-              <div className="h-[300px]">
+              <div className="h-[280px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={stats.growth}>
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'black', fontSize: 12, fontWeight: 900 }} />
+                    <defs>
+                      <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.2}/>
+                        <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-text-secondary)', fontSize: 10, fontWeight: 500 }} />
                     <YAxis hide />
-                    <Tooltip contentStyle={{ background: 'white', border: '4px solid black', borderRadius: 0, fontSize: 12, fontWeight: 900, boxShadow: '8px 8px 0px 0px rgba(17,17,17,1)', textTransform: 'uppercase' }} />
-                    <Area type="stepAfter" dataKey="total" stroke="black" fill="#d1ff4d" strokeWidth={6} fillOpacity={1} />
+                    <Tooltip contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', fontSize: 11, fontWeight: 600, color: 'var(--color-text-primary)' }} />
+                    <Area type="monotone" dataKey="total" stroke="var(--color-primary)" strokeWidth={3} fillOpacity={1} fill="url(#growthGrad)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             </motion.div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Engagement Funnel */}
-              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-                className="bg-white border-4 border-black p-8 shadow-[12px_12px_0px_var(--secondary)]">
-                <h3 className="text-xl font-black text-black uppercase tracking-widest mb-8 border-b-4 border-black pb-2">Engagement funnel</h3>
-                <div className="space-y-6">
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+                className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                <h3 className="text-sm font-semibold pb-3 mb-5" style={{ color: 'var(--color-text-primary)', borderBottom: '1px solid var(--color-border)' }}>Engagement Funnel</h3>
+                <div className="space-y-4">
                   {engagementFunnel.map((step, i) => (
                     <div key={step.stage}>
-                      <div className="flex justify-between text-[11px] font-black uppercase tracking-[0.15em] font-mono mb-2 text-black">
-                        <span>{step.stage}</span>
-                        <span className="bg-black text-white px-2 py-0.5">{step.count.toLocaleString()} ({step.pct}%)</span>
+                      <div className="flex justify-between text-xs mb-1.5" style={{ color: 'var(--color-text-secondary)' }}>
+                        <span className="font-semibold">{step.stage}</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }}>
+                          {step.count.toLocaleString()} ({step.pct}%)
+                        </span>
                       </div>
-                      <div className="h-6 bg-black/5 border-4 border-black overflow-hidden shadow-[4px_4px_0px_#000]">
-                        <motion.div className="h-full border-r-4 border-black" initial={{ width: 0 }}
+                      <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--color-border)' }}>
+                        <motion.div className="h-full rounded-full" initial={{ width: 0 }}
                           animate={{ width: `${step.pct}%` }}
                           transition={{ duration: 1.2, delay: 0.2 + i * 0.1, ease: "circOut" }}
-                          style={{ background: i % 2 === 0 ? '#d1ff4d' : '#b68cf2' }} />
+                          style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }} />
                       </div>
                     </div>
                   ))}
@@ -134,17 +141,17 @@ export default function SuperAdminAnalyticsPage() {
               </motion.div>
 
               {/* Category Performance */}
-              <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-                className="bg-white border-4 border-black p-8 shadow-[12px_12px_0px_var(--primary)]">
-                <h3 className="text-xl font-black text-black uppercase tracking-widest mb-8 border-b-4 border-black pb-2">Category Performance</h3>
-                <div className="h-[280px]">
+              <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+                className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                <h3 className="text-sm font-semibold pb-3 mb-5" style={{ color: 'var(--color-text-primary)', borderBottom: '1px solid var(--color-border)' }}>Category Accuracy Rates</h3>
+                <div className="h-[240px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={stats.categories} barSize={60}>
-                      <XAxis dataKey="category" axisLine={false} tickLine={false} tick={{ fill: 'black', fontSize: 12, fontWeight: 900 }} />
+                    <BarChart data={stats.categories} barSize={40}>
+                      <XAxis dataKey="category" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-text-secondary)', fontSize: 10, fontWeight: 500 }} />
                       <YAxis hide />
-                      <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ background: 'white', border: '4px solid black', borderRadius: 0, fontSize: 12, fontWeight: 900, boxShadow: '8px 8px 0px 0px rgba(17,17,17,1)', textTransform: 'uppercase' }} />
-                      <Bar dataKey="avgScore" radius={[0, 0, 0, 0]}>
-                        {stats.categories.map((e, i) => <Cell key={i} fill={e.color} stroke="black" strokeWidth={4} />)}
+                      <Tooltip cursor={{ fill: 'transparent' }} contentStyle={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', fontSize: 11, color: 'var(--color-text-primary)' }} />
+                      <Bar dataKey="avgScore" radius={[4, 4, 0, 0]}>
+                        {stats.categories.map((e, i) => <Cell key={i} fill={e.color} />)}
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
@@ -153,39 +160,42 @@ export default function SuperAdminAnalyticsPage() {
             </div>
 
             {/* Company Table */}
-            <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-              className="bg-white border-4 border-black shadow-[16px_16px_0px_#111111] overflow-hidden">
-              <div className="p-6 border-b-4 border-black bg-black text-white flex items-center justify-between">
-                <h3 className="text-xl font-black uppercase tracking-widest">Company-Specific Data</h3>
-                <div className="text-[10px] font-black font-mono text-white/40 uppercase">Tracking: Top Performers</div>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)', overflow: 'hidden' }}
+            >
+              <div className="p-4 flex items-center justify-between" style={{ borderBottom: '1px solid var(--color-border)', background: 'var(--color-surface-secondary)' }}>
+                <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Company-Specific Performance Data</h3>
+                <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Top Active Targets</span>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-black border-collapse">
+                <table className="w-full">
                   <thead>
-                    <tr className="border-b-4 border-black bg-black/5">
-                      <th className="text-left px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black">Company</th>
-                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Total Students</th>
-                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Avg Score</th>
-                      <th className="text-left px-6 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono border-r-4 border-black text-center">Test Papers</th>
-                      <th className="text-center px-8 py-6 text-[12px] font-black uppercase tracking-[0.2em] font-mono">Overall Rating</th>
+                    <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
+                      {['Company', 'Total Students', 'Avg Score', 'Test Papers', 'Overall Rating'].map(h => (
+                        <th key={h} className="text-left px-5 py-3 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', background: 'var(--color-surface-secondary)' }}>{h}</th>
+                      ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y-4 divide-black">
+                  <tbody>
                     {companyInsights.map(c => (
-                      <tr key={c.company} className="hover:bg-black hover:text-white transition-colors group">
-                        <td className="px-8 py-5 flex items-center gap-4 border-r-4 border-black group-hover:border-white transition-colors">
-                          <span className="w-10 h-10 border-4 border-black bg-white flex items-center justify-center text-xl shadow-[4px_4px_0px_#000] rotate-[-5deg] group-hover:rotate-0 transition-transform group-hover:bg-white group-hover:text-black">{c.logo}</span>
-                          <span className="text-sm font-black uppercase tracking-tight">{c.company}</span>
+                      <tr key={c.company} style={{ borderBottom: '1px solid var(--color-border)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <span className="w-8 h-8 flex items-center justify-center text-sm font-bold text-white" style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-full)' }}>{c.logo}</span>
+                            <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{c.company}</span>
+                          </div>
                         </td>
-                        <td className="px-6 py-5 text-lg font-black font-mono text-black group-hover:text-white text-center border-r-4 border-black group-hover:border-white transition-colors">{c.students.toLocaleString()}</td>
-                        <td className="px-6 py-5 text-lg font-black font-mono text-center border-r-4 border-black group-hover:border-white transition-colors" style={{ color: c.color }}>{c.avgScore}%</td>
-                        <td className="px-6 py-5 text-lg font-black font-mono text-black group-hover:text-white text-center border-r-4 border-black group-hover:border-white transition-colors">{c.papers}</td>
-                        <td className="px-8 py-5">
-                          <div className="flex flex-col items-center">
-                            <div className="w-40 h-5 bg-black/10 border-4 border-black overflow-hidden group-hover:border-white transition-colors">
-                              <div className="h-full border-r-4 border-black" style={{ background: c.color, width: `${c.avgScore}%` }} />
+                        <td className="px-5 py-4 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{c.students.toLocaleString()}</td>
+                        <td className="px-5 py-4 text-sm font-bold" style={{ color: c.color }}>{c.avgScore}%</td>
+                        <td className="px-5 py-4 text-sm" style={{ color: 'var(--color-text-muted)' }}>{c.papers}</td>
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-border)' }}>
+                              <div className="h-full rounded-full" style={{ background: c.color, width: `${c.avgScore}%` }} />
                             </div>
-                            <span className="text-[10px] font-black mt-2 font-mono" style={{ color: c.color }}>{c.avgScore}% SCORE</span>
+                            <span className="text-xs font-bold" style={{ color: c.color }}>{c.avgScore}%</span>
                           </div>
                         </td>
                       </tr>
@@ -200,4 +210,3 @@ export default function SuperAdminAnalyticsPage() {
     </AdminLayout>
   );
 }
-

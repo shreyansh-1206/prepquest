@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { Settings, Globe, Shield, Database, Bell, Palette, Mail, Server, Save, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Settings, Globe, Shield, Bell, Server, Save } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const settingsGroups = [
@@ -50,63 +50,60 @@ export default function SuperAdminSettingsPage() {
 
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-4xl mx-auto space-y-12 pb-12">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
+      <div className="max-w-4xl mx-auto space-y-6 pb-12">
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Settings size={48} strokeWidth={4} className="text-black" /> System Settings
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <Settings size={24} style={{ color: 'var(--color-primary)' }} /> System Settings
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Global Configuration & Environment Variables</p>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Configure core platform options, security features, notifications, and hosting</p>
           </div>
-          <div className="flex gap-4">
-             <div className="bg-black text-[var(--primary)] border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
-                <span className="text-[10px] font-black uppercase text-white/40 leading-none mb-1">Hash</span>
-                <span className="text-xs font-black uppercase text-white leading-none font-mono">#PQ_KERN_0XFF</span>
-             </div>
+          <div className="flex items-center gap-2 px-3 py-1.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', fontSize: '12px', fontWeight: 600 }}>
+            #PQ_KERN_0XFF
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {settingsGroups.map((group, gi) => {
             const Icon = group.icon;
             return (
-              <motion.div key={group.title} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
+              <motion.div key={group.title} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.05 + gi * 0.05 }}
-                className="bg-white border-4 border-black p-8 shadow-[12px_12px_0px_#111111] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[14px_14px_0px_#111111] transition-all">
-                <div className="flex items-center gap-4 mb-8 border-b-4 border-black pb-4 -mx-8 px-8 bg-black text-white">
-                  <div className="p-2 border-4 border-black bg-white shadow-[4px_4px_0px_var(--primary)]">
-                    <Icon size={24} strokeWidth={4} className="text-black" />
+                className="p-6 space-y-6"
+                style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}
+              >
+                <div className="flex items-center gap-3 pb-3" style={{ borderBottom: '1px solid var(--color-border)' }}>
+                  <div className="w-8 h-8 flex items-center justify-center" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-md)' }}>
+                    <Icon size={16} style={{ color: 'var(--color-primary)' }} />
                   </div>
-                  <h3 className="text-xl font-black uppercase tracking-[0.2em]">{group.title}</h3>
+                  <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{group.title}</h3>
                 </div>
-                <div className="space-y-6">
+
+                <div className="space-y-4">
                   {group.settings.map(setting => (
-                    <div key={setting.id} className="flex flex-col gap-3 py-2 border-b-2 border-black/5 last:border-none">
-                      <label className="text-[11px] font-black text-black/40 uppercase tracking-widest font-mono ml-1">{setting.label}</label>
+                    <div key={setting.id} className="flex flex-col gap-1.5">
+                      <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>{setting.label}</label>
                       {setting.type === 'toggle' ? (
-                        <div className="flex items-center justify-between">
-                           <button 
-                             onClick={() => setToggles(prev => ({ ...prev, [setting.id]: !prev[setting.id] }))}
-                             className={cn(
-                               "w-20 h-10 border-4 border-black p-1 transition-all relative shadow-[6px_6px_0px_#000] active:shadow-none active:translate-x-[2px] active:translate-y-[2px]",
-                               toggles[setting.id] ? "bg-[var(--primary)]" : "bg-black/10"
-                             )}
-                           >
-                             <motion.div 
-                               animate={{ x: toggles[setting.id] ? 40 : 0 }}
-                               className="w-8 h-full bg-black border-4 border-black shadow-[2px_2px_0px_rgba(255,255,255,0.4)]"
-                             />
-                           </button>
-                           <span className={cn(
-                             "text-[10px] font-black uppercase tracking-widest px-3 py-1 border-2 border-black",
-                             toggles[setting.id] ? "bg-black text-[var(--primary)]" : "bg-black/5 text-black/40"
-                           )}>
-                             {toggles[setting.id] ? "ENABLED" : "DISABLED"}
-                           </span>
+                        <div className="flex items-center justify-between p-3" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                          <span className="text-xs font-semibold" style={{ color: toggles[setting.id] ? 'var(--color-success)' : 'var(--color-text-muted)' }}>
+                            {toggles[setting.id] ? 'Enabled' : 'Disabled'}
+                          </span>
+                          <button 
+                            onClick={() => setToggles(prev => ({ ...prev, [setting.id]: !prev[setting.id] }))}
+                            className="w-10 h-6 rounded-full p-0.5 transition-colors duration-200"
+                            style={{ background: toggles[setting.id] ? 'var(--color-success)' : 'var(--color-border)' }}
+                          >
+                            <motion.div 
+                              layout
+                              className="w-5 h-5 bg-white rounded-full shadow-md"
+                              animate={{ x: toggles[setting.id] ? 16 : 0 }}
+                              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                            />
+                          </button>
                         </div>
                       ) : (
-                        <input type="text" defaultValue={setting.value as string}
-                          className="w-full px-6 py-4 bg-white border-4 border-black text-xs font-black text-black uppercase tracking-widest focus:bg-black focus:text-white transition-all outline-none shadow-[4px_4px_0px_#000] focus:shadow-none" />
+                        <input type="text" defaultValue={setting.value as string} className="w-full px-4 py-2 text-sm clay-input" />
                       )}
                     </div>
                   ))}
@@ -116,14 +113,10 @@ export default function SuperAdminSettingsPage() {
           })}
         </div>
 
-        <div className="flex justify-end pt-8">
-          <motion.button 
-            whileHover={{ scale: 1.05, y: -4 }} 
-            whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-4 px-12 py-6 bg-black text-[var(--primary)] border-4 border-black text-lg font-black shadow-[12px_12px_0px_#111111] hover:shadow-none hover:translate-x-[6px] hover:translate-y-[6px] transition-all uppercase tracking-[0.25em]"
-          >
-            <Save size={28} strokeWidth={4} /> SAVE ALL CHANGES
-          </motion.button>
+        <div className="flex justify-end pt-4">
+          <button className="btn-primary px-8 py-3 text-sm gap-2">
+            <Save size={16} /> Save Settings
+          </button>
         </div>
       </div>
     </AdminLayout>

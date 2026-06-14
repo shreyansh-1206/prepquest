@@ -4,72 +4,67 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { notifications } from '@/lib/mock-data/admin';
-import { Bell, Send, Plus, Users } from 'lucide-react';
+import { Bell, Send } from 'lucide-react';
 
 export default function SuperAdminNotificationsPage() {
   return (
     <AdminLayout role="super_admin">
-      <div className="max-w-4xl mx-auto space-y-12 pb-12">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b-8 border-black pb-8">
+      <div className="max-w-4xl mx-auto space-y-6 pb-12">
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-5xl font-black font-display text-black flex items-center gap-4 uppercase tracking-tighter leading-none">
-              <Bell size={48} strokeWidth={4} className="text-black" /> System Notifications
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <Bell size={24} style={{ color: 'var(--color-primary)' }} /> System Announcements
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-3 uppercase tracking-[0.2em] bg-black/5 inline-block px-4 py-2 border-4 border-black shadow-[4px_4px_0px_#000]">Send Platform-wide Announcements & Alerts</p>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Send global system alerts, news updates, or platform notifications</p>
           </div>
-          <div className="flex gap-4">
-             <div className="bg-black text-[var(--primary)] border-4 border-black px-6 py-4 shadow-[6px_6px_0px_#000] flex flex-col justify-center">
-                <span className="text-[10px] font-black uppercase text-white/40 leading-none mb-1">Status</span>
-                <span className="text-xs font-black uppercase text-white leading-none">Transmission_OK</span>
-             </div>
+          <div className="flex items-center gap-2 px-3 py-1.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', fontSize: '12px', fontWeight: 600 }}>
+            Transmission OK
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-          className="bg-white border-4 border-black p-8 shadow-[16px_16px_0px_#111111]">
-          <h3 className="text-2xl font-black text-black uppercase tracking-tighter mb-8 border-b-4 border-black pb-4 flex items-center gap-4">
-            <Send size={28} strokeWidth={4} /> Send New Announcement
+        {/* Announcement form */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+          className="p-6 space-y-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+          <h3 className="text-sm font-semibold flex items-center gap-2 pb-3" style={{ color: 'var(--color-text-primary)', borderBottom: '1px solid var(--color-border)' }}>
+            <Send size={15} style={{ color: 'var(--color-primary)' }} /> Broadcast Announcement
           </h3>
-          <div className="space-y-8">
-            <div className="space-y-3">
-              <label className="text-[11px] font-black text-black/40 uppercase tracking-[0.2em] font-mono ml-1">Announcement Title</label>
-              <input type="text" placeholder="Enter title..."
-                className="w-full px-6 py-4 bg-white border-4 border-black text-xs font-black text-black uppercase tracking-widest placeholder:text-black/20 focus:bg-black focus:text-white transition-all outline-none shadow-[6px_6px_0px_#000] focus:shadow-none" />
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Announcement Title</label>
+              <input type="text" placeholder="Enter title..." className="w-full px-4 py-2 text-sm clay-input" />
             </div>
-            <div className="space-y-3">
-              <label className="text-[11px] font-black text-black/40 uppercase tracking-[0.2em] font-mono ml-1">Announcement Message</label>
-              <textarea placeholder="Write your message here..." rows={5}
-                className="w-full px-6 py-4 bg-white border-4 border-black text-xs font-black text-black uppercase tracking-widest placeholder:text-black/20 focus:bg-black focus:text-white transition-all outline-none shadow-[6px_6px_0px_#000] focus:shadow-none resize-none" />
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Announcement Message</label>
+              <textarea placeholder="Write announcement details here..." rows={4} className="w-full px-4 py-2 text-sm clay-input resize-none" />
             </div>
-            <div className="flex justify-end pt-4">
-              <motion.button 
-                whileHover={{ scale: 1.05, y: -4 }} 
-                whileTap={{ scale: 0.95 }}
-                className="flex items-center gap-4 px-12 py-6 bg-black text-[var(--primary)] border-4 border-black text-lg font-black shadow-[12px_12px_0px_#111111] hover:shadow-none hover:translate-x-[6px] hover:translate-y-[6px] transition-all uppercase tracking-[0.25em]"
-              >
-                <Send size={24} strokeWidth={4} /> SEND BROADCAST
-              </motion.button>
+            <div className="flex justify-end pt-2">
+              <button className="btn-primary px-6 py-2.5 text-xs gap-1.5">
+                <Send size={14} /> Send Broadcast
+              </button>
             </div>
           </div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-          className="bg-white border-4 border-black p-8 shadow-[16px_16px_0px_#111111]">
-          <h3 className="text-2xl font-black text-black uppercase tracking-tighter mb-8 border-b-4 border-black pb-4 flex items-center gap-4">
-            <Bell size={28} strokeWidth={4} /> Notification History
+        {/* Announcement history */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+          className="p-6 space-y-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+          <h3 className="text-sm font-semibold flex items-center gap-2 pb-3" style={{ color: 'var(--color-text-primary)', borderBottom: '1px solid var(--color-border)' }}>
+            <Bell size={15} style={{ color: 'var(--color-primary)' }} /> Broadcast History
           </h3>
-          <div className="space-y-6">
-            {notifications.map((n, i) => (
-              <div key={n.id} className="flex items-center gap-6 p-6 border-4 border-black bg-white shadow-[8px_8px_0px_#111111] hover:bg-black group transition-all hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none">
-                <span className="text-4xl border-4 border-black p-4 bg-white shadow-[4px_4px_0px_#000] group-hover:shadow-none group-hover:translate-x-[2px] group-hover:translate-y-[2px] transition-all rotate-[-5deg] group-hover:rotate-0">
+          <div className="space-y-3">
+            {notifications.map((n) => (
+              <div key={n.id} className="flex items-center gap-4 p-4 transition-colors"
+                style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                <span className="text-2xl w-10 h-10 flex items-center justify-center bg-white rounded-full border border-gray-200">
                   {n.icon}
                 </span>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="text-lg font-black text-black group-hover:text-white uppercase tracking-tighter leading-none">{n.title}</div>
-                    <div className="text-[10px] font-black font-mono text-black/40 group-hover:text-white/40 uppercase tracking-[0.2em]">{n.time}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>{n.title}</span>
+                    <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{n.time}</span>
                   </div>
-                  <div className="text-xs font-black text-black/60 group-hover:text-white/40 font-mono leading-relaxed uppercase tracking-widest">{n.message}</div>
+                  <p className="text-xs truncate" style={{ color: 'var(--color-text-secondary)' }}>{n.message}</p>
                 </div>
               </div>
             ))}

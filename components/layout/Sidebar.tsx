@@ -24,7 +24,6 @@ const navSections = [
     label: 'Tools',
     items: [
       { label: 'AI Coach', href: '/ai-coach', icon: Bot },
-      { label: 'Community', href: '/community', icon: Users },
     ]
   },
   {
