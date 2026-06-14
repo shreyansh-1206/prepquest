@@ -81,7 +81,7 @@ export default function SpinWheelPage() {
 
           {/* Wheel */}
           <motion.div
-            className="w-full h-full rounded-full border-4 border-black relative overflow-hidden bg-white shadow-[6px_6px_0px_#000]"
+            className="w-full h-full rounded-full border-4 border-black relative overflow-hidden bg-transparent shadow-[6px_6px_0px_#000]"
             animate={{ rotate: rotation }}
             transition={{ duration: 4.5, ease: [0.2, 0.8, 0.2, 1] }}
           >
@@ -91,15 +91,26 @@ export default function SpinWheelPage() {
                 <div key={prize.id}
                   className="absolute inset-0 origin-center"
                   style={{ transform: `rotate(${angle}deg)` }}>
+                  {/* Sector divider line */}
                   <div className="absolute top-0 left-1/2 w-1 h-1/2 origin-bottom bg-black" />
-                  <div className="absolute flex flex-col items-center"
-                    style={{
-                      top: '18%',
-                      left: '50%',
-                      transform: `translateX(-50%) rotate(${segmentAngle / 2}deg)`,
-                    }}>
-                    <span className="text-3xl filter drop-shadow-[2px_2px_0px_rgba(0,0,0,0.8)]">{prize.icon}</span>
-                    <span className="text-[8px] font-black text-white mt-1.5 uppercase tracking-widest filter drop-shadow-[1.5px_1.5px_0px_rgba(0,0,0,0.9)] font-mono">{prize.label}</span>
+                  
+                  {/* Container rotated to the center of the sector */}
+                  <div className="absolute inset-0 origin-center"
+                    style={{ transform: `rotate(${segmentAngle / 2}deg)` }}>
+                    
+                    {/* Aligned radially: icon at the outer rim, text running inwards */}
+                    <div className="absolute flex items-center gap-1.5"
+                      style={{
+                        top: '24%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%) rotate(90deg)',
+                        transformOrigin: 'center center',
+                        width: '105px',
+                        justifyContent: 'flex-start',
+                      }}>
+                      <span className="text-2xl filter drop-shadow-[1.5px_1.5px_0px_rgba(0,0,0,0.8)] flex-shrink-0">{prize.icon}</span>
+                      <span className="text-[9px] font-black text-white uppercase tracking-wider filter drop-shadow-[1px_1px_0px_rgba(0,0,0,0.9)] font-mono truncate">{prize.label}</span>
+                    </div>
                   </div>
                 </div>
               );
