@@ -10,6 +10,7 @@ import confetti from 'canvas-confetti';
 
 export default function PracticeArena() {
   const { company, section } = useParams();
+  const decodedSection = decodeURIComponent(section as string);
   const router = useRouter();
   const { user, profile, refreshProfile } = useUser();
   const supabase = createClient();
@@ -38,7 +39,7 @@ export default function PracticeArena() {
         .from('questions')
         .select('*')
         .eq('company', company as string)
-        .eq('category', section as string)
+        .eq('category', decodedSection)
         .eq('status', 'active');
         
       if (data && data.length > 0) {
@@ -51,7 +52,7 @@ export default function PracticeArena() {
       setLoading(false);
     }
     load();
-  }, [company, section, supabase]);
+  }, [company, decodedSection, supabase]);
 
   // Timer logic
   useEffect(() => {
@@ -167,7 +168,7 @@ export default function PracticeArena() {
       {!started && !finished ? (
         // Settings Screen
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="m-auto bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#111111] max-w-md w-full">
-          <h1 className="text-3xl font-display font-black mb-2 capitalize text-black">{company} - {section}</h1>
+          <h1 className="text-3xl font-display font-black mb-2 capitalize text-black">{company} - {decodedSection}</h1>
           <p className="text-sm font-bold font-mono text-black/60 mb-8">Practice Arena • {questions.length} Questions</p>
           
           <div className="space-y-6 mb-8">

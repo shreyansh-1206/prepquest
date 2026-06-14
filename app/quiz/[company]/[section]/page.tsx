@@ -10,6 +10,7 @@ import { DIFFICULTY_COLORS } from '@/lib/constants';
 
 export default function QuizSectionPage() {
   const { company, section } = useParams();
+  const decodedSection = decodeURIComponent(section as string);
   const router = useRouter();
   const supabase = createClient();
   const [loading, setLoading] = useState(true);
@@ -21,7 +22,7 @@ export default function QuizSectionPage() {
         .from('quizzes')
         .select('*')
         .eq('company', company as string)
-        .eq('category', section as string)
+        .eq('category', decodedSection)
         .eq('status', 'active')
         .order('created_at', { ascending: false });
 
@@ -31,10 +32,10 @@ export default function QuizSectionPage() {
       setLoading(false);
     }
     load();
-  }, [company, section, supabase]);
+  }, [company, decodedSection, supabase]);
 
   const companyName = typeof company === 'string' ? company : 'Company';
-  const sectionName = typeof section === 'string' ? section : 'Section';
+  const sectionName = typeof decodedSection === 'string' ? decodedSection : 'Section';
 
   return (
     <div className="max-w-5xl mx-auto">
