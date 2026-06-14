@@ -5,14 +5,17 @@ import WelcomeBanner from '@/components/dashboard/WelcomeBanner';
 import StatsBar from '@/components/dashboard/StatsBar';
 import QuickActions from '@/components/dashboard/QuickActions';
 import ActivityHeatmap from '@/components/dashboard/ActivityHeatmap';
+import WeakTopics from '@/components/dashboard/WeakTopics';
+import StreakTracker from '@/components/dashboard/StreakTracker';
+import Leaderboard from '@/components/dashboard/Leaderboard';
+import DailyQuests from '@/components/dashboard/DailyQuests';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import { motion } from 'framer-motion';
-import { Clock, Zap, Map, Trophy, Star, ChevronRight } from 'lucide-react';
+import { Clock, Zap, ChevronRight, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { QuizAttempt } from '@/lib/supabase/types';
-import { roadmapMilestones } from '@/lib/mock-data/dashboard';
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -25,7 +28,7 @@ export default function DashboardPage() {
   useEffect(() => {
     async function load() {
       if (!user) return;
-      
+
       const { data } = await supabase
         .from('quiz_attempts')
         .select('*, quizzes(title)')
@@ -33,130 +36,183 @@ export default function DashboardPage() {
         .order('completed_at', { ascending: false })
         .limit(5);
 
-      if (data) {
-        setRecentAttempts(data as unknown as (QuizAttempt & { quizzes: { title: string } })[]);
-      }
+      if (data) setRecentAttempts(data as unknown as (QuizAttempt & { quizzes: { title: string } })[]);
       setLoading(false);
     }
     load();
-  }, [user, supabase]);
+  }, [user]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-12">
-      {/* Top Section: Welcome & Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <WelcomeBanner />
-        </div>
-        <div className="lg:col-span-1">
-          {(() => {
-            const currentMilestone = roadmapMilestones.find(m => m.status === 'current') || roadmapMilestones[roadmapMilestones.length - 1];
-            const completedCount = roadmapMilestones.filter(m => m.status === 'completed').length;
-            const progressPct = Math.round((completedCount / roadmapMilestones.length) * 100);
-            return (
-          <div className="bg-white border-4 border-black p-8 h-full flex flex-col justify-between shadow-[8px_8px_0px_#111111] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[6px_6px_0px_#111111] transition-all">
-            <div className="flex items-center justify-between mb-6 border-b-4 border-black pb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-[#ffda4d] border-2 border-black shadow-[2px_2px_0px_#000]">
-                  <Map size={24} strokeWidth={3} className="text-black" />
-                </div>
-                <h3 className="text-sm font-black uppercase tracking-widest text-black">Next Milestone</h3>
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-black/40 font-mono">{completedCount}/{roadmapMilestones.length}</span>
-            </div>
-            <div>
-              <p className="text-lg font-black uppercase tracking-tighter mb-2 text-black leading-none">{currentMilestone.title}</p>
-              <p className="text-[10px] text-black/60 font-mono font-black uppercase tracking-tight mb-5 leading-tight">{currentMilestone.description}</p>
-              <div className="h-4 bg-black/5 border-2 border-black overflow-hidden relative">
-                <motion.div 
-                  className="h-full bg-[var(--primary)] border-r-2 border-black" 
-                  initial={{ width: 0 }} 
-                  animate={{ width: `${progressPct}%` }} 
-                  transition={{ duration: 1, delay: 0.5 }} 
-                />
-              </div>
-            </div>
-            <Link href="/practice" className="mt-8 flex items-center justify-center gap-3 py-4 bg-black text-[var(--primary)] border-4 border-black text-xs font-black uppercase tracking-widest shadow-[6px_6px_0px_var(--primary)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all">
-              CONTINUE QUEST <ChevronRight size={18} strokeWidth={4} />
-            </Link>
-          </div>
-            );
-          })()}
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6 pb-10">
+      {/* Welcome Banner */}
+      <WelcomeBanner />
 
+      {/* Stats Grid */}
       <StatsBar />
 
-      <ActivityHeatmap />
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Skill Tree & Actions */}
-        <div className="lg:col-span-2 space-y-8">
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left — larger column */}
+        <div className="lg:col-span-2 space-y-6">
           <QuickActions />
+          <ActivityHeatmap />
+          <DailyQuests />
         </div>
 
-        {/* Right Column: Recent Activity & Battle Arena */}
-        <div className="lg:col-span-1 space-y-8">
-          {/* Join Live Quiz Widget */}
-          <div className="bg-[#b68cf2] border-4 border-black p-8 shadow-[8px_8px_0px_#111111]">
-            <div className="flex items-center gap-3 mb-5 text-black">
-              <Zap size={24} strokeWidth={4} />
-              <h2 className="text-sm font-black uppercase tracking-widest">Live Arena</h2>
+        {/* Right — sidebar column */}
+        <div className="space-y-6">
+          {/* Live Arena Join */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            style={{
+              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%)',
+              borderRadius: 'var(--radius-xl)',
+              padding: '24px',
+              boxShadow: 'var(--shadow-primary)',
+            }}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Zap size={16} className="text-white" />
+              <h3 className="text-sm font-semibold text-white">Live Arena</h3>
+              <span
+                className="text-xs font-medium px-2 py-0.5 ml-auto"
+                style={{ background: 'rgba(255,255,255,0.2)', borderRadius: 'var(--radius-full)', color: 'white' }}
+              >
+                Live
+              </span>
             </div>
-            <p className="text-[10px] font-black text-black/70 mb-6 font-mono uppercase tracking-tight leading-tight">Enter the 8-digit session code from your mentor to enter the live arena.</p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <input 
-                type="text" 
+            <p className="text-xs text-white/70 mb-4">Enter the 8-digit session code from your mentor to join a live quiz.</p>
+            <div className="flex gap-2">
+              <input
+                type="text"
                 maxLength={8}
-                placeholder="00000000"
+                placeholder="Enter code..."
                 value={joinCode}
                 onChange={e => setJoinCode(e.target.value.toUpperCase())}
-                className="w-full sm:flex-1 bg-white border-4 border-black px-4 py-3 text-lg font-mono font-black tracking-[0.2em] uppercase focus:outline-none shadow-[4px_4px_0px_#000]"
+                className="flex-1 min-w-0 px-3 py-2.5 text-sm font-semibold tracking-widest outline-none"
+                style={{
+                  background: 'rgba(255,255,255,0.15)',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  borderRadius: 'var(--radius-sm)',
+                  color: 'white',
+                  backdropFilter: 'blur(8px)',
+                }}
+                onFocus={e => e.currentTarget.style.background = 'rgba(255,255,255,0.25)'}
+                onBlur={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
               />
-              <button 
+              <button
                 onClick={() => joinCode.length === 8 && router.push(`/live/${joinCode}`)}
                 disabled={joinCode.length !== 8}
-                className="w-full sm:w-auto px-6 py-3 bg-black text-white font-black uppercase tracking-widest border-4 border-black disabled:opacity-50 hover:bg-white hover:text-black transition-colors shadow-[4px_4px_0px_#000] sm:shadow-none active:shadow-none"
+                className="px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 disabled:opacity-50"
+                style={{
+                  background: 'rgba(255,255,255,0.2)',
+                  border: '1px solid rgba(255,255,255,0.3)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.3)')}
+                onMouseLeave={e => (e.currentTarget.style.background = 'rgba(255,255,255,0.2)')}
               >
-                JOIN
+                Join
               </button>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="bg-white border-4 border-black p-8 shadow-[10px_10px_0px_#111111] flex-1">
-            <div className="flex items-center gap-3 mb-6 border-b-4 border-black pb-3">
-              <Clock size={24} strokeWidth={4} className="text-black" />
-              <h2 className="text-sm font-black uppercase tracking-widest">History</h2>
+          {/* Recent Activity */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15 }}
+            style={{
+              background: 'var(--color-surface)',
+              borderRadius: 'var(--radius-xl)',
+              border: '1px solid var(--color-border)',
+              boxShadow: 'var(--shadow-2)',
+              padding: '24px',
+            }}
+          >
+            <div className="flex items-center justify-between mb-5">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 flex items-center justify-center" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-sm)' }}>
+                  <Clock size={15} style={{ color: 'var(--color-text-secondary)' }} />
+                </div>
+                <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Recent Activity</h3>
+              </div>
+              <Link href="/quiz">
+                <span className="text-xs font-medium" style={{ color: 'var(--color-primary)' }}>View all</span>
+              </Link>
             </div>
 
             {loading ? (
-              <div className="space-y-4">
-                {[1, 2, 3].map(i => <div key={i} className="h-16 bg-black/5 border-2 border-black animate-pulse" />)}
+              <div className="space-y-3">
+                {[1, 2, 3].map(i => <div key={i} className="h-14 skeleton rounded-xl" />)}
               </div>
             ) : recentAttempts.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-2">
                 {recentAttempts.map((attempt, i) => (
-                  <motion.div key={attempt.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
-                    className="flex items-center justify-between p-4 bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none hover:bg-black/5 transition-all">
-                    <div className="min-w-0 pr-4">
-                      <h3 className="text-xs font-black uppercase tracking-tighter text-black truncate leading-none mb-1">{attempt.quizzes?.title || 'Unknown Quiz'}</h3>
-                      <p className="text-[9px] text-black/40 font-mono font-black uppercase tracking-widest">{new Date(attempt.completed_at).toLocaleDateString()}</p>
+                  <motion.div
+                    key={attempt.id}
+                    initial={{ opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="flex items-center gap-3 p-3"
+                    style={{
+                      background: 'var(--color-surface-secondary)',
+                      borderRadius: 'var(--radius-lg)',
+                      border: '1px solid var(--color-border)',
+                    }}
+                  >
+                    <div className="w-9 h-9 flex items-center justify-center flex-shrink-0" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-sm)' }}>
+                      <PlayCircle size={16} style={{ color: 'var(--color-primary)' }} />
                     </div>
-                    <div className="text-right flex-shrink-0 border-l-2 border-black pl-4">
-                      <div className="text-lg font-black text-black leading-none mb-1">{attempt.score}%</div>
-                      <div className="flex items-center justify-end gap-1 text-[9px] font-black text-black/60 uppercase tracking-tight">
-                        <Zap size={10} strokeWidth={3} className="text-black" /> {attempt.xp_earned} XP
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
+                        {attempt.quizzes?.title || 'Unknown Quiz'}
+                      </p>
+                      <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                        {new Date(attempt.completed_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <div
+                        className="text-sm font-bold"
+                        style={{
+                          color: attempt.score >= 70 ? 'var(--color-success)' :
+                            attempt.score >= 50 ? '#F59E0B' : 'var(--color-danger)',
+                        }}
+                      >
+                        {attempt.score}%
                       </div>
+                      <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>+{attempt.xp_earned} XP</div>
                     </div>
                   </motion.div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-10 border-4 border-dashed border-black bg-black/5">
-                <p className="text-[10px] font-black text-black/40 uppercase tracking-widest font-mono">No data logged yet.</p>
+              <div className="text-center py-8">
+                <PlayCircle size={28} className="mx-auto mb-3" style={{ color: 'var(--color-text-muted)' }} />
+                <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>No quiz history yet.</p>
+                <Link href="/quiz">
+                  <button
+                    className="mt-4 px-4 py-2 text-sm font-medium"
+                    style={{
+                      background: 'var(--color-primary-subtle)',
+                      color: 'var(--color-primary)',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px solid rgba(109,93,252,0.2)',
+                    }}
+                  >
+                    Start a Quiz
+                  </button>
+                </Link>
               </div>
             )}
-          </div>
+          </motion.div>
+
+          <StreakTracker />
+          <Leaderboard />
+          <WeakTopics />
         </div>
       </div>
     </div>

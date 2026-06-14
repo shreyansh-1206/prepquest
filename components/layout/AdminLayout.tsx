@@ -3,11 +3,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
 import {
   LayoutDashboard, FileText, HelpCircle, Trophy, BarChart3, Users,
-  Settings, Shield, MessageSquare, Bot, FileSearch, Bell, ChevronLeft,
-  Upload, FlaskConical, GraduationCap
+  Settings, Shield, Bell, ChevronLeft, Upload, GraduationCap,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -17,9 +15,10 @@ interface AdminLayoutProps {
 }
 
 const adminNav = [
-  { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  { label: 'Overview', href: '/admin', icon: LayoutDashboard },
   { label: 'Users', href: '/admin/users', icon: Users },
   { label: 'Content', href: '/admin/content', icon: FileText },
+  { label: 'Questions', href: '/admin/questions', icon: HelpCircle },
   { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { label: 'Notifications', href: '/admin/notifications', icon: Bell },
 ];
@@ -30,7 +29,7 @@ const superAdminNav = [
   { label: 'Content', href: '/super-admin/content', icon: FileText },
   { label: 'Monetization', href: '/super-admin/monetization', icon: Trophy },
   { label: 'Analytics', href: '/super-admin/analytics', icon: BarChart3 },
-  { label: 'Admin Mgmt', href: '/super-admin/admins', icon: Shield },
+  { label: 'Admin Roles', href: '/super-admin/admins', icon: Shield },
   { label: 'Notifications', href: '/super-admin/notifications', icon: Bell },
   { label: 'Settings', href: '/super-admin/settings', icon: Settings },
 ];
@@ -39,79 +38,194 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
   const pathname = usePathname();
   const navItems = role === 'super_admin' ? superAdminNav : adminNav;
   const roleLabel = role === 'super_admin' ? 'Super Admin' : 'Admin Panel';
+  const roleHref = role === 'super_admin' ? '/super-admin' : '/admin';
 
   return (
-    <div className="min-h-screen bg-[var(--bg-deep)]">
+    <div className="min-h-screen" style={{ background: 'var(--color-bg)' }}>
       {/* Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 h-screen bg-[var(--sidebar)] border-r-2 border-black fixed left-0 top-0 z-40 text-white">
+      <aside
+        className="hidden lg:flex flex-col w-64 h-screen fixed left-0 top-0 z-40"
+        style={{
+          background: 'var(--color-surface)',
+          borderRight: '1px solid var(--color-border)',
+          boxShadow: 'var(--shadow-1)',
+        }}
+      >
         {/* Logo */}
-        <div className="p-6 pb-4">
-          <Link href={role === 'super_admin' ? '/super-admin' : '/admin'} className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#ffffff] flex items-center justify-center text-black font-black text-lg rotate-[-3deg]`}>
+        <div className="p-6 pb-5">
+          <Link href={roleHref} className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 flex items-center justify-center text-white text-base"
+              style={{
+                background: role === 'super_admin'
+                  ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
+                  : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
+                borderRadius: 'var(--radius-sm)',
+                boxShadow: 'var(--shadow-primary)',
+              }}
+            >
               {role === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <div>
-              <h1 className="text-base font-black text-[var(--primary)] uppercase tracking-tighter leading-none">PrepQuest</h1>
-              <p className="text-[10px] text-white font-black font-mono tracking-widest uppercase mt-1 opacity-60">{roleLabel}</p>
+              <p className="text-sm font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>PrepQuest</p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{roleLabel}</p>
             </div>
           </Link>
         </div>
 
-        {/* Nav */}
-        <nav className="flex-1 px-4 space-y-1 mt-4 overflow-y-auto">
+        {/* Role Badge */}
+        <div className="px-5 mb-5">
+          <div
+            className="flex items-center gap-2 px-3 py-2"
+            style={{
+              background: role === 'super_admin' ? 'rgba(245,158,11,0.08)' : 'var(--color-primary-subtle)',
+              borderRadius: 'var(--radius-sm)',
+              border: `1px solid ${role === 'super_admin' ? 'rgba(245,158,11,0.2)' : 'rgba(109,93,252,0.15)'}`,
+            }}
+          >
+            <div
+              className="w-2 h-2 rounded-full"
+              style={{ background: role === 'super_admin' ? '#F59E0B' : 'var(--color-primary)' }}
+            />
+            <span
+              className="text-xs font-semibold"
+              style={{ color: role === 'super_admin' ? '#B45309' : 'var(--color-primary)' }}
+            >
+              {roleLabel} Access
+            </span>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto py-2 scrollbar-hide">
           {navItems.map(item => {
             const isActive = pathname === item.href || (item.href !== '/admin' && item.href !== '/super-admin' && pathname.startsWith(item.href));
             const Icon = item.icon;
             return (
-              <Link key={item.href} href={item.href}
-                className={cn(
-                  'flex items-center gap-3 px-4 py-3.5 transition-all relative text-sm border-2 border-transparent',
-                  isActive 
-                    ? 'text-black bg-[var(--primary)] font-black border-black shadow-[4px_4px_0px_#ffffff] translate-x-[-2px] translate-y-[-2px]' 
-                    : 'text-white/70 hover:text-[var(--primary)] hover:bg-white/5 uppercase tracking-widest font-black text-[10px]'
-                )}>
-                <Icon size={18} strokeWidth={isActive ? 4 : 2} className="relative z-10" />
-                <span className="relative z-10">{item.label}</span>
+              <Link key={item.href} href={item.href}>
+                <div
+                  className={cn(
+                    'flex items-center gap-3 px-3 py-2.5 transition-all duration-150 cursor-pointer relative',
+                    isActive ? 'text-[var(--color-primary)]' : ''
+                  )}
+                  style={{
+                    borderRadius: 'var(--radius-sm)',
+                    background: isActive ? 'var(--color-primary-subtle)' : 'transparent',
+                    color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                  }}
+                  onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = 'var(--color-surface-secondary)'; }}
+                  onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
+                >
+                  {isActive && (
+                    <div
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
+                      style={{ background: 'var(--color-primary)' }}
+                    />
+                  )}
+                  <Icon size={16} strokeWidth={isActive ? 2.5 : 2} style={{ flexShrink: 0 }} />
+                  <span className={cn('text-sm', isActive ? 'font-semibold' : 'font-medium')}>{item.label}</span>
+                </div>
               </Link>
             );
           })}
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t-2 border-black mt-auto bg-black/40">
-          <Link href="/dashboard" className="flex items-center justify-center gap-3 bg-white text-black border-2 border-black px-4 py-3 hover:bg-[var(--primary)] transition-all font-black uppercase text-xs tracking-widest shadow-[2px_2px_0px_#ffffff] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-            <ChevronLeft size={16} strokeWidth={3} />
-            STUDENT VIEW
+        <div className="p-4 mt-auto" style={{ borderTop: '1px solid var(--color-border)' }}>
+          <Link href="/dashboard">
+            <div
+              className="flex items-center gap-2 px-3 py-2.5 transition-all duration-150 cursor-pointer"
+              style={{
+                background: 'var(--color-surface-secondary)',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--color-border)',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.background = 'var(--color-primary-subtle)')}
+              onMouseLeave={e => (e.currentTarget.style.background = 'var(--color-surface-secondary)')}
+            >
+              <ChevronLeft size={15} style={{ color: 'var(--color-text-secondary)' }} />
+              <span className="text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>Student View</span>
+            </div>
           </Link>
         </div>
       </aside>
 
       {/* Main Content */}
       <main className="lg:ml-64 min-h-screen">
-        {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-white border-b-2 border-black px-8 py-4 flex items-center justify-between text-black">
-          <div className="flex items-center gap-4 lg:hidden">
-            <div className={`w-10 h-10 rounded-none bg-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#222] flex items-center justify-center text-black font-black`}>
+        {/* Admin Top Bar */}
+        <header
+          className="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
+          style={{
+            background: 'rgba(255,255,255,0.92)',
+            borderBottom: '1px solid var(--color-border)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+          }}
+        >
+          {/* Mobile logo */}
+          <div className="flex items-center gap-3 lg:hidden">
+            <div
+              className="w-8 h-8 flex items-center justify-center text-sm"
+              style={{
+                background: role === 'super_admin'
+                  ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
+                  : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
+                borderRadius: 'var(--radius-sm)',
+              }}
+            >
               {role === 'super_admin' ? '⚡' : '🛡️'}
             </div>
-            <span className="text-sm font-black uppercase tracking-widest">{roleLabel}</span>
+            <span className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)' }}>{roleLabel}</span>
           </div>
-          <div className="hidden lg:block text-xs text-black font-black font-mono uppercase tracking-widest bg-black/5 px-4 py-2 border-2 border-black">
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
+
+          {/* Date — Desktop */}
+          <div className="hidden lg:flex items-center gap-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
+            <GraduationCap size={15} />
+            <span>
+              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+            </span>
           </div>
-          <div className="flex items-center gap-4">
-            <Link href={role === 'super_admin' ? '/super-admin/notifications' : '/admin/notifications'} className="w-11 h-11 bg-white border-2 border-black flex items-center justify-center text-black hover:bg-[var(--primary)] transition-colors relative shadow-[2px_2px_0px_#222] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-              <Bell size={20} strokeWidth={3} />
-              <span className="absolute -top-2 -right-2 w-6 h-6 border-2 border-black bg-[#ff6b6b] text-[10px] font-black flex items-center justify-center">3</span>
+
+          {/* Right actions */}
+          <div className="flex items-center gap-3">
+            <Link href={role === 'super_admin' ? '/super-admin/notifications' : '/admin/notifications'}>
+              <button
+                className="relative w-9 h-9 flex items-center justify-center transition-all hover:scale-105"
+                style={{
+                  background: 'var(--color-surface-secondary)',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-border)',
+                }}
+              >
+                <Bell size={16} style={{ color: 'var(--color-text-secondary)' }} />
+                <span
+                  className="absolute -top-1 -right-1 w-4 h-4 text-white flex items-center justify-center"
+                  style={{
+                    background: 'var(--color-danger)',
+                    borderRadius: 'var(--radius-full)',
+                    fontSize: '9px',
+                    fontWeight: 700,
+                    border: '2px solid white',
+                  }}
+                >3</span>
+              </button>
             </Link>
-            <div className="w-11 h-11 bg-black border-2 border-black flex items-center justify-center text-xl shadow-[2px_2px_0px_#d1ff4d] rotate-[3deg]">
+            <div
+              className="w-9 h-9 flex items-center justify-center text-sm"
+              style={{
+                background: role === 'super_admin'
+                  ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
+                  : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
+                borderRadius: 'var(--radius-full)',
+              }}
+            >
               {role === 'super_admin' ? '👑' : '🛡️'}
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <div className="p-6 lg:p-10">{children}</div>
+        <div className="p-4 lg:p-8">{children}</div>
       </main>
     </div>
   );

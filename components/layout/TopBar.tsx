@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Bell, Search, Flame, Coins, Star, LogOut } from 'lucide-react';
+import { Bell, Search, Flame, Coins, Star, LogOut, ChevronDown } from 'lucide-react';
 import { useUser } from '@/lib/context/UserContext';
 import { createClient } from '@/lib/supabase/client';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -14,6 +14,9 @@ export default function TopBar() {
   const router = useRouter();
   const [unreadCount, setUnreadCount] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!profile?.id) return;
@@ -37,112 +40,243 @@ export default function TopBar() {
     ? profile.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
 
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
-
-  if (!mounted) return <div className="h-16 bg-white border-b-4 border-black" />;
+  if (!mounted) return (
+    <div className="h-16" style={{ background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)' }} />
+  );
 
   return (
-    <header className="sticky top-0 z-30 bg-white border-b-4 border-black text-black">
-      <div className="flex items-center justify-between px-6 h-16">
-        {/* Mobile Logo */}
-        <div className="md:hidden flex items-center gap-3">
-          <div className="w-10 h-10 bg-[var(--primary)] flex items-center justify-center text-black font-black text-sm border-4 border-black shadow-[2px_2px_0px_#000]">P</div>
-          <span className="font-black text-xs uppercase tracking-widest text-black">PrepQuest</span>
+    <header
+      className="sticky top-0 z-30 px-4 md:px-6 h-16 flex items-center justify-between gap-4"
+      style={{
+        background: 'rgba(255,255,255,0.92)',
+        borderBottom: '1px solid var(--color-border)',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      }}
+    >
+      {/* Mobile Logo */}
+      <div className="md:hidden flex items-center gap-2.5 flex-shrink-0">
+        <div
+          className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm"
+          style={{
+            background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%)',
+            borderRadius: 'var(--radius-sm)',
+          }}
+        >
+          P
         </div>
+        <span className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
+      </div>
 
-        {/* Search - Desktop */}
-        <div className="hidden md:flex items-center gap-3 bg-black/5 border-4 border-black px-5 py-2.5 w-96 focus-within:bg-white focus-within:shadow-[4px_4px_0px_var(--primary)] transition-all group">
-          <Search size={18} className="text-black/40 group-focus-within:text-black" strokeWidth={4} />
-          <input 
-            type="text" 
-            placeholder="FIND LESSONS, QUIZZES..." 
-            className="bg-transparent text-xs font-black uppercase tracking-widest text-black placeholder:text-black/30 outline-none w-full" 
-          />
-        </div>
+      {/* Search Bar — Desktop */}
+      <div
+        className="hidden md:flex items-center gap-2.5 flex-1 max-w-sm px-4 py-2.5 transition-all duration-150"
+        style={{
+          background: 'var(--color-surface-secondary)',
+          borderRadius: 'var(--radius-md)',
+          border: '1.5px solid var(--color-border)',
+        }}
+      >
+        <Search size={15} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
+        <input
+          type="text"
+          placeholder="Search quizzes, practice..."
+          className="bg-transparent text-sm outline-none flex-1 min-w-0"
+          style={{ color: 'var(--color-text-primary)' }}
+          onFocus={e => {
+            e.currentTarget.parentElement!.style.borderColor = 'var(--color-primary)';
+            e.currentTarget.parentElement!.style.boxShadow = '0 0 0 3px rgba(109,93,252,0.12)';
+            e.currentTarget.parentElement!.style.background = 'var(--color-surface)';
+          }}
+          onBlur={e => {
+            e.currentTarget.parentElement!.style.borderColor = 'var(--color-border)';
+            e.currentTarget.parentElement!.style.boxShadow = 'none';
+            e.currentTarget.parentElement!.style.background = 'var(--color-surface-secondary)';
+          }}
+        />
+        <kbd
+          className="hidden lg:flex items-center text-xs px-1.5 py-0.5"
+          style={{
+            color: 'var(--color-text-muted)',
+            background: 'var(--color-border)',
+            borderRadius: '5px',
+            fontSize: '11px',
+            fontFamily: 'inherit',
+          }}
+        >
+          ⌘K
+        </kbd>
+      </div>
 
-        {/* Right Section */}
-        <div className="flex items-center gap-4">
-          {/* Stats Pills */}
-          <div className="hidden lg:flex items-center gap-3">
-            {[
-              { icon: Flame, value: profile?.streak ?? 0, color: 'bg-[#ff6b6b]' },
-              { icon: Star, value: (profile?.xp ?? 0).toLocaleString(), color: 'bg-[#b68cf2]' },
-              { icon: Coins, value: (profile?.coins ?? 0).toLocaleString(), color: 'bg-[#ffda4d]' }
-            ].map((stat, i) => (
-              <motion.div key={i} whileHover={{ y: -2 }} className={`flex items-center gap-2 ${stat.color} border-4 border-black px-4 py-2 shadow-[3px_3px_0px_#000]`}>
-                <stat.icon size={16} className="text-black" strokeWidth={4} />
-                <span className="text-xs font-black font-mono text-black">{stat.value}</span>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3 border-l-4 border-black pl-4">
-            {/* Notifications */}
-            <Link href="/notifications">
-              <motion.div whileHover={{ y: -2 }} whileTap={{ y: 0 }}
-                className="relative p-2.5 bg-white border-4 border-black hover:bg-[var(--primary)] transition-colors cursor-pointer shadow-[3px_3px_0px_#000]">
-                <Bell size={20} className="text-black" strokeWidth={4} />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-3 -right-3 w-6 h-6 bg-[#ff6b6b] border-4 border-black text-[10px] font-black flex items-center justify-center text-black shadow-[1px_1px_0px_#000]">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
-              </motion.div>
-            </Link>
-
-            {/* Avatar / User Menu */}
-            <div className="relative">
-              <motion.button whileHover={{ y: -2 }} onClick={() => setShowMenu(!showMenu)}
-                className="w-11 h-11 bg-black border-4 border-black flex items-center justify-center text-sm font-black text-[var(--primary)] cursor-pointer shadow-[3px_3px_0px_#000] rotate-[3deg]">
-                {initials}
-              </motion.button>
-
-              {showMenu && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                    className="absolute right-0 top-16 z-50 w-64 bg-white border-4 border-black shadow-[10px_10px_0px_#111111] p-4">
-                    <div className="pb-4 border-b-4 border-black mb-3">
-                      <p className="text-sm font-black uppercase tracking-tighter text-black truncate">{profile?.full_name ?? 'User'}</p>
-                      <p className="text-[10px] font-black font-mono text-black/40 truncate uppercase">{profile?.email}</p>
-                      <div className="mt-3">
-                        <span className={`text-[9px] font-black px-3 py-1 border-2 border-black uppercase tracking-widest ${
-                          profile?.role === 'super_admin' ? 'bg-[#ffda4d]' :
-                          profile?.role === 'admin' ? 'bg-[var(--primary)]' :
-                          'bg-black text-white'
-                        }`}>{profile?.role?.replace('_', ' ')}</span>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-1">
-                      {[
-                        { label: 'MY PROFILE', href: '/profile', icon: '👤' },
-                        { label: 'JOIN CLASS', href: '/join-class', icon: '🎓' },
-                      ].map(item => (
-                        <Link key={item.href} href={item.href} onClick={() => setShowMenu(false)}
-                          className="flex items-center gap-3 px-3 py-2 text-xs font-black text-black hover:bg-[var(--primary)] border-2 border-transparent hover:border-black transition-all uppercase tracking-widest">
-                          <span className="text-lg">{item.icon}</span> {item.label}
-                        </Link>
-                      ))}
-                      
-                      {profile?.role !== 'student' && (
-                        <Link href={profile?.role === 'super_admin' ? '/super-admin' : '/admin'} onClick={() => setShowMenu(false)}
-                          className="flex items-center gap-3 px-3 py-2 text-xs font-black text-black bg-black/5 hover:bg-[var(--secondary)] border-2 border-black transition-all uppercase tracking-widest mt-2">
-                          <span className="text-lg">🛡️</span> ADMIN PANEL
-                        </Link>
-                      )}
-                    </div>
-
-                    <button onClick={handleSignOut}
-                      className="w-full flex items-center justify-center gap-3 px-3 py-3 text-xs font-black bg-[#ff6b6b] text-black border-4 border-black hover:bg-black hover:text-white transition-all mt-4 uppercase tracking-widest shadow-[4px_4px_0px_#000] hover:shadow-none">
-                      <LogOut size={16} strokeWidth={4} /> SIGN OUT
-                    </button>
-                  </motion.div>
-                </>
-              )}
+      {/* Right Section */}
+      <div className="flex items-center gap-2 md:gap-3">
+        {/* Stats Pills — Desktop */}
+        <div className="hidden lg:flex items-center gap-2">
+          {[
+            { icon: Flame, value: profile?.streak ?? 0, color: '#F59E0B', bg: 'rgba(245,158,11,0.08)', label: 'streak' },
+            { icon: Star, value: (profile?.xp ?? 0).toLocaleString(), color: 'var(--color-primary)', bg: 'var(--color-primary-subtle)', label: 'xp' },
+            { icon: Coins, value: (profile?.coins ?? 0).toLocaleString(), color: '#22C55E', bg: 'rgba(34,197,94,0.08)', label: 'coins' },
+          ].map((stat, i) => (
+            <div
+              key={i}
+              className="flex items-center gap-1.5 px-3 py-1.5"
+              style={{
+                background: stat.bg,
+                borderRadius: 'var(--radius-full)',
+                border: '1px solid transparent',
+              }}
+            >
+              <stat.icon size={13} style={{ color: stat.color, flexShrink: 0 }} />
+              <span className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>{stat.value}</span>
             </div>
-          </div>
+          ))}
+        </div>
+
+        {/* Notification Bell */}
+        <Link href="/notifications">
+          <button
+            className="relative w-9 h-9 flex items-center justify-center transition-all duration-150 hover:scale-105"
+            style={{
+              background: 'var(--color-surface-secondary)',
+              borderRadius: 'var(--radius-sm)',
+              border: '1px solid var(--color-border)',
+            }}
+          >
+            <Bell size={16} style={{ color: 'var(--color-text-secondary)' }} />
+            {unreadCount > 0 && (
+              <span
+                className="absolute -top-1 -right-1 w-4 h-4 text-white flex items-center justify-center"
+                style={{
+                  background: 'var(--color-danger)',
+                  borderRadius: 'var(--radius-full)',
+                  fontSize: '9px',
+                  fontWeight: 700,
+                  border: '2px solid var(--color-surface)',
+                }}
+              >
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
+          </button>
+        </Link>
+
+        {/* User Avatar Menu */}
+        <div className="relative">
+          <button
+            onClick={() => setShowMenu(!showMenu)}
+            className="flex items-center gap-2 pl-2 pr-3 py-1.5 transition-all duration-150 hover:scale-[1.02]"
+            style={{
+              background: 'var(--color-surface-secondary)',
+              borderRadius: 'var(--radius-full)',
+              border: '1px solid var(--color-border)',
+            }}
+          >
+            <div
+              className="w-7 h-7 flex items-center justify-center text-white text-xs font-bold"
+              style={{
+                background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
+                borderRadius: 'var(--radius-full)',
+              }}
+            >
+              {initials}
+            </div>
+            <span className="hidden md:block text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
+              {profile?.full_name?.split(' ')[0] ?? 'Student'}
+            </span>
+            <ChevronDown size={14} style={{ color: 'var(--color-text-muted)' }} />
+          </button>
+
+          <AnimatePresence>
+            {showMenu && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setShowMenu(false)} />
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                  transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                  className="absolute right-0 top-12 z-50 w-60 p-2"
+                  style={{
+                    background: 'var(--color-surface)',
+                    borderRadius: 'var(--radius-xl)',
+                    border: '1px solid var(--color-border)',
+                    boxShadow: 'var(--shadow-4)',
+                  }}
+                >
+                  {/* User Info */}
+                  <div className="px-3 py-3 mb-1" style={{ borderBottom: '1px solid var(--color-border-subtle)' }}>
+                    <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{profile?.full_name ?? 'User'}</p>
+                    <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--color-text-muted)' }}>{profile?.email}</p>
+                    <div className="mt-2">
+                      <span
+                        className="text-xs font-medium px-2 py-0.5"
+                        style={{
+                          background: profile?.role === 'super_admin' ? 'rgba(245,158,11,0.1)' :
+                            profile?.role === 'admin' ? 'var(--color-primary-subtle)' : 'var(--color-surface-secondary)',
+                          color: profile?.role === 'super_admin' ? '#B45309' :
+                            profile?.role === 'admin' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                          borderRadius: 'var(--radius-full)',
+                        }}
+                      >
+                        {profile?.role?.replace('_', ' ') ?? 'student'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Menu Items */}
+                  <div className="space-y-0.5 mb-1">
+                    {[
+                      { label: 'My Profile', href: '/profile', emoji: '👤' },
+                      { label: 'Join a Class', href: '/join-class', emoji: '🎓' },
+                    ].map(item => (
+                      <Link key={item.href} href={item.href} onClick={() => setShowMenu(false)}>
+                        <div
+                          className="flex items-center gap-3 px-3 py-2.5 transition-all duration-100 cursor-pointer"
+                          style={{ borderRadius: 'var(--radius-sm)' }}
+                          onMouseEnter={e => (e.currentTarget.style.background = 'var(--color-surface-secondary)')}
+                          onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                        >
+                          <span>{item.emoji}</span>
+                          <span className="text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{item.label}</span>
+                        </div>
+                      </Link>
+                    ))}
+
+                    {profile?.role !== 'student' && (
+                      <Link
+                        href={profile?.role === 'super_admin' ? '/super-admin' : '/admin'}
+                        onClick={() => setShowMenu(false)}
+                      >
+                        <div
+                          className="flex items-center gap-3 px-3 py-2.5 transition-all duration-100 cursor-pointer"
+                          style={{ borderRadius: 'var(--radius-sm)' }}
+                          onMouseEnter={e => (e.currentTarget.style.background = 'var(--color-primary-subtle)')}
+                          onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                        >
+                          <span>🛡️</span>
+                          <span className="text-sm font-medium" style={{ color: 'var(--color-primary)' }}>Admin Panel</span>
+                        </div>
+                      </Link>
+                    )}
+                  </div>
+
+                  {/* Sign Out */}
+                  <div style={{ borderTop: '1px solid var(--color-border-subtle)', paddingTop: '6px' }}>
+                    <button
+                      onClick={handleSignOut}
+                      className="w-full flex items-center gap-3 px-3 py-2.5 transition-all duration-100 cursor-pointer"
+                      style={{ borderRadius: 'var(--radius-sm)' }}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'var(--color-danger-subtle)')}
+                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                    >
+                      <LogOut size={15} style={{ color: 'var(--color-danger)' }} />
+                      <span className="text-sm font-medium" style={{ color: 'var(--color-danger)' }}>Sign Out</span>
+                    </button>
+                  </div>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </header>

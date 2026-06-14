@@ -3,37 +3,32 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
 import {
-  LayoutDashboard, BookOpen, Zap, ShoppingBag, User, Trophy,
-  Flame, Coins, Star, Users, Bot, Map,
+  LayoutDashboard, BookOpen, Zap, ShoppingBag, User,
+  Flame, Coins, Star, Users, Bot, Trophy, TrendingUp,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
+import { LEVEL_THRESHOLDS, LEVEL_TITLES } from '@/lib/constants';
 
 const navSections = [
   {
-    label: 'Main',
+    label: 'Learn',
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    ]
-  },
-  {
-    label: 'Prep Arena',
-    items: [
       { label: 'Practice', href: '/practice', icon: BookOpen },
-      { label: 'Quiz Arena', href: '/quiz', icon: Zap, badge: 'LIVE' },
+      { label: 'Quiz Arena', href: '/quiz', icon: Zap, badge: 'Live' },
     ]
   },
   {
-    label: 'Community & AI',
+    label: 'Tools',
     items: [
       { label: 'AI Coach', href: '/ai-coach', icon: Bot },
       { label: 'Community', href: '/community', icon: Users },
     ]
   },
   {
-    label: 'Personal',
+    label: 'Account',
     items: [
       { label: 'Store', href: '/store', icon: ShoppingBag },
       { label: 'Profile', href: '/profile', icon: User },
@@ -49,53 +44,115 @@ export default function Sidebar() {
     ? profile.full_name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
 
+  const xp = profile?.xp ?? 0;
+  const level = profile?.level ?? 1;
+  const currentThreshold = LEVEL_THRESHOLDS[Math.min(level - 1, LEVEL_THRESHOLDS.length - 1)] ?? 0;
+  const nextThreshold = LEVEL_THRESHOLDS[Math.min(level, LEVEL_THRESHOLDS.length - 1)] ?? 100;
+  const xpInLevel = xp - currentThreshold;
+  const xpNeeded = nextThreshold - currentThreshold;
+  const levelProgress = Math.min(Math.round((xpInLevel / xpNeeded) * 100), 100);
+  const levelTitle = LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)] ?? 'Novice';
+
   return (
-    <aside className="hidden md:flex flex-col w-64 h-screen bg-black border-r-4 border-black fixed left-0 top-0 z-40 text-white shadow-[8px_0px_0px_var(--primary)]">
+    <aside
+      className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 z-40"
+      style={{
+        background: 'var(--color-surface)',
+        borderRight: '1px solid var(--color-border)',
+        boxShadow: 'var(--shadow-1)',
+      }}
+    >
       {/* Logo */}
-      <div className="p-8 pb-6 border-b-4 border-[var(--primary)]">
-        <Link href="/dashboard" className="flex items-center gap-4 group">
-          <div className="w-12 h-12 bg-[var(--primary)] flex items-center justify-center text-black font-black text-xl border-4 border-black shadow-[4px_4px_0px_#fff] group-hover:shadow-none group-hover:translate-x-[2px] group-hover:translate-y-[2px] transition-all rotate-[-3deg]">P</div>
+      <div className="p-6 pb-5">
+        <Link href="/dashboard" className="flex items-center gap-3 group">
+          <div
+            className="w-9 h-9 flex items-center justify-center text-white font-bold text-base flex-shrink-0"
+            style={{
+              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%)',
+              borderRadius: 'var(--radius-sm)',
+              boxShadow: 'var(--shadow-primary)',
+            }}
+          >
+            P
+          </div>
           <div>
-            <h1 className="text-xl font-black uppercase tracking-widest text-[var(--primary)]">PrepQuest</h1>
-            <p className="text-[10px] text-white/40 font-mono font-black uppercase tracking-[0.2em]">Tier: Alpha</p>
+            <span className="text-base font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
+              PrepQuest
+            </span>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: '1px' }}>Verbal Hub</p>
           </div>
         </Link>
       </div>
 
-      {/* User Mini Card */}
-      <div className="mx-4 my-6 p-4 bg-white border-4 border-black shadow-[6px_6px_0px_var(--primary)] text-black rotate-[1deg]">
-        <div className="flex items-center gap-3 mb-4 border-b-4 border-black pb-3">
-          <div className="w-10 h-10 bg-black flex items-center justify-center text-sm font-black text-[var(--primary)] border-2 border-black shadow-[2px_2px_0px_#888]">
+      {/* User Card */}
+      <div className="mx-4 mb-5 p-4" style={{
+        background: 'linear-gradient(135deg, rgba(109,93,252,0.06) 0%, rgba(139,92,246,0.06) 100%)',
+        borderRadius: 'var(--radius-lg)',
+        border: '1px solid rgba(109,93,252,0.12)',
+      }}>
+        <div className="flex items-center gap-3 mb-3">
+          <div
+            className="w-9 h-9 flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
+            style={{
+              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
+              borderRadius: 'var(--radius-full)',
+            }}
+          >
             {initials}
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-black uppercase tracking-tighter truncate">{profile?.full_name ?? 'Student'}</p>
-            <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">LVL {profile?.level ?? 1}</p>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
+              {profile?.full_name ?? 'Student'}
+            </p>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              Level {level} · {levelTitle}
+            </p>
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-1">
+
+        {/* XP Progress */}
+        <div>
+          <div className="flex justify-between items-center mb-1.5">
+            <span className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>XP Progress</span>
+            <span className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>{levelProgress}%</span>
+          </div>
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(109,93,252,0.12)' }}>
+            <div
+              className="h-full rounded-full transition-all duration-700"
+              style={{
+                width: `${levelProgress}%`,
+                background: 'linear-gradient(90deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Stats Row */}
+        <div className="flex items-center gap-2 mt-3 pt-3" style={{ borderTop: '1px solid rgba(109,93,252,0.12)' }}>
           {[
-            { icon: Flame, value: profile?.streak ?? 0, label: 'STRK', color: 'text-[#ff6b6b]' },
-            { icon: Star, value: profile?.xp ?? 0, label: 'XP', color: 'text-[#b68cf2]' },
-            { icon: Coins, value: profile?.coins ?? 0, label: 'GOLD', color: 'text-[#ffda4d]' }
-          ].map((stat, i) => (
-            <div key={i} className="flex flex-col items-center p-1 border-2 border-black bg-black/5">
-              <stat.icon size={12} strokeWidth={4} className={stat.color} />
-              <span className="text-[10px] font-black font-mono">{stat.value}</span>
-              <span className="text-[7px] font-black text-black/40 uppercase">{stat.label}</span>
+            { icon: Flame, value: profile?.streak ?? 0, color: '#F59E0B', label: 'streak' },
+            { icon: Coins, value: profile?.coins ?? 0, color: '#22C55E', label: 'coins' },
+          ].map((s, i) => (
+            <div key={i} className="flex items-center gap-1.5 flex-1">
+              <s.icon size={13} style={{ color: s.color }} />
+              <span className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>{s.value}</span>
+              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{s.label}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 space-y-8 overflow-y-auto py-6 scrollbar-hide">
+      <nav className="flex-1 px-3 space-y-6 overflow-y-auto py-2 scrollbar-hide">
         {navSections.map((section) => (
-          <div key={section.label} className="space-y-2">
-            <h3 className="px-3 text-[9px] font-black text-[var(--primary)] uppercase tracking-[0.3em] font-mono border-l-4 border-[var(--primary)] ml-1">
+          <div key={section.label}>
+            <p
+              className="px-3 mb-2 text-xs font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--color-text-muted)', letterSpacing: '0.08em' }}
+            >
               {section.label}
-            </h3>
-            <div className="space-y-1.5">
+            </p>
+            <div className="space-y-0.5">
               {section.items.map((item) => {
                 const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
                 const Icon = item.icon;
@@ -104,16 +161,33 @@ export default function Sidebar() {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-4 px-4 py-3 transition-all relative group border-4',
-                      isActive 
-                        ? 'text-black bg-[var(--primary)] border-black shadow-[4px_4px_0px_#fff] translate-x-[2px] translate-y-[2px]' 
-                        : 'text-white/60 border-transparent hover:text-white hover:bg-white/5'
+                      'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group relative',
+                      isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
                     )}
+                    style={isActive ? {
+                      background: 'var(--color-primary-subtle)',
+                      color: 'var(--color-primary)',
+                    } : {}}
                   >
-                    <Icon size={18} strokeWidth={isActive ? 4 : 2} />
-                    <span className="text-xs font-black uppercase tracking-widest">{item.label}</span>
+                    {isActive && (
+                      <div
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
+                        style={{ background: 'var(--color-primary)' }}
+                      />
+                    )}
+                    <Icon size={17} strokeWidth={isActive ? 2.5 : 2} className="flex-shrink-0" />
+                    <span className={cn('text-sm flex-1', isActive ? 'font-semibold' : 'font-medium')}>
+                      {item.label}
+                    </span>
                     {item.badge && (
-                      <span className={cn('ml-auto text-[8px] font-black px-2 py-0.5 border-2 border-black uppercase tracking-tighter', isActive ? 'bg-white text-black' : 'bg-[var(--primary)] text-black')}>
+                      <span
+                        className="text-xs font-semibold px-2 py-0.5"
+                        style={{
+                          background: isActive ? 'rgba(109,93,252,0.15)' : 'var(--color-primary-subtle)',
+                          color: 'var(--color-primary)',
+                          borderRadius: 'var(--radius-full)',
+                        }}
+                      >
                         {item.badge}
                       </span>
                     )}
@@ -125,19 +199,23 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Bottom Section */}
-      <div className="p-6 border-t-4 border-black mt-auto bg-[var(--primary)] text-black">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-black flex items-center justify-center border-2 border-black">
-            <Trophy size={16} className="text-[var(--primary)]" strokeWidth={4} />
+      {/* Bottom — Rank Card */}
+      <div className="p-4 mt-auto" style={{ borderTop: '1px solid var(--color-border)' }}>
+        <div className="flex items-center gap-3 p-3" style={{
+          background: 'var(--color-surface-secondary)',
+          borderRadius: 'var(--radius-lg)',
+        }}>
+          <div className="w-8 h-8 flex items-center justify-center flex-shrink-0" style={{
+            background: 'linear-gradient(135deg, #F59E0B, #FCD34D)',
+            borderRadius: 'var(--radius-sm)',
+          }}>
+            <Trophy size={15} className="text-white" />
           </div>
-          <div className="flex-1">
-            <div className="flex justify-between text-[9px] font-black font-mono uppercase tracking-widest mb-1">
-              <span>RANK: BRONZE</span>
-              <span>{((profile?.xp ?? 0) % 1000) / 10}%</span>
-            </div>
-            <div className="h-2 bg-black/20 border border-black">
-              <div className="h-full bg-black" style={{ width: '45%' }} />
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>Bronze League</p>
+            <div className="flex items-center gap-1 mt-1">
+              <TrendingUp size={11} style={{ color: 'var(--color-success)' }} />
+              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Rising fast</span>
             </div>
           </div>
         </div>

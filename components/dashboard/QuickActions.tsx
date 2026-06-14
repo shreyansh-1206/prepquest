@@ -3,49 +3,125 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { BookOpen, Zap, Map, TreePine, Gift, ArrowRight, Bot } from 'lucide-react';
+import { BookOpen, Zap, Bot, Gift, ArrowRight } from 'lucide-react';
 
 const actions = [
-  { label: 'Continue Practice', description: 'Amazon Verbal 2025', href: '/practice', icon: BookOpen, color: '#b68cf2', text: 'black' },
-  { label: 'Start Quiz', description: '5 new quizzes available', href: '/quiz', icon: Zap, color: '#d1ff4d', text: 'black' },
-  { label: 'AI Coach', description: 'Get personalized help', href: '/ai-coach', icon: Bot, color: '#68764a', text: 'white' },
-  { label: 'Daily Spin', description: 'Free reward today!', href: '/rewards', icon: Gift, color: '#ffffff', text: 'black' },
+  {
+    label: 'Continue Practice',
+    description: 'Resume your session',
+    href: '/practice',
+    icon: BookOpen,
+    accent: 'var(--color-primary)',
+    accentBg: 'var(--color-primary-subtle)',
+    emoji: '📖',
+  },
+  {
+    label: 'Quiz Arena',
+    description: 'Test your knowledge',
+    href: '/quiz',
+    icon: Zap,
+    accent: '#F59E0B',
+    accentBg: 'rgba(245,158,11,0.08)',
+    emoji: '⚡',
+  },
+  {
+    label: 'AI Coach',
+    description: 'Get personalized help',
+    href: '/ai-coach',
+    icon: Bot,
+    accent: '#8B5CF6',
+    accentBg: 'rgba(139,92,246,0.08)',
+    emoji: '🤖',
+  },
+  {
+    label: 'Daily Rewards',
+    description: 'Claim your spin today',
+    href: '/rewards',
+    icon: Gift,
+    accent: '#22C55E',
+    accentBg: 'rgba(34,197,94,0.08)',
+    emoji: '🎁',
+  },
 ];
 
 export default function QuickActions() {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1, duration: 0.5 }}
       className="col-span-full"
     >
-      <div className="flex items-center gap-4 mb-4 border-b-4 border-black pb-2">
-        <h3 className="text-sm font-black uppercase tracking-widest text-black">Quick Actions</h3>
-        <span className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">Rapid Navigation</span>
+      {/* Section Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h3 className="text-base font-semibold" style={{ color: 'var(--color-text-primary)' }}>Quick Actions</h3>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Jump right in</p>
+        </div>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+
+      {/* Action Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {actions.map((action, i) => {
           const Icon = action.icon;
           return (
             <motion.div
               key={action.label}
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 + i * 0.04 }}
+              transition={{ delay: 0.15 + i * 0.05, duration: 0.35 }}
             >
-              <Link
-                href={action.href}
-                className="block p-5 border-4 border-black bg-white hover:bg-black group shadow-[8px_8px_0px_#111111] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all relative overflow-hidden"
-              >
-                <div className="w-12 h-12 border-2 border-black flex items-center justify-center mb-4 shadow-[3px_3px_0px_#000] transition-all group-hover:shadow-none group-hover:translate-x-[2px] group-hover:translate-y-[2px] group-hover:bg-white" style={{ background: action.color, color: action.text }}>
-                  <Icon size={22} strokeWidth={4} />
-                </div>
-                <div className="text-xs font-black uppercase tracking-tighter text-black group-hover:text-white transition-colors">{action.label}</div>
-                <div className="text-[9px] font-black font-mono text-black/60 uppercase tracking-widest mt-1 group-hover:text-white/60 transition-colors">{action.description}</div>
-                
-                <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ArrowRight size={14} strokeWidth={4} className="text-white" />
+              <Link href={action.href}>
+                <div
+                  className="group relative overflow-hidden p-5 cursor-pointer transition-all duration-200"
+                  style={{
+                    background: 'var(--color-surface)',
+                    borderRadius: 'var(--radius-xl)',
+                    border: '1px solid var(--color-border)',
+                    boxShadow: 'var(--shadow-2)',
+                  }}
+                  onMouseEnter={e => {
+                    e.currentTarget.style.boxShadow = 'var(--shadow-3)';
+                    e.currentTarget.style.transform = 'translateY(-2px)';
+                    e.currentTarget.style.borderColor = action.accent;
+                  }}
+                  onMouseLeave={e => {
+                    e.currentTarget.style.boxShadow = 'var(--shadow-2)';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.borderColor = 'var(--color-border)';
+                  }}
+                >
+                  {/* Icon */}
+                  <div
+                    className="w-11 h-11 flex items-center justify-center mb-4"
+                    style={{
+                      background: action.accentBg,
+                      borderRadius: 'var(--radius-md)',
+                    }}
+                  >
+                    <Icon size={20} style={{ color: action.accent }} />
+                  </div>
+
+                  {/* Text */}
+                  <p className="text-sm font-semibold mb-1" style={{ color: 'var(--color-text-primary)' }}>{action.label}</p>
+                  <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{action.description}</p>
+
+                  {/* Arrow */}
+                  <div
+                    className="absolute top-4 right-4 w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-150"
+                    style={{
+                      background: action.accentBg,
+                      borderRadius: 'var(--radius-full)',
+                    }}
+                  >
+                    <ArrowRight size={12} style={{ color: action.accent }} />
+                  </div>
+
+                  {/* BG decoration */}
+                  <div
+                    className="absolute -bottom-4 -right-4 w-20 h-20 rounded-full opacity-5"
+                    style={{ background: action.accent }}
+                  />
                 </div>
               </Link>
             </motion.div>

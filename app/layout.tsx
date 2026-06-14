@@ -4,8 +4,8 @@ import { UserProvider } from "@/lib/context/UserContext";
 import { GameProvider } from "@/lib/context/GameContext";
 
 export const metadata: Metadata = {
-  title: "Verbal Hub — Level Up Your Verbal Ability Game",
-  description: "Gamified verbal ability preparation platform. Practice Reading Comprehension, Sentence Correction, Vocabulary, and Grammar, take quizzes, earn XP, and track your progress to land your dream job.",
+  title: "PrepQuest — Master Verbal Ability for Placements",
+  description: "Premium gamified verbal ability preparation platform. Practice Reading Comprehension, Sentence Correction, Vocabulary, and Grammar. Earn XP, take mock tests, and land your dream job.",
   keywords: ["verbal ability", "interview preparation", "placement papers", "TCS", "Amazon", "reading comprehension", "sentence correction", "vocabulary", "grammar", "quiz"],
 };
 
@@ -19,9 +19,9 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body className="min-h-full flex flex-col text-black">
+      <body className="min-h-full flex flex-col">
         <UserProvider>
           <GameProvider>
             {children}

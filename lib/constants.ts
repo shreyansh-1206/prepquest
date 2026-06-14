@@ -1,6 +1,6 @@
 export const APP_NAME = 'PrepQuest';
-export const APP_TAGLINE = 'Level Up Your Recruitment Game';
-export const APP_DESCRIPTION = 'Gamified interview preparation platform to help you land your dream job.';
+export const APP_TAGLINE = 'Master Verbal Ability for Placements';
+export const APP_DESCRIPTION = 'Premium gamified verbal ability preparation platform to help you land your dream job.';
 
 export const NAV_ITEMS = [
   { label: 'Dashboard', href: '/dashboard', icon: 'LayoutDashboard' },
@@ -23,14 +23,14 @@ export const LEVEL_TITLES = [
 ];
 
 export const DIFFICULTY_COLORS: Record<string, { bg: string, text: string, border: string }> = {
-  easy: { bg: 'bg-[#d1ff4d]', text: 'text-black', border: 'border-black' },
-  medium: { bg: 'bg-[#ffda4d]', text: 'text-black', border: 'border-black' },
-  hard: { bg: 'bg-[#ff6b6b]', text: 'text-white', border: 'border-black' },
+  easy:   { bg: 'bg-emerald-50',  text: 'text-emerald-700', border: 'border-emerald-200' },
+  medium: { bg: 'bg-amber-50',    text: 'text-amber-700',   border: 'border-amber-200' },
+  hard:   { bg: 'bg-rose-50',     text: 'text-rose-700',    border: 'border-rose-200' },
 };
 
 export const PREP_TYPES = [
-  { id: 'reading comprehension', label: 'Reading Comprehension', icon: '📖', color: '#8b5cf6' },
-  { id: 'sentence correction', label: 'Sentence Correction', icon: '📝', color: '#06b6d4' },
-  { id: 'vocabulary', label: 'Vocabulary', icon: '✨', color: '#10b981' },
-  { id: 'grammar', label: 'Grammar', icon: '🧠', color: '#f59e0b' },
+  { id: 'reading comprehension', label: 'Reading Comprehension', icon: '📖', color: '#6D5DFC' },
+  { id: 'sentence correction',   label: 'Sentence Correction',   icon: '📝', color: '#3B82F6' },
+  { id: 'vocabulary',            label: 'Vocabulary',            icon: '✨', color: '#22C55E' },
+  { id: 'grammar',               label: 'Grammar',               icon: '🧠', color: '#F59E0B' },
 ] as const;

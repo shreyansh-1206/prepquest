@@ -5,20 +5,29 @@ import { useParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { ArrowLeft, Loader2, Brain, BookOpen, Edit3, Sparkles } from 'lucide-react';
+import { ArrowLeft, Loader2, Brain, BookOpen, Edit3, Sparkles, ChevronRight } from 'lucide-react';
 
-const sectionIcons: Record<string, React.ReactNode> = {
-  'reading comprehension': <BookOpen size={32} strokeWidth={2.5} className="text-black" />,
-  'sentence correction': <Edit3 size={32} strokeWidth={2.5} className="text-black" />,
-  'vocabulary': <Sparkles size={32} strokeWidth={2.5} className="text-black" />,
-  'grammar': <Brain size={32} strokeWidth={2.5} className="text-black" />
-};
-
-const sectionColors: Record<string, string> = {
-  'reading comprehension': 'bg-[#ffda4d]',
-  'sentence correction': 'bg-[#b68cf2]',
-  'vocabulary': 'bg-[#4de1c1]',
-  'grammar': 'bg-[#ff6b6b]'
+const sectionConfig: Record<string, { icon: React.ReactNode; color: string; description: string }> = {
+  'reading comprehension': {
+    icon: <BookOpen size={22} />,
+    color: '#6D5DFC',
+    description: 'Analyze passages and answer comprehension questions',
+  },
+  'sentence correction': {
+    icon: <Edit3 size={22} />,
+    color: '#3B82F6',
+    description: 'Identify and correct grammatical errors in sentences',
+  },
+  'vocabulary': {
+    icon: <Sparkles size={22} />,
+    color: '#22C55E',
+    description: 'Expand your word power and contextual usage',
+  },
+  'grammar': {
+    icon: <Brain size={22} />,
+    color: '#F59E0B',
+    description: 'Master the rules of English grammar',
+  },
 };
 
 export default function PracticeCompanyPage() {
@@ -30,7 +39,6 @@ export default function PracticeCompanyPage() {
 
   useEffect(() => {
     async function load() {
-      // Get all active questions for this company
       const { data } = await supabase
         .from('questions')
         .select('category')
@@ -38,74 +46,135 @@ export default function PracticeCompanyPage() {
         .eq('status', 'active');
 
       if (data) {
-        // Group by category
         const counts: Record<string, number> = {};
-        data.forEach(q => {
-          counts[q.category] = (counts[q.category] || 0) + 1;
-        });
+        data.forEach(q => { counts[q.category] = (counts[q.category] || 0) + 1; });
 
         const mainSections = ['reading comprehension', 'sentence correction', 'vocabulary', 'grammar'];
-        const sectionData = mainSections.map(s => ({
-          name: s,
-          count: counts[s] || 0
-        }));
-
-        setSections(sectionData);
+        setSections(mainSections.map(s => ({ name: s, count: counts[s] || 0 })));
       }
       setLoading(false);
     }
     load();
-  }, [company, supabase]);
+  }, [company]);
 
   const companyName = typeof company === 'string' ? company : 'Company';
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-        <button 
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+        <button
           onClick={() => router.push('/practice')}
-          className="flex items-center gap-2 text-sm font-bold font-mono text-black/60 hover:text-black mb-4 transition-colors"
+          className="flex items-center gap-2 text-sm font-medium mb-4 transition-colors duration-150"
+          style={{ color: 'var(--color-text-muted)' }}
+          onMouseEnter={e => e.currentTarget.style.color = 'var(--color-text-primary)'}
+          onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-muted)'}
         >
-          <ArrowLeft size={16} strokeWidth={3} /> BACK TO PRACTICE
+          <ArrowLeft size={15} /> Back to Practice
         </button>
-        <h1 className="text-4xl font-display font-black mb-2 capitalize text-black">{companyName} Practice</h1>
-        <p className="text-sm font-bold font-mono text-black/60">Select a section to start practicing in survival mode.</p>
+        <h1
+          className="text-2xl font-bold capitalize mb-1"
+          style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}
+        >
+          {companyName} Practice
+        </h1>
+        <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+          Choose a section to begin your practice session
+        </p>
       </motion.div>
 
       {loading ? (
-        <div className="flex justify-center p-12"><Loader2 className="animate-spin text-black" size={32} /></div>
+        <div className="flex justify-center p-16">
+          <Loader2 className="animate-spin" size={28} style={{ color: 'var(--color-primary)' }} />
+        </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {sections.map((section, i) => (
-            <motion.div 
-              key={section.name} 
-              initial={{ opacity: 0, y: 20 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              transition={{ delay: i * 0.1 }}
-              whileHover={{ y: -4 }}
-            >
-              <Link 
-                href={section.count > 0 ? `/practice/${company}/${encodeURIComponent(section.name)}` : '#'}
-                className={`block bg-white border-4 border-black p-6 h-full shadow-[8px_8px_0px_#111111] hover:shadow-[10px_10px_0px_#111111] transition-all relative overflow-hidden group ${section.count === 0 ? 'opacity-60 cursor-not-allowed' : ''}`}
-                onClick={(e) => section.count === 0 && e.preventDefault()}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {sections.map((section, i) => {
+            const config = sectionConfig[section.name];
+            const isAvailable = section.count > 0;
+            return (
+              <motion.div
+                key={section.name}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.08, duration: 0.4 }}
               >
-                <div className={`w-16 h-16 rounded-none flex items-center justify-center border-4 border-black shadow-[4px_4px_0px_#111111] mb-6 ${sectionColors[section.name] || 'bg-slate-200'}`}>
-                  {sectionIcons[section.name]}
-                </div>
-                
-                <h3 className="font-black text-xl font-display mb-2 capitalize text-black">{section.name}</h3>
-                
-                <div className="inline-flex items-center gap-2 bg-black text-white px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest mt-2">
-                  {section.count} Questions
-                </div>
+                <Link
+                  href={isAvailable ? `/practice/${company}/${encodeURIComponent(section.name)}` : '#'}
+                  onClick={e => !isAvailable && e.preventDefault()}
+                >
+                  <div
+                    className="group h-full p-6 transition-all duration-200"
+                    style={{
+                      background: 'var(--color-surface)',
+                      borderRadius: 'var(--radius-xl)',
+                      border: '1px solid var(--color-border)',
+                      boxShadow: 'var(--shadow-2)',
+                      opacity: isAvailable ? 1 : 0.55,
+                      cursor: isAvailable ? 'pointer' : 'not-allowed',
+                    }}
+                    onMouseEnter={e => {
+                      if (!isAvailable) return;
+                      e.currentTarget.style.boxShadow = 'var(--shadow-3)';
+                      e.currentTarget.style.transform = 'translateY(-2px)';
+                      e.currentTarget.style.borderColor = config?.color ?? 'var(--color-primary)';
+                    }}
+                    onMouseLeave={e => {
+                      if (!isAvailable) return;
+                      e.currentTarget.style.boxShadow = 'var(--shadow-2)';
+                      e.currentTarget.style.transform = 'translateY(0)';
+                      e.currentTarget.style.borderColor = 'var(--color-border)';
+                    }}
+                  >
+                    {/* Icon */}
+                    <div
+                      className="w-12 h-12 flex items-center justify-center mb-5"
+                      style={{
+                        background: config ? `${config.color}12` : 'var(--color-surface-secondary)',
+                        color: config?.color ?? 'var(--color-text-secondary)',
+                        borderRadius: 'var(--radius-md)',
+                        border: config ? `1px solid ${config.color}25` : 'var(--color-border)',
+                      }}
+                    >
+                      {config?.icon}
+                    </div>
 
-                {section.count === 0 && (
-                  <p className="text-[10px] text-rose-500 font-bold mt-4 uppercase">Content missing</p>
-                )}
-              </Link>
-            </motion.div>
-          ))}
+                    <h3 className="text-sm font-semibold capitalize mb-1.5" style={{ color: 'var(--color-text-primary)' }}>
+                      {section.name}
+                    </h3>
+                    <p className="text-xs mb-5 leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
+                      {config?.description}
+                    </p>
+
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="text-xs font-semibold px-2.5 py-1"
+                        style={{
+                          background: isAvailable ? (config ? `${config.color}10` : 'var(--color-surface-secondary)') : 'var(--color-surface-secondary)',
+                          color: isAvailable ? (config?.color ?? 'var(--color-text-secondary)') : 'var(--color-text-muted)',
+                          borderRadius: 'var(--radius-full)',
+                          border: isAvailable ? `1px solid ${config?.color ?? 'transparent'}20` : 'var(--color-border)',
+                        }}
+                      >
+                        {section.count} Questions
+                      </span>
+                      {isAvailable && (
+                        <ChevronRight
+                          size={15}
+                          style={{ color: 'var(--color-text-muted)' }}
+                          className="transition-transform duration-150 group-hover:translate-x-1"
+                        />
+                      )}
+                    </div>
+
+                    {!isAvailable && (
+                      <p className="text-xs mt-3" style={{ color: 'var(--color-text-muted)' }}>Content not yet available</p>
+                    )}
+                  </div>
+                </Link>
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </div>
