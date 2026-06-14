@@ -254,7 +254,7 @@ function OnboardingContent() {
                   <Target size={48} strokeWidth={3} className="text-[var(--primary)]" />
                 </motion.div>
                 <h2 className="text-3xl font-display font-bold mb-4 uppercase text-black">Elite Ready! 🎉</h2>
-                <p className="text-black font-mono font-bold text-sm mb-8 leading-relaxed">Your personalized battle plan is synchronized.</p>
+                <p className="text-black font-mono font-bold text-sm mb-8 leading-relaxed">Your personalized preparation plan is synchronized.</p>
                 <div className="space-y-3 text-left">
                   <div className="flex items-center gap-4 p-4 bg-black/5 border-2 border-black">
                     <Building2 size={20} strokeWidth={3} className="text-black" />

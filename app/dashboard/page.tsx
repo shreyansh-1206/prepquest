@@ -8,7 +8,7 @@ import ActivityHeatmap from '@/components/dashboard/ActivityHeatmap';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import { motion } from 'framer-motion';
-import { Clock, Zap, Map, Trophy, Swords, Star, ChevronRight } from 'lucide-react';
+import { Clock, Zap, Map, Trophy, Star, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { QuizAttempt } from '@/lib/supabase/types';
@@ -121,20 +121,6 @@ export default function DashboardPage() {
                 JOIN
               </button>
             </div>
-          </div>
-
-          <div className="bg-[#ff6b6b] border-4 border-black p-8 shadow-[8px_8px_0px_#111111] group">
-            <div className="flex items-center justify-between mb-5 border-b-4 border-black pb-3">
-              <div className="flex items-center gap-3 text-white">
-                <Swords size={24} strokeWidth={4} />
-                <h2 className="text-sm font-black uppercase tracking-widest">Battle Arena</h2>
-              </div>
-              <span className="bg-white border-2 border-black px-2 py-0.5 text-[10px] font-black text-black uppercase tracking-widest shadow-[2px_2px_0px_#000]">BETA</span>
-            </div>
-            <p className="text-[10px] font-black font-mono text-white mb-6 uppercase tracking-tight leading-tight">Challenge top-tier prep peers to a 5-minute high-stakes lightning duel.</p>
-            <Link href="/battles" className="bg-black text-[var(--primary)] border-4 border-black w-full py-4 flex items-center justify-center font-black uppercase tracking-widest hover:bg-white hover:text-black transition-all shadow-[6px_6px_0px_#ffffff] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px]">
-              FIND OPPONENT
-            </Link>
           </div>
 
           <div className="bg-white border-4 border-black p-8 shadow-[10px_10px_0px_#111111] flex-1">

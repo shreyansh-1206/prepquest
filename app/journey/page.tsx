@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Check, Lock, Swords, Star, ChevronRight, ArrowLeft, Map, ArrowRight } from 'lucide-react';
+import { Check, Lock, Star, ArrowLeft, Map, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import AppShell from '@/components/layout/AppShell';
 import { useGame } from '@/lib/context/GameContext';
@@ -91,18 +91,6 @@ export default function JourneyPage() {
                       ))}
                     </div>
 
-                    {/* Boss Battle Button */}
-                    {stage.bossUnlocked && (
-                      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-                        className="mt-4">
-                        <Link href="/battles"
-                          className="flex items-center justify-center gap-2 py-3 bg-[#ff6b6b] border-2 border-black rounded-none text-black text-xs font-bold hover:bg-[#ff6b6b]/90 transition-all group shadow-[2px_2px_0px_#111111] hover:shadow-[4px_4px_0px_#111111]">
-                          <Swords size={16} strokeWidth={3} className="group-hover:rotate-12 transition-transform" />
-                          Boss Battle Available!
-                          <ChevronRight size={14} strokeWidth={3} className="group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                      </motion.div>
-                    )}
 
                     {/* Progress bar for current */}
                     {isCurrent && (

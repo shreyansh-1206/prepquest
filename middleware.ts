@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 /** Routes that require specific roles */
 const ADMIN_ROUTES = ['/admin'];
 const SUPER_ADMIN_ROUTES = ['/super-admin'];
-const PROTECTED_ROUTES = ['/dashboard', '/practice', '/quiz', '/store', '/battles', '/community', '/journey', '/rewards', '/skill-tree', '/ai-coach', '/resume', '/notifications', '/profile'];
+const PROTECTED_ROUTES = ['/dashboard', '/practice', '/quiz', '/store', '/community', '/journey', '/rewards', '/skill-tree', '/ai-coach', '/resume', '/notifications', '/profile'];
 const AUTH_ROUTES = ['/login', '/signup'];
 
 export async function middleware(request: NextRequest) {

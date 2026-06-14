@@ -72,7 +72,7 @@ export default function SignupPage() {
           <div className="grid grid-cols-3 gap-4 pt-4">
             {[
               { label: '10k+', sub: 'Active Students' },
-              { label: '500+', sub: 'Daily Battles' },
+              { label: '500+', sub: 'Daily Quizzes' },
               { label: '92%', sub: 'Hire Rate' },
             ].map((stat, i) => (
               <div key={i} className="bg-black border-2 border-white p-4 shadow-[4px_4px_0px_var(--primary)]">

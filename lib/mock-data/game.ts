@@ -128,36 +128,9 @@ export interface JourneyStage {
 export const journeyStages: JourneyStage[] = [
   { id: 'j1', name: 'Foundations', description: 'Master the basics of grammar & vocabulary', icon: '🌱', status: 'completed', xpReward: 200, substages: [{ name: 'Tenses & Pronouns', completed: true }, { name: 'Synonyms & Antonyms', completed: true }, { name: 'Subject-Verb Agreement', completed: true }], bossUnlocked: false, color: '#10b981' },
   { id: 'j2', name: 'Rising Scholar', description: 'Tackle intermediate syntax & vocabulary', icon: '📚', status: 'completed', xpReward: 400, substages: [{ name: 'Sentence Correction', completed: true }, { name: 'Idioms & Phrases', completed: true }, { name: 'Contextual Clues', completed: true }], bossUnlocked: false, color: '#06b6d4' },
-  { id: 'j3', name: 'Comprehension Titan', description: 'Begin your critical reading journey', icon: '⚔️', status: 'current', xpReward: 600, substages: [{ name: 'Inference Passages', completed: true }, { name: 'Theme Identification', completed: false }, { name: 'Fact Retrieval', completed: false }], bossUnlocked: true, color: '#8b5cf6' },
+  { id: 'j3', name: 'Comprehension Titan', description: 'Begin your critical reading journey', icon: '📖', status: 'current', xpReward: 600, substages: [{ name: 'Inference Passages', completed: true }, { name: 'Theme Identification', completed: false }, { name: 'Fact Retrieval', completed: false }], bossUnlocked: false, color: '#8b5cf6' },
   { id: 'j4', name: 'Company Prep', description: 'Practice company-specific papers and patterns', icon: '🏢', status: 'locked', xpReward: 800, substages: [{ name: 'TCS Verbal Pattern', completed: false }, { name: 'Amazon Verbal Round', completed: false }, { name: 'Infosys Verbal Round', completed: false }], bossUnlocked: false, color: '#f59e0b' },
   { id: 'j5', name: 'Interview Boss', description: 'Face the final verbal interview simulation', icon: '👑', status: 'locked', xpReward: 1500, substages: [{ name: 'Verbal Interview Simulation', completed: false }, { name: 'Group Discussion Prep', completed: false }, { name: 'Verbal Assessment Boss', completed: false }], bossUnlocked: false, color: '#f43f5e' },
-];
-
-// ---- Boss Battles ----
-export interface BossBattle {
-  id: string;
-  name: string;
-  company: string;
-  description: string;
-  icon: string;
-  difficulty: 'medium' | 'hard' | 'legendary';
-  questionCount: number;
-  timeLimit: number;
-  xpReward: number;
-  coinReward: number;
-  unlocked: boolean;
-  defeated: boolean;
-  attempts: number;
-  bestScore: number | null;
-  hp: number;
-  color: string;
-}
-
-export const bossBattles: BossBattle[] = [
-  { id: 'bb1', name: 'TCS Verbal Guardian', company: 'TCS', description: 'Defeat the TCS Verbal ability guardian with 80%+ accuracy', icon: '🔷', difficulty: 'medium', questionCount: 10, timeLimit: 15, xpReward: 500, coinReward: 200, unlocked: true, defeated: true, attempts: 3, bestScore: 90, hp: 100, color: '#3b82f6' },
-  { id: 'bb2', name: 'Amazon Titan', company: 'Amazon', description: 'Survive Amazon\'s Reading Comprehension challenge', icon: '🔶', difficulty: 'hard', questionCount: 10, timeLimit: 20, xpReward: 800, coinReward: 350, unlocked: true, defeated: false, attempts: 1, bestScore: 50, hp: 150, color: '#f59e0b' },
-  { id: 'bb3', name: 'Google Oracle', company: 'Google', description: 'Challenge the legendary Google Critical Reasoning simulation', icon: '🟣', difficulty: 'legendary', questionCount: 10, timeLimit: 25, xpReward: 1200, coinReward: 500, unlocked: false, defeated: false, attempts: 0, bestScore: null, hp: 200, color: '#8b5cf6' },
-  { id: 'bb4', name: 'Infosys Sage', company: 'Infosys', description: 'Outsmart the Sentence Correction sage of Infosys', icon: '🟢', difficulty: 'medium', questionCount: 10, timeLimit: 15, xpReward: 500, coinReward: 200, unlocked: true, defeated: false, attempts: 0, bestScore: null, hp: 100, color: '#10b981' },
 ];
 
 // ---- Ranked Leagues ----
@@ -238,7 +211,7 @@ export interface AIRecommendation {
 export const aiRecommendations: AIRecommendation[] = [
   { id: 'ai1', type: 'weak_area', title: 'Subject-Verb Agreement Needs Work', description: 'Your grammar score is 35%. Practice 10 more questions to improve.', icon: '🎯', action: 'Practice Now', href: '/practice', priority: 'high', color: '#f43f5e' },
   { id: 'ai2', type: 'revision', title: 'Time to Revise TCS Verbal', description: 'You haven\'t practiced TCS Verbal in 5 days. A quick revision can boost retention by 40%.', icon: '🔄', action: 'Revise', href: '/practice/tcs', priority: 'medium', color: '#f59e0b' },
-  { id: 'ai3', type: 'challenge', title: 'Ready for Amazon Verbal?', description: 'Your vocabulary score is strong enough to attempt the Amazon Reading Comprehension challenge!', icon: '⚔️', action: 'Battle', href: '/battles', priority: 'high', color: '#8b5cf6' },
+  { id: 'ai3', type: 'challenge', title: 'Ready for Amazon Verbal?', description: 'Your vocabulary score is strong enough to attempt the Amazon Reading Comprehension challenge!', icon: '📝', action: 'Practice', href: '/practice', priority: 'high', color: '#8b5cf6' },
   { id: 'ai4', type: 'path', title: 'Unlock Advanced Reading Path', description: 'Complete 2 more Grammar levels to unlock the Advanced Reading Comprehension branch.', icon: '📖', action: 'Skill Tree', href: '/skill-tree', priority: 'low', color: '#06b6d4' },
 ];
 

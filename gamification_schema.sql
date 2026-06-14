@@ -44,25 +44,11 @@ CREATE TABLE IF NOT EXISTS public.user_skills (
     UNIQUE(user_id, skill_id)
 );
 
--- 5. Battles (Match history)
-CREATE TABLE IF NOT EXISTS public.battles (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    player1_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
-    player2_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
-    winner_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
-    status TEXT NOT NULL DEFAULT 'completed', -- pending, active, completed
-    type TEXT NOT NULL DEFAULT '1v1',
-    wager INT DEFAULT 0,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    completed_at TIMESTAMP WITH TIME ZONE
-);
-
 -- Enable RLS
 ALTER TABLE public.store_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_inventory ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skill_nodes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_skills ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.battles ENABLE ROW LEVEL SECURITY;
 
 -- Public read access for store items and skill nodes
 CREATE POLICY "Store items are viewable by everyone" ON public.store_items FOR SELECT USING (true);
@@ -76,10 +62,6 @@ CREATE POLICY "Users can update own inventory" ON public.user_inventory FOR UPDA
 -- User skills policies
 CREATE POLICY "Users can view own skills" ON public.user_skills FOR SELECT USING (auth.uid() = user_id);
 CREATE POLICY "Users can insert own skills" ON public.user_skills FOR INSERT WITH CHECK (auth.uid() = user_id);
-
--- Battles policies
-CREATE POLICY "Users can view battles they are in" ON public.battles FOR SELECT USING (auth.uid() = player1_id OR auth.uid() = player2_id);
-CREATE POLICY "Users can insert battles" ON public.battles FOR INSERT WITH CHECK (auth.uid() = player1_id OR auth.uid() = player2_id);
 
 -- Insert some default store items
 INSERT INTO public.store_items (name, description, price, type, rarity, icon) VALUES 

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard, BookOpen, Zap, ShoppingBag, User, Trophy,
-  Flame, Coins, Star, Swords, Users, Bot, Map,
+  Flame, Coins, Star, Users, Bot, Map,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
@@ -23,7 +23,6 @@ const navSections = [
     items: [
       { label: 'Practice', href: '/practice', icon: BookOpen },
       { label: 'Quiz Arena', href: '/quiz', icon: Zap, badge: 'LIVE' },
-      { label: 'Battles', href: '/battles', icon: Swords, badge: 'BETA' },
     ]
   },
   {

@@ -4,8 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { leagues, currentLeague } from '@/lib/mock-data/game';
 import { useUser } from '@/lib/context/UserContext';
-import { ChevronRight, TrendingUp } from 'lucide-react';
-import Link from 'next/link';
+import { TrendingUp } from 'lucide-react';
 
 export default function LeagueWidget() {
   const { profile } = useUser();
@@ -20,9 +19,6 @@ export default function LeagueWidget() {
       className="bg-white border-4 border-black p-6">
       <div className="flex items-center justify-between mb-5 border-b-4 border-black pb-3">
         <h3 className="text-sm font-black uppercase tracking-widest text-black">Ranked League</h3>
-        <Link href="/battles" className="bg-black text-white px-2 py-1 text-[9px] font-black uppercase tracking-widest border-2 border-black">
-          VIEW <ChevronRight size={10} strokeWidth={4} className="inline" />
-        </Link>
       </div>
 
       <div className="flex items-center gap-5 mb-8 border-4 border-black p-4 bg-black/5">

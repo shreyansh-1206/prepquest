@@ -135,7 +135,7 @@ export interface SubPlan {
 
 export const subscriptionPlans: SubPlan[] = [
   { id: 'free', name: 'Free', price: 0, interval: 'monthly', subscribers: 38200, revenue: 0, features: ['5 quizzes/day', 'Basic analytics', 'Community access'], color: '#64748b' },
-  { id: 'pro', name: 'Pro', price: 299, interval: 'monthly', subscribers: 5800, revenue: 1734200, features: ['Unlimited quizzes', 'All companies', 'Boss battles', 'Priority support'], color: '#8b5cf6' },
+  { id: 'pro', name: 'Pro', price: 299, interval: 'monthly', subscribers: 5800, revenue: 1734200, features: ['Unlimited quizzes', 'All companies', 'Special quizzes', 'Priority support'], color: '#8b5cf6' },
   { id: 'elite', name: 'Elite', price: 499, interval: 'monthly', subscribers: 2100, revenue: 1047900, features: ['Everything in Pro', 'AI Coach', 'Resume review', 'Mock interviews', '1-on-1 mentoring'], color: '#f59e0b' },
   { id: 'yearly', name: 'Pro (Annual)', price: 2499, interval: 'yearly', subscribers: 1200, revenue: 2998800, features: ['All Pro features', '2 months free', 'Yearly badge'], color: '#06b6d4' },
 ];
