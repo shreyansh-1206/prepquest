@@ -3,15 +3,15 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { Trophy, Gift, Coins, Star, Plus, Edit, Settings } from 'lucide-react';
+import { Trophy, Plus, Edit } from 'lucide-react';
 
 const rewards = [
-  { id: 'r1', name: 'Daily Spin', type: 'daily', status: 'active', claimRate: '62%', icon: '🎰', color: '#f59e0b' },
-  { id: 'r2', name: 'Streak Bonus', type: 'streak', status: 'active', claimRate: '78%', icon: '🔥', color: '#f43f5e' },
-  { id: 'r3', name: 'Level Up Reward', type: 'milestone', status: 'active', claimRate: '100%', icon: '⬆️', color: '#8b5cf6' },
-  { id: 'r4', name: 'Quiz Master Badge', type: 'achievement', status: 'active', claimRate: '12%', icon: '🏅', color: '#06b6d4' },
-  { id: 'r5', name: 'Weekly Champion', type: 'weekly', status: 'active', claimRate: '5%', icon: '👑', color: '#f59e0b' },
-  { id: 'r6', name: 'Referral Bonus', type: 'referral', status: 'draft', claimRate: '0%', icon: '🤝', color: '#10b981' },
+  { id: 'r1', name: 'Daily Spin', type: 'daily', status: 'active', claimRate: '62%', icon: '🎰', color: '#F59E0B' },
+  { id: 'r2', name: 'Streak Bonus', type: 'streak', status: 'active', claimRate: '78%', icon: '🔥', color: '#EF4444' },
+  { id: 'r3', name: 'Level Up Reward', type: 'milestone', status: 'active', claimRate: '100%', icon: '⬆️', color: '#8B5CF6' },
+  { id: 'r4', name: 'Quiz Master Badge', type: 'achievement', status: 'active', claimRate: '12%', icon: '🏅', color: '#06B6D4' },
+  { id: 'r5', name: 'Weekly Champion', type: 'weekly', status: 'active', claimRate: '5%', icon: '👑', color: '#F59E0B' },
+  { id: 'r6', name: 'Referral Bonus', type: 'referral', status: 'draft', claimRate: '0%', icon: '🤝', color: '#10B981' },
 ];
 
 const economy = [
@@ -24,66 +24,73 @@ const economy = [
 export default function AdminRewardsPage() {
   return (
     <AdminLayout role="admin">
-      <div className="max-w-5xl mx-auto space-y-8">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="max-w-5xl mx-auto space-y-6">
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-black uppercase tracking-tighter text-black flex items-center gap-3">
-              <Trophy size={32} strokeWidth={4} /> Treasury Control
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <Trophy size={24} style={{ color: 'var(--color-primary)' }} /> Treasury Control
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-1 uppercase tracking-widest bg-black/5 inline-block px-3 py-1 border-2 border-black">Economic Engine Configuration [ACTIVE]</p>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Configure gamification items, coins in circulation, store items, and reward metrics</p>
           </div>
-          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-2 px-6 py-4 bg-black text-white border-4 border-black text-xs font-black uppercase tracking-widest shadow-[6px_6px_0px_var(--primary)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
-            <Plus size={18} strokeWidth={4} /> Inject Asset
-          </motion.button>
+          <button className="btn-primary px-5 py-2.5 text-xs gap-1.5">
+            <Plus size={16} /> Create Asset
+          </button>
         </motion.div>
 
         {/* Economy Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {economy.map((stat, i) => (
-            <motion.div key={stat.label} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.05 + i * 0.04 }} 
-              className="bg-white border-4 border-black p-6 shadow-[6px_6px_0px_#000] flex flex-col justify-between">
-              <div className="text-3xl font-black text-black tracking-tighter leading-none mb-4">{stat.value}</div>
+            <motion.div key={stat.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.04 }} 
+              className="p-5 flex flex-col justify-between"
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
               <div>
-                <div className="text-[9px] font-black uppercase tracking-widest text-black/40 mb-1">{stat.label}</div>
-                <div className="text-[8px] font-black font-mono text-[var(--secondary)] uppercase px-2 py-0.5 bg-black/5 inline-block border border-black/10">{stat.change}</div>
+                <div className="text-[10px] uppercase font-bold" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</div>
+                <div className="text-2xl font-bold mt-1" style={{ color: 'var(--color-text-primary)' }}>{stat.value}</div>
+              </div>
+              <div className="mt-4">
+                <span className="text-[9px] font-bold px-2 py-0.5" style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-full)' }}>{stat.change}</span>
               </div>
             </motion.div>
           ))}
         </div>
 
         {/* Rewards Table */}
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-          className="bg-white border-4 border-black p-8 shadow-[12px_12px_0px_#000]">
-          <div className="flex items-center justify-between mb-8 border-b-4 border-black pb-6">
-            <h3 className="text-xl font-black uppercase tracking-widest">Active Incentives</h3>
-            <div className="flex gap-2 text-[10px] font-black font-mono text-black/40 uppercase">
-               SYSTEM_UPTIME: 99.9% | ASSETS_DECODED: {rewards.length}
-            </div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
+          className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+          <div className="flex items-center justify-between mb-6 pb-4" style={{ borderBottom: '1px solid var(--color-border)' }}>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Active Incentives & Badges</h3>
+            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Total: {rewards.length}</span>
           </div>
-          <div className="space-y-4">
+          
+          <div className="space-y-3">
             {rewards.map((reward, i) => (
-              <motion.div key={reward.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 + i * 0.04 }}
-                className="flex items-center gap-6 p-5 border-4 border-black bg-white hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all shadow-[6px_6px_0px_#000]">
-                <div className="w-14 h-14 border-4 border-black flex items-center justify-center text-3xl shadow-[4px_4px_0px_#000]" style={{ backgroundColor: `${reward.color}30` }}>
+              <motion.div key={reward.id} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + i * 0.03 }}
+                className="flex items-center gap-4 p-4 transition-colors"
+                style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)' }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--color-border)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}>
+                <div className="w-12 h-12 flex items-center justify-center text-2xl rounded-full" style={{ backgroundColor: `${reward.color}12` }}>
                   {reward.icon}
                 </div>
-                <div className="flex-1">
-                  <div className="text-lg font-black uppercase tracking-tight text-black leading-none mb-1">{reward.name}</div>
-                  <div className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">TYPE: {reward.type}</div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>{reward.name}</div>
+                  <div className="text-[10px] uppercase font-semibold mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Type: {reward.type}</div>
                 </div>
-                <div className="hidden md:block text-right px-6 border-r-4 border-black/5">
-                  <div className="text-xl font-black uppercase" style={{ color: reward.color }}>{reward.claimRate}</div>
-                  <div className="text-[8px] font-black text-black/40 uppercase tracking-widest">CLAIM RATE</div>
+                <div className="hidden sm:block text-right pr-6" style={{ borderRight: '1px solid var(--color-border)' }}>
+                  <div className="text-sm font-bold" style={{ color: reward.color }}>{reward.claimRate}</div>
+                  <div className="text-[9px]" style={{ color: 'var(--color-text-muted)' }}>Claim Rate</div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 border-2 border-black shadow-[3px_3px_0px_#000] ${
-                    reward.status === 'active' ? 'bg-[#d1ff4d] text-black' : 'bg-amber-400 text-black'
-                  }`}>{reward.status}</span>
-                  <button className="w-10 h-10 border-4 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                    <Edit size={18} strokeWidth={4} />
+                <div className="flex items-center gap-3">
+                  <span className="text-[10px] font-bold px-2 py-0.5 capitalize" style={{
+                    background: reward.status === 'active' ? 'rgba(34,197,94,0.1)' : 'var(--color-surface-secondary)',
+                    color: reward.status === 'active' ? 'var(--color-success)' : 'var(--color-text-muted)',
+                    borderRadius: 'var(--radius-full)'
+                  }}>{reward.status}</span>
+                  <button className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}>
+                    <Edit size={14} />
                   </button>
                 </div>
               </motion.div>

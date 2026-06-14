@@ -6,10 +6,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
 import { createQuiz, updateQuiz } from '@/lib/actions/questions';
-import type { Question, Class, Quiz } from '@/lib/supabase/types';
+import type { Question, Class } from '@/lib/supabase/types';
 import {
-  Plus, Search, Calendar, Clock, Target,
-  Users, Check, AlertCircle, Sparkles, Zap, Trash2, Share2, Eye
+  Plus, Search, Check, AlertCircle, Zap, Trash2, Eye, Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -20,11 +19,11 @@ function TestBuilderContent() {
   const supabase = createClient();
 
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [classes, setClasses] = useState<Class[]>([]);
+  const [, setClasses] = useState<Class[]>([]);
   const [selectedQs, setSelectedQs] = useState<Question[]>([]);
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Quiz settings
@@ -36,7 +35,6 @@ function TestBuilderContent() {
 
   useEffect(() => {
     async function load() {
-      // 1. Load Question Bank & Classes
       const [{ data: qs }, { data: cls }] = await Promise.all([
         supabase.from('questions').select('*').eq('status', 'active').order('created_at', { ascending: false }),
         supabase.from('classes').select('*').order('created_at', { ascending: false }),
@@ -44,7 +42,6 @@ function TestBuilderContent() {
       setQuestions((qs ?? []) as Question[]);
       setClasses((cls ?? []) as Class[]);
 
-      // 2. Load Existing Quiz if editing
       if (editId) {
         const { data: quiz } = await supabase
           .from('quizzes')
@@ -57,15 +54,11 @@ function TestBuilderContent() {
           setDuration(quiz.duration);
           setPassingScore(quiz.passing_score);
           setStatus(quiz.status);
-          
-          // Generate join code if not present (simple mock for demo)
           setJoinCode(quiz.id.split('-')[0].toUpperCase());
 
-          // Fetch the actual question objects for selectedQs
           const qIds = quiz.quiz_questions.map((qq: any) => qq.question_id);
           const { data: qData } = await supabase.from('questions').select('*').in('id', qIds);
           if (qData) {
-            // Maintain order from the bridge table if possible, or just set them
             setSelectedQs(qData as Question[]);
           }
         }
@@ -90,7 +83,6 @@ function TestBuilderContent() {
     const totalXP = selectedQs.reduce((sum, q) => sum + q.xp_reward, 0);
     const totalCoins = selectedQs.reduce((sum, q) => sum + q.coin_reward, 0);
 
-    // Auto-derive metadata from selected questions
     const catCount = selectedQs.reduce((acc, q) => { acc[q.category] = (acc[q.category] ?? 0) + 1; return acc; }, {} as Record<string, number>);
     const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'reading comprehension';
     const compCount = selectedQs.reduce((acc, q) => { acc[q.company] = (acc[q.company] ?? 0) + 1; return acc; }, {} as Record<string, number>);
@@ -121,10 +113,8 @@ function TestBuilderContent() {
       setSaved(true);
       setTimeout(() => {
         setSaved(false);
-        if (!editId) {
-          router.push('/admin/quizzes');
-        }
-      }, 2000);
+        router.push('/admin/quizzes');
+      }, 1500);
     }
     setSaving(false);
   };
@@ -132,167 +122,175 @@ function TestBuilderContent() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-20">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
-            <Zap className="text-yellow-500 fill-yellow-500" /> {editId ? 'Edit Challenge' : 'New Challenge'}
+          <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+            <Zap size={24} style={{ color: 'var(--color-primary)' }} /> {editId ? 'Edit Assessment' : 'New Assessment'}
           </h1>
-          <p className="text-sm font-medium text-slate-500 italic">Configure your assessment parameters</p>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Configure question distribution, passing score limits, and test parameters</p>
         </div>
-        <div className="flex gap-3">
-           <button className="bg-white border-2 border-black px-4 py-2 rounded-xl font-bold flex items-center gap-2 shadow-[4px_4px_0px_#000] hover:shadow-none transition-all">
-             <Eye size={18} /> Preview
-           </button>
-           <button 
-             onClick={handleSave}
-             disabled={saving}
-             className="bg-[#d1ff4d] border-2 border-black px-6 py-2 rounded-xl font-black flex items-center gap-2 shadow-[4px_4px_0px_#000] hover:shadow-none transition-all disabled:opacity-50"
-           >
-             {saving ? <Zap className="animate-spin" size={18} /> : <Check size={18} strokeWidth={3} />}
-             {editId ? 'UPDATE QUIZ' : 'PUBLISH QUIZ'}
-           </button>
+        <div className="flex items-center gap-2">
+          <button className="px-5 py-2.5 text-xs font-semibold transition-colors flex items-center gap-1.5"
+            style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}>
+            <Eye size={14} /> Preview
+          </button>
+          <button onClick={handleSave} disabled={saving} className="btn-primary px-5 py-2.5 text-xs gap-1.5">
+            {saving ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />}
+            {editId ? 'Update Assessment' : 'Publish Assessment'}
+          </button>
         </div>
       </div>
 
+      {error && (
+        <div className="flex items-center gap-2.5 p-3.5 text-xs font-semibold" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--color-danger)' }}>
+          <AlertCircle size={15} /> {error}
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* TOP LEFT: Quiz Details */}
-        <div className="lg:col-span-2 bg-[#d7f5db] border-[3px] border-black p-6 rounded-xl shadow-[8px_8px_0px_#000]">
-          <h3 className="text-lg font-black mb-6 uppercase tracking-wide">Quiz Details</h3>
-          <div className="space-y-6">
-            <div>
-              <label className="block text-[10px] font-black text-slate-500 uppercase mb-2">Quiz Title</label>
-              <input 
-                value={title} 
-                onChange={e => setTitle(e.target.value)}
-                placeholder="e.g. INFOSYS - APTITUDE MODEL PAPERS"
-                className="w-full bg-white/50 border-2 border-black p-3 rounded-xl font-bold placeholder:text-slate-400 outline-none focus:bg-white transition-all"
-              />
+        <div className="lg:col-span-2 p-6 space-y-6"
+          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Assessment Parameters</h3>
+          
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Assessment Title</label>
+              <input value={title} onChange={e => setTitle(e.target.value)}
+                placeholder="e.g. TCS Verbal Ability Diagnostic Mock" className="w-full px-4 py-2 text-sm clay-input" />
             </div>
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <label className="block text-[10px] font-black text-slate-500 uppercase mb-1">Duration (mins)</label>
-                <div className="text-2xl font-black">{duration}</div>
-                <input 
-                  type="range" min="5" max="120" step="5"
-                  value={duration} onChange={e => setDuration(+e.target.value)}
-                  className="w-full accent-black cursor-pointer"
-                />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Duration</label>
+                  <span className="text-sm font-bold" style={{ color: 'var(--color-primary)' }}>{duration} mins</span>
+                </div>
+                <input type="range" min="5" max="120" step="5" value={duration} onChange={e => setDuration(+e.target.value)}
+                  className="w-full h-1 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-[var(--color-primary)]" />
               </div>
-              <div>
-                <label className="block text-[10px] font-black text-slate-500 uppercase mb-1">Passing Score (%)</label>
-                <div className="text-2xl font-black">{passingScore}</div>
-                <input 
-                  type="range" min="0" max="100" step="5"
-                  value={passingScore} onChange={e => setPassingScore(+e.target.value)}
-                  className="w-full accent-black cursor-pointer"
-                />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Passing Score</label>
+                  <span className="text-sm font-bold" style={{ color: 'var(--color-primary)' }}>{passingScore}%</span>
+                </div>
+                <input type="range" min="0" max="100" step="5" value={passingScore} onChange={e => setPassingScore(+e.target.value)}
+                  className="w-full h-1 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-[var(--color-primary)]" />
               </div>
             </div>
           </div>
         </div>
 
         {/* TOP RIGHT: Live Settings */}
-        <div className="bg-[#d7f5db] border-[3px] border-black p-6 rounded-xl shadow-[8px_8px_0px_#000] flex flex-col justify-between">
+        <div className="p-6 flex flex-col justify-between"
+          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-black uppercase tracking-wide flex items-center gap-2">
-                <Zap size={20} className="text-cyan-500" /> Live Quiz Settings
-              </h3>
-            </div>
-            <p className="text-xs text-slate-500 mb-6">Make this quiz live to generate a join code for students.</p>
+            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--color-text-primary)' }}>Live Configuration</h3>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Publish this mock test to immediately generate a student access protocol</p>
             
-            <div className="flex items-center justify-between mb-8">
-              <span className="font-bold text-sm">Status</span>
+            <div className="flex items-center justify-between my-6">
+              <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Status</span>
               <button 
                 onClick={() => setStatus(status === 'active' ? 'draft' : 'active')}
-                className={cn(
-                  "px-4 py-1.5 rounded-full text-[10px] font-black border-2 border-black transition-all",
-                  status === 'active' ? "bg-rose-500 text-white shadow-[2px_2px_0px_#000]" : "bg-slate-200 text-slate-500"
-                )}
+                className="w-10 h-6 rounded-full p-0.5 transition-colors duration-200"
+                style={{ background: status === 'active' ? 'var(--color-success)' : 'var(--color-border)' }}
               >
-                {status.toUpperCase()}
+                <motion.div 
+                  layout
+                  className="w-5 h-5 bg-white rounded-full shadow-md"
+                  animate={{ x: status === 'active' ? 16 : 0 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                />
               </button>
             </div>
           </div>
 
-          <div className="bg-white/40 border-2 border-black border-dashed p-4 rounded-2xl text-center">
-            <span className="text-[10px] font-black text-cyan-600 uppercase">Join Code</span>
-            <div className="text-4xl font-black tracking-widest mt-1 mb-2 font-mono">{joinCode || '------'}</div>
-            <p className="text-[9px] text-slate-500 px-4">Students can enter this code on their dashboard to join instantly.</p>
+          <div className="p-4 text-center space-y-1.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--color-border)' }}>
+            <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Classroom Join Code</span>
+            <div className="text-2xl font-bold tracking-widest font-mono" style={{ color: 'var(--color-primary)' }}>{joinCode || '------'}</div>
+            <p className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>Use this code for offline test access and live leaderboard sync</p>
           </div>
         </div>
 
         {/* BOTTOM LEFT: Questions in Quiz */}
-        <div className="lg:col-span-2 bg-[#d7f5db] border-[3px] border-black p-6 rounded-xl shadow-[8px_8px_0px_#000]">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-black uppercase tracking-wide">Questions in this Quiz ({selectedQs.length})</h3>
+        <div className="lg:col-span-2 p-6 space-y-6"
+          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+          <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--color-border)' }}>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Questions in Assessment ({selectedQs.length})</h3>
             {selectedQs.length > 0 && (
-              <button onClick={() => setSelectedQs([])} className="text-[10px] font-black text-rose-500 hover:underline">CLEAR ALL</button>
+              <button onClick={() => setSelectedQs([])} className="text-xs font-semibold" style={{ color: 'var(--color-danger)' }}>Clear all</button>
             )}
           </div>
           
-          <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+          <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 scrollbar-hide">
             <AnimatePresence>
               {selectedQs.map((q, idx) => (
                 <motion.div 
                   key={q.id} 
-                  initial={{ opacity: 0, x: -10 }} 
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  className="group relative bg-white/40 border-2 border-black p-4 rounded-xl flex items-start gap-4"
+                  initial={{ opacity: 0, y: 8 }} 
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  className="p-4 flex items-start gap-3 transition-colors"
+                  style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}
                 >
-                  <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center text-[10px] font-black text-purple-600 shrink-0">
+                  <div className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 mt-0.5"
+                    style={{ background: 'var(--color-primary)' }}>
                     {idx + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold leading-snug mb-2">{q.text}</p>
-                    <div className="flex gap-2">
-                      <span className="text-[9px] px-2 py-0.5 bg-amber-100 text-amber-700 rounded-lg font-bold border border-amber-200 uppercase">{q.category}</span>
-                      <span className="text-[9px] px-2 py-0.5 bg-slate-100 text-slate-600 rounded-lg font-bold border border-slate-200 uppercase">{q.difficulty}</span>
+                    <p className="text-xs font-semibold leading-relaxed" style={{ color: 'var(--color-text-primary)' }}>{q.text}</p>
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 uppercase" style={{ background: 'rgba(109,93,252,0.1)', color: 'var(--color-primary)', borderRadius: 'var(--radius-full)' }}>{q.category}</span>
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 capitalize" style={{
+                        background: q.difficulty === 'easy' ? 'rgba(34,197,94,0.1)' : q.difficulty === 'medium' ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
+                        color: q.difficulty === 'easy' ? 'var(--color-success)' : q.difficulty === 'medium' ? '#D97706' : 'var(--color-danger)',
+                        borderRadius: 'var(--radius-full)'
+                      }}>{q.difficulty}</span>
                     </div>
                   </div>
                   <button 
                     onClick={() => removeQuestion(q.id)}
-                    className="p-2 text-slate-400 hover:text-rose-500 transition-colors"
+                    className="p-1.5 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-danger)' }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
-                    <Trash2 size={18} />
+                    <Trash2 size={14} />
                   </button>
                 </motion.div>
               ))}
             </AnimatePresence>
             {selectedQs.length === 0 && (
-              <div className="py-20 text-center border-2 border-dashed border-black/10 rounded-2xl">
-                <p className="text-sm font-bold text-slate-400">No questions added yet.</p>
-                <p className="text-[10px] text-slate-400 mt-1">Select from the question bank to start.</p>
+              <div className="py-16 text-center" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--color-border)' }}>
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>No questions added to this test yet. Add them from the Question Bank repository on the right.</p>
               </div>
             )}
           </div>
         </div>
 
-        {/* BOTTOM RIGHT: Question Bank */}
-        <div className="bg-[#d7f5db] border-[3px] border-black p-6 rounded-xl shadow-[8px_8px_0px_#000]">
-          <h3 className="text-lg font-black uppercase tracking-wide mb-6">Question Bank</h3>
+        {/* BOTTOM RIGHT: Question Bank Selector */}
+        <div className="p-6 space-y-6"
+          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Search Question Bank</h3>
           
-          <div className="relative mb-6">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
             <input 
               type="text" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search questions..."
-              className="w-full bg-white/50 border-2 border-black pl-10 pr-4 py-2.5 rounded-xl font-bold outline-none focus:bg-white transition-all text-sm"
+              placeholder="Search by topic, company..." className="w-full pl-9 pr-4 py-2 text-sm clay-input"
             />
           </div>
 
-          <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+          <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-2 scrollbar-hide">
             {filtered.map(q => (
-              <div key={q.id} className="bg-white/60 border-2 border-black p-4 rounded-xl">
-                <p className="text-xs font-bold leading-relaxed mb-3 line-clamp-2">{q.text}</p>
+              <div key={q.id} className="p-3.5 space-y-3" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                <p className="text-xs font-semibold leading-relaxed line-clamp-2" style={{ color: 'var(--color-text-primary)' }}>{q.text}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{q.category}</span>
+                  <span className="text-[9px] uppercase font-bold" style={{ color: 'var(--color-text-muted)' }}>{q.category}</span>
                   <button 
                     onClick={() => addQuestion(q)}
-                    className="px-3 py-1 bg-purple-500 text-white text-[10px] font-black rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] hover:shadow-none transition-all"
+                    className="btn-primary px-3 py-1 text-[10px] font-bold"
                   >
-                    ADD
+                    Add
                   </button>
                 </div>
               </div>
@@ -321,7 +319,7 @@ export default function TestBuilderPage() {
 
   return (
     <AdminLayout role={role}>
-      <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Zap className="animate-spin text-black" size={48} /></div>}>
+      <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="animate-spin text-primary" size={32} /></div>}>
         <TestBuilderContent />
       </Suspense>
     </AdminLayout>

@@ -6,7 +6,8 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import type { Class } from '@/lib/supabase/types';
-import { Users, Plus, Copy, Check, Trash2, ChevronRight, RefreshCcw, X, BookOpen, Zap } from 'lucide-react';
+import { Users, Plus, Copy, Check, Trash2, ChevronRight, RefreshCcw, X, BookOpen, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
 function generateInviteCode(): string {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -16,7 +17,7 @@ type ClassWithCount = Class & { member_count: number; avg_score?: number };
 
 export default function ClassesPage() {
   const supabase = createClient();
-  const { user, profile } = useUser();
+  const { user } = useUser();
   const [classes, setClasses] = useState<ClassWithCount[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -33,7 +34,6 @@ export default function ClassesPage() {
     const { data: cls } = await supabase.from('classes').select('*').order('created_at', { ascending: false });
     if (!cls) { setLoading(false); return; }
     const clsList = cls as import('@/lib/supabase/types').Class[];
-    // Get member counts
     const withCounts = await Promise.all(clsList.map(async (c) => {
       const { count } = await supabase.from('class_members').select('*', { count: 'exact', head: true }).eq('class_id', c.id);
       return { ...c, member_count: count ?? 0 } as ClassWithCount;
@@ -99,157 +99,180 @@ export default function ClassesPage() {
 
   return (
     <AdminLayout role="admin">
-      <div className="max-w-6xl mx-auto space-y-8">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="max-w-6xl mx-auto space-y-6">
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-black uppercase tracking-tighter text-black flex items-center gap-3">
-              <Users size={32} strokeWidth={4} /> Network Nodes
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <Users size={24} style={{ color: 'var(--color-primary)' }} /> Classroom Hub
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-1 uppercase tracking-widest bg-black/5 inline-block px-3 py-1 border-2 border-black">Classroom Management System [ACTIVE]</p>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Create and manage student classrooms, view rosters, and issue invite codes</p>
           </div>
-          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-            onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 px-6 py-4 bg-black text-[var(--primary)] border-4 border-black text-xs font-black uppercase tracking-widest shadow-[6px_6px_0px_var(--primary)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
-            <Plus size={18} strokeWidth={4} /> Initialize Node
-          </motion.button>
+          <button onClick={() => setShowCreate(true)} className="btn-primary px-5 py-2.5 text-xs gap-1.5">
+            <Plus size={16} /> Create Classroom
+          </button>
         </motion.div>
 
         {/* Create Class Modal */}
         <AnimatePresence>
           {showCreate && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-black/80 backdrop-blur-sm"
+              className="fixed inset-0 z-[100] flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm"
               onClick={() => setShowCreate(false)}>
-              <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9 }}
-                onClick={e => e.stopPropagation()} className="bg-white border-4 border-black p-8 w-full max-w-sm shadow-[12px_12px_0px_var(--primary)]">
-                <div className="flex items-center justify-between mb-8 border-b-4 border-black pb-4">
-                  <h3 className="font-black uppercase tracking-widest text-sm">New Node Configuration</h3>
-                  <button onClick={() => setShowCreate(false)} className="text-black hover:text-[#ff6b6b] transition-colors"><X size={24} strokeWidth={4} /></button>
+              <motion.div initial={{ scale: 0.95, y: 15 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95 }}
+                onClick={e => e.stopPropagation()} className="p-6 w-full max-w-sm space-y-6"
+                style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)' }}>
+                
+                <div className="flex items-center justify-between pb-3" style={{ borderBottom: '1px solid var(--color-border)' }}>
+                  <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>New Classroom Configuration</h3>
+                  <button onClick={() => setShowCreate(false)} className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}>
+                    <X size={15} />
+                  </button>
                 </div>
-                <input type="text" value={newClassName} onChange={e => setNewClassName(e.target.value)}
-                  placeholder="NODE IDENTIFIER (E.G. BATCH A 2025)" autoFocus
-                  onKeyDown={e => e.key === 'Enter' && createClass()}
-                  className="w-full px-4 py-4 bg-black/5 border-4 border-black text-sm font-black uppercase tracking-widest placeholder:text-black/20 focus:outline-none focus:bg-white transition-all mb-6" />
-                <p className="text-[10px] font-black font-mono text-black/40 mb-8 uppercase tracking-tight leading-tight">An encrypted access protocol will be auto-generated for student uplink.</p>
-                <div className="flex gap-4">
-                  <button onClick={() => setShowCreate(false)} className="flex-1 py-4 bg-white border-4 border-black text-xs font-black uppercase tracking-widest hover:bg-black/5 transition-all shadow-[4px_4px_0px_#000]">Abort</button>
-                  <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-                    onClick={createClass} disabled={creating || !newClassName.trim()}
-                    className="flex-1 py-4 bg-black text-white text-xs font-black uppercase tracking-widest disabled:opacity-50 shadow-[4px_4px_0px_#ff6b6b]">
-                    {creating ? 'SYNCING...' : 'CONFIRM'}
-                  </motion.button>
+
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Classroom Name</label>
+                    <input type="text" value={newClassName} onChange={e => setNewClassName(e.target.value)}
+                      placeholder="e.g. Batch A 2026 Verbal" autoFocus
+                      onKeyDown={e => e.key === 'Enter' && createClass()}
+                      className="w-full px-4 py-2 text-sm clay-input" />
+                  </div>
+                  <p className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>A secure join code will be auto-generated for students to connect.</p>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-3" style={{ borderTop: '1px solid var(--color-border)' }}>
+                  <button onClick={() => setShowCreate(false)} className="px-4 py-2 text-xs font-semibold transition-colors"
+                    style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}>
+                    Cancel
+                  </button>
+                  <button onClick={createClass} disabled={creating || !newClassName.trim()} className="btn-primary px-5 py-2 text-xs">
+                    {creating ? <Loader2 className="animate-spin" size={14} /> : 'Create'}
+                  </button>
                 </div>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Classes List */}
           <div className="lg:col-span-2 space-y-4">
             {loading ? (
-              <div className="bg-white border-4 border-black p-12 text-center shadow-[8px_8px_0px_#000]">
-                <Zap size={32} className="mx-auto animate-pulse" />
+              <div className="py-12 flex justify-center">
+                <Loader2 className="animate-spin" size={24} style={{ color: 'var(--color-primary)' }} />
               </div>
             ) : classes.length === 0 ? (
-              <div className="bg-white border-4 border-black p-12 text-center shadow-[8px_8px_0px_#000]">
-                <BookOpen size={48} strokeWidth={3} className="mx-auto text-black/10 mb-6" />
-                <p className="text-sm font-black uppercase tracking-widest text-black/40 mb-6 font-mono">No active nodes detected</p>
-                <button onClick={() => setShowCreate(true)} className="text-black font-black uppercase tracking-widest text-xs underline decoration-4 decoration-[var(--primary)] underline-offset-4 hover:text-[var(--primary)]">Initialize first node →</button>
+              <div className="text-center py-16" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px dashed var(--color-border)' }}>
+                <BookOpen size={32} className="mx-auto mb-3" style={{ color: 'var(--color-text-muted)' }} />
+                <p className="text-xs mb-3 font-semibold" style={{ color: 'var(--color-text-secondary)' }}>No active classrooms found</p>
+                <button onClick={() => setShowCreate(true)} className="text-xs font-bold" style={{ color: 'var(--color-primary)' }}>Create one now →</button>
               </div>
             ) : (
-              classes.map((cls, i) => (
-                <motion.div key={cls.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                  onClick={() => { setSelectedClass(cls); loadMembers(cls.id); }}
-                  className={`bg-white border-4 border-black p-6 cursor-pointer transition-all hover:translate-x-[2px] hover:translate-y-[2px] ${selectedClass?.id === cls.id ? 'bg-[var(--primary)] shadow-none translate-x-[4px] translate-y-[4px]' : 'shadow-[8px_8px_0px_#000]'}`}>
-                  <div className="flex items-start justify-between mb-6">
-                    <div>
-                      <h3 className="text-xl font-black uppercase tracking-tight text-black leading-none mb-2">{cls.name}</h3>
-                      <div className="flex items-center gap-2 text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">
-                        <Users size={12} strokeWidth={3} /> {cls.member_count} Terminals Linked
+              classes.map((cls, i) => {
+                const isSelected = selectedClass?.id === cls.id;
+                return (
+                  <motion.div key={cls.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
+                    onClick={() => { setSelectedClass(cls); loadMembers(cls.id); }}
+                    className="p-5 cursor-pointer transition-all duration-200"
+                    style={{
+                      background: 'var(--color-surface)',
+                      borderRadius: 'var(--radius-xl)',
+                      border: `1px solid ${isSelected ? 'var(--color-primary)' : 'var(--color-border)'}`,
+                      boxShadow: isSelected ? 'var(--shadow-3)' : 'var(--shadow-2)',
+                      transform: isSelected ? 'translateY(-2px)' : 'none'
+                    }}>
+                    <div className="flex items-start justify-between mb-4">
+                      <div>
+                        <h3 className="text-base font-bold" style={{ color: 'var(--color-text-primary)' }}>{cls.name}</h3>
+                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{cls.member_count} active members</p>
                       </div>
+                      <ChevronRight size={16} style={{ color: 'var(--color-text-muted)' }} className={cn("transition-transform duration-150", isSelected && "rotate-90")} />
                     </div>
-                    <ChevronRight size={20} strokeWidth={4} className={`text-black transition-transform ${selectedClass?.id === cls.id ? 'rotate-90' : ''}`} />
-                  </div>
-                  {/* Invite Code */}
-                  <div className="flex items-center gap-2 p-3 bg-black/5 border-2 border-black">
-                    <code className="text-sm font-black font-mono tracking-[0.2em] text-black flex-1 uppercase">{cls.invite_code}</code>
-                    <div className="flex gap-1">
+
+                    <div className="flex items-center gap-1.5 p-2" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                      <code className="text-xs font-mono font-bold flex-1 uppercase tracking-wider pl-2" style={{ color: 'var(--color-text-primary)' }}>{cls.invite_code}</code>
                       <button onClick={e => { e.stopPropagation(); copyCode(cls.invite_code, cls.id); }}
-                        className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                        {copied === cls.id ? <Check size={14} strokeWidth={4} className="text-emerald-500" /> : <Copy size={14} strokeWidth={4} />}
+                        className="p-1.5 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--color-border)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                        {copied === cls.id ? <Check size={13} style={{ color: 'var(--color-success)' }} /> : <Copy size={13} />}
                       </button>
                       <button onClick={e => { e.stopPropagation(); regenerateCode(cls.id); }}
-                        className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all">
-                        <RefreshCcw size={14} strokeWidth={4} />
+                        className="p-1.5 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--color-border)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                        <RefreshCcw size={13} />
                       </button>
                       <button onClick={e => { e.stopPropagation(); deleteClass(cls.id); }}
-                        className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-[#ff6b6b] hover:text-white transition-all">
-                        <Trash2 size={14} strokeWidth={4} />
+                        className="p-1.5 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-danger)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                        <Trash2 size={13} />
                       </button>
                     </div>
-                  </div>
-                </motion.div>
-              ))
+                  </motion.div>
+                );
+              })
             )}
           </div>
 
           {/* Class Detail */}
           <div className="lg:col-span-3">
             {!selectedClass ? (
-              <div className="bg-white border-4 border-dashed border-black p-12 text-center h-full flex flex-col items-center justify-center shadow-[10px_10px_0px_#000]">
-                <Users size={64} strokeWidth={3} className="text-black/10 mb-6" />
-                <p className="text-black/40 font-black uppercase tracking-widest text-xs font-mono">Select node to view uplink status</p>
+              <div className="text-center py-16 h-full flex flex-col items-center justify-center" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px dashed var(--color-border)' }}>
+                <Users size={32} className="mx-auto mb-3" style={{ color: 'var(--color-text-muted)' }} />
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Select a classroom to view roster, streak status, and operations</p>
               </div>
             ) : (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white border-4 border-black p-8 shadow-[12px_12px_0px_var(--secondary)]">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8 border-b-4 border-black pb-8">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 space-y-6"
+                style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)' }}>
+                
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4" style={{ borderBottom: '1px solid var(--color-border)' }}>
                   <div>
-                    <h3 className="text-3xl font-black uppercase tracking-tighter text-black leading-none mb-2">{selectedClass.name}</h3>
-                    <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest bg-black/5 inline-block px-2 py-1">{members.length} ENROLLED TERMINALS</p>
+                    <h3 className="text-lg font-bold" style={{ color: 'var(--color-text-primary)' }}>{selectedClass.name}</h3>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{members.length} Enrolled Terminals</p>
                   </div>
-                  <div className="flex items-center gap-3 bg-[var(--primary)] border-4 border-black px-5 py-3 shadow-[6px_6px_0px_#000]">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-black/60 font-mono">PROTOCOL:</span>
-                    <code className="text-lg font-black font-mono text-black uppercase tracking-[0.2em]">{selectedClass.invite_code}</code>
-                    <button onClick={() => copyCode(selectedClass.invite_code, 'detail')}
-                      className="text-black hover:scale-110 transition-transform">
-                      {copied === 'detail' ? <Check size={18} strokeWidth={4} className="text-emerald-600" /> : <Copy size={18} strokeWidth={4} />}
+                  <div className="flex items-center gap-2 px-3 py-1.5" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(109,93,252,0.15)', color: 'var(--color-primary)', fontSize: '12px', fontWeight: 600 }}>
+                    <span className="opacity-70 text-[10px] uppercase font-bold tracking-wider mr-1">Code:</span>
+                    <code className="font-mono tracking-widest">{selectedClass.invite_code}</code>
+                    <button onClick={() => copyCode(selectedClass.invite_code, 'detail')} className="ml-1 opacity-80 hover:opacity-100 transition-opacity">
+                      {copied === 'detail' ? <Check size={13} style={{ color: 'var(--color-success)' }} /> : <Copy size={13} />}
                     </button>
                   </div>
                 </div>
 
                 {loadingMembers ? (
-                  <div className="py-12 text-center"><Zap size={32} className="mx-auto animate-pulse" /></div>
+                  <div className="py-12 flex justify-center"><Loader2 className="animate-spin" size={24} style={{ color: 'var(--color-primary)' }} /></div>
                 ) : members.length === 0 ? (
-                  <div className="py-12 text-center border-4 border-dashed border-black bg-black/5">
-                    <p className="text-xs font-black uppercase tracking-widest text-black/40 font-mono mb-4">No active students in this node.</p>
-                    <code className="text-sm font-black text-black bg-white px-4 py-2 border-2 border-black">INVITE: {selectedClass.invite_code}</code>
+                  <div className="text-center py-10" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--color-border)' }}>
+                    <p className="text-xs mb-3" style={{ color: 'var(--color-text-muted)' }}>No active students in this classroom.</p>
+                    <code className="text-xs font-mono font-bold px-2.5 py-1 bg-white border rounded" style={{ color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}>Join code: {selectedClass.invite_code}</code>
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-4 gap-4 text-[11px] font-black text-black uppercase tracking-widest px-4 pb-2 border-b-2 border-black/5">
-                      <span>TERMINAL</span><span>CREDITS</span><span>STREAK</span><span>SYNC</span>
-                    </div>
-                    <div className="space-y-3">
-                      {members.map((m, i) => (
-                        <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-                          className="grid grid-cols-4 gap-4 items-center p-4 bg-white border-2 border-black shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
-                          <div className="min-w-0">
-                            <p className="text-xs font-black uppercase truncate text-black leading-none mb-1">{m.full_name ?? 'UNKNOWN NODE'}</p>
-                            <p className="text-[9px] text-black/40 font-black font-mono truncate uppercase">{m.email}</p>
+                  <div className="space-y-3">
+                    {members.map((m, i) => (
+                      <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}
+                        className="p-4 flex items-center justify-between transition-colors"
+                        style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                        <div className="min-w-0 pr-4">
+                          <p className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>{m.full_name ?? 'Anonymous'}</p>
+                          <p className="text-xs truncate mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{m.email}</p>
+                        </div>
+                        <div className="flex items-center gap-6">
+                          <div className="text-right">
+                            <span className="text-xs font-bold" style={{ color: 'var(--color-primary)' }}>{m.xp.toLocaleString()} XP</span>
+                            <div className="text-[10px] mt-0.5" style={{ color: '#EF4444', fontWeight: 600 }}>🔥 {m.streak}d streak</div>
                           </div>
-                          <span className="text-xs font-black font-mono text-[var(--secondary)]">{m.xp.toLocaleString()} XP</span>
-                          <span className="text-xs font-black font-mono text-[#ff6b6b]">🔥 {m.streak} DAYS</span>
-                          <div className="flex items-center justify-between">
-                            <span className="text-[9px] font-black font-mono text-black/40 uppercase">{m.last_active ? new Date(m.last_active).toLocaleDateString().toUpperCase() : '—'}</span>
-                            <button onClick={() => removeStudent(selectedClass.id, m.id)} disabled={removingId === m.id}
-                              className="w-8 h-8 border-2 border-black flex items-center justify-center hover:bg-[#ff6b6b] hover:text-white transition-all disabled:opacity-50">
-                              <X size={14} strokeWidth={4} />
-                            </button>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
+                          <button onClick={() => removeStudent(selectedClass.id, m.id)} disabled={removingId === m.id}
+                            className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-danger)' }}
+                            onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
+                            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                            <X size={14} />
+                          </button>
+                        </div>
+                      </motion.div>
+                    ))}
                   </div>
                 )}
               </motion.div>

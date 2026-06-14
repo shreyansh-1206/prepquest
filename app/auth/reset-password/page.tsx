@@ -19,8 +19,8 @@ export default function ResetPasswordPage() {
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirmPassword) { setError('PASSWORDS_MISMATCH_ERROR'); return; }
-    if (password.length < 6) { setError('SECURITY_THRESHOLD_NOT_MET: MIN 6 CHARS'); return; }
+    if (password !== confirmPassword) { setError('Passwords do not match'); return; }
+    if (password.length < 6) { setError('Password must be at least 6 characters'); return; }
 
     setLoading(true);
     setError(null);
@@ -28,114 +28,110 @@ export default function ResetPasswordPage() {
     const { error: updateError } = await supabase.auth.updateUser({ password });
 
     if (updateError) {
-      setError(updateError.message.toUpperCase());
+      setError(updateError.message);
       setLoading(false);
     } else {
       setSuccess(true);
       setLoading(false);
-      setTimeout(() => router.push('/login'), 3000);
+      setTimeout(() => router.push('/login'), 2000);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-deep)] relative overflow-hidden px-4">
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden px-4"
+      style={{ background: 'linear-gradient(135deg, #f8fafc, #f1f5f9)' }}>
       {/* Background pattern */}
-      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(#d1ff4d 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
-      
-      {/* Decorative blocks */}
-      <div className="absolute top-20 left-20 w-32 h-32 bg-[var(--primary)] border-4 border-black shadow-[8px_8px_0px_#000] opacity-40 rotate-12" />
-      <div className="absolute bottom-20 right-20 w-24 h-24 bg-[var(--secondary)] border-4 border-black shadow-[6px_6px_0px_#000] opacity-30 -rotate-12" />
+      <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(var(--color-primary) 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md relative z-10">
-        <div className="text-center mb-10">
-          <div className="inline-block p-4 bg-black border-4 border-black shadow-[6px_6px_0px_var(--primary)] rotate-[-3deg] mb-6">
-            <Lock size={32} strokeWidth={4} className="text-[var(--primary)]" />
+      <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md relative z-10">
+        <div className="text-center mb-8">
+          <div className="w-12 h-12 flex items-center justify-center mx-auto text-white shadow-md mb-4"
+            style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-xl)' }}>
+            <Lock size={20} />
           </div>
-          <h1 className="text-4xl font-display font-bold text-black uppercase tracking-tighter">Secure Uplink</h1>
-          <p className="font-bold font-mono text-black/40 mt-2 uppercase text-[10px] tracking-widest leading-none">Initialize new access credentials</p>
+          <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>Secure Reset</h1>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Enter your new secure access credentials below</p>
         </div>
 
-        <div className="bg-white border-4 border-black p-8 shadow-[16px_16px_0px_#111111]">
+        <div className="p-8"
+          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-2xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)' }}>
           {success ? (
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-8 py-4">
-              <div className="w-20 h-20 bg-[var(--primary)] border-4 border-black shadow-[6px_6px_0px_#000] flex items-center justify-center mx-auto rotate-6">
-                <CheckCircle size={40} strokeWidth={4} className="text-black" />
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-6 py-4">
+              <div className="w-16 h-16 flex items-center justify-center mx-auto text-white shadow-md"
+                style={{ background: 'linear-gradient(135deg, var(--color-success), #4ade80)', borderRadius: 'var(--radius-xl)' }}>
+                <CheckCircle size={28} />
               </div>
-              <div className="space-y-3">
-                <h3 className="text-2xl font-display font-bold text-black uppercase tracking-tight">Security Updated</h3>
-                <p className="text-xs font-mono font-black text-black/40 uppercase tracking-widest leading-relaxed">
-                  Neural access restored.<br/>
-                  <span className="text-black">Redirecting to primary hub...</span>
-                </p>
+              <div className="space-y-1.5">
+                <h3 className="text-base font-bold" style={{ color: 'var(--color-text-primary)' }}>Password Updated</h3>
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Your credentials have been securely refreshed. Redirecting you to login...</p>
               </div>
-              <div className="h-2 bg-black/5 border-2 border-black overflow-hidden">
+              <div className="h-1.5 bg-slate-100 overflow-hidden" style={{ borderRadius: 'var(--radius-full)' }}>
                 <motion.div 
                   initial={{ width: 0 }}
                   animate={{ width: '100%' }}
-                  transition={{ duration: 3 }}
-                  className="h-full bg-black"
+                  transition={{ duration: 2 }}
+                  className="h-full"
+                  style={{ background: 'var(--color-success)' }}
                 />
               </div>
             </motion.div>
           ) : (
-            <form onSubmit={handleUpdatePassword} className="space-y-8">
+            <form onSubmit={handleUpdatePassword} className="space-y-6">
               {error && (
-                <div className="p-4 bg-[#ff6b6b] border-4 border-black shadow-[4px_4px_0px_#000] text-black text-[10px] font-black font-mono flex items-center gap-3 uppercase tracking-tight">
-                  <AlertCircle size={18} strokeWidth={4} /> {error}
+                <div className="flex items-center gap-2.5 p-3.5 text-xs font-semibold" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--color-danger)' }}>
+                  <AlertCircle size={15} /> {error}
                 </div>
               )}
               
-              <div className="space-y-6">
-                <div>
-                  <label className="block text-[10px] font-black text-black/40 mb-3 uppercase tracking-[0.2em] font-mono ml-1">New Credentials [PASS]</label>
+              <div className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>New Password</label>
                   <div className="relative">
-                    <Lock size={18} strokeWidth={4} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/40" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2" size={16} style={{ color: 'var(--color-text-muted)' }} />
                     <input 
                       type={showPass ? 'text' : 'password'} 
                       value={password} 
                       onChange={(e) => setPassword(e.target.value)} 
                       placeholder="••••••••" 
-                      className="w-full bg-white border-4 border-black rounded-none pl-12 pr-12 py-4 text-xs font-black text-black uppercase tracking-widest placeholder:text-black/20 outline-none focus:bg-black focus:text-white transition-all focus:shadow-none shadow-[6px_6px_0px_#000]" 
+                      className="w-full pl-9 pr-9 py-2 text-sm clay-input" 
                       required 
                     />
-                    <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-black transition-colors">
-                      {showPass ? <EyeOff size={18} strokeWidth={3} /> : <Eye size={18} strokeWidth={3} />}
+                    <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors" style={{ color: 'var(--color-text-muted)' }}>
+                      {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-[10px] font-black text-black/40 mb-3 uppercase tracking-[0.2em] font-mono ml-1">Verify Credentials [CONFIRM]</label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Confirm Password</label>
                   <div className="relative">
-                    <Lock size={18} strokeWidth={4} className="absolute left-4 top-1/2 -translate-y-1/2 text-black/40" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2" size={16} style={{ color: 'var(--color-text-muted)' }} />
                     <input 
                       type={showPass ? 'text' : 'password'} 
                       value={confirmPassword} 
                       onChange={(e) => setConfirmPassword(e.target.value)} 
                       placeholder="••••••••" 
-                      className="w-full bg-white border-4 border-black rounded-none pl-12 pr-4 py-4 text-xs font-black text-black uppercase tracking-widest placeholder:text-black/20 outline-none focus:bg-black focus:text-white transition-all focus:shadow-none shadow-[6px_6px_0px_#000]" 
+                      className="w-full pl-9 pr-4 py-2 text-sm clay-input" 
                       required 
                     />
                   </div>
                 </div>
               </div>
 
-              <motion.button 
+              <button 
                 type="submit" 
                 disabled={loading || !password} 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.98 }} 
-                className="w-full py-5 bg-black border-4 border-black text-[var(--primary)] font-display font-bold text-xl flex items-center justify-center gap-3 shadow-[8px_8px_0px_var(--primary)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all disabled:opacity-60 uppercase tracking-[0.2em]"
+                className="btn-primary w-full py-3 text-sm flex items-center justify-center gap-2"
               >
-                {loading ? <Loader2 size={24} className="animate-spin" /> : <>COMMIT CHANGES <ArrowRight size={24} strokeWidth={4} /></>}
-              </motion.button>
+                {loading ? <Loader2 size={16} className="animate-spin" /> : <>Update Password <ArrowRight size={16} /></>}
+              </button>
             </form>
           )}
         </div>
         
-        <div className="text-center mt-8">
-          <Link href="/login" className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest hover:text-black transition-colors border-b-2 border-black/10 hover:border-black">
-            ABORT_OPERATION: RETURN_TO_HUB
+        <div className="text-center mt-6">
+          <Link href="/login" className="text-xs font-semibold hover:underline" style={{ color: 'var(--color-text-secondary)' }}>
+            Cancel and Return
           </Link>
         </div>
       </motion.div>

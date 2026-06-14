@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { Plus, Edit, Trash2, Search, Users, Zap, Calendar, ArrowRight } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Users, Zap, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
@@ -52,115 +52,112 @@ export default function QuizManagerPage() {
 
   return (
     <AdminLayout role="admin">
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-black uppercase tracking-tighter text-slate-900 flex items-center gap-3">
-              <Zap size={32} className="text-yellow-500 fill-yellow-500" /> Assessment Lab
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <Zap size={24} style={{ color: 'var(--color-primary)' }} /> Assessment Lab
             </h1>
-            <p className="text-xs font-black font-mono text-slate-400 mt-1 uppercase tracking-widest bg-slate-100 inline-block px-3 py-1 border-2 border-slate-200">System Core [ACTIVE]</p>
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Configure verbal mock challenges, live test links, and examine question volume</p>
           </div>
-          <motion.button 
-            onClick={() => router.push('/admin/test-builder')} 
-            whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-3 px-8 py-4 bg-[#d1ff4d] text-black border-[3px] border-black text-sm font-black uppercase tracking-widest shadow-[6px_6px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all rounded-xl"
+          <button 
+            onClick={() => router.push('/admin/test-builder')}
+            className="btn-primary px-5 py-2.5 text-xs gap-1.5"
           >
-            <Plus size={20} strokeWidth={4} /> Create New Quiz
-          </motion.button>
+            <Plus size={16} /> Create Mock Test
+          </button>
         </motion.div>
 
         {/* Search Bar */}
-        <div className="relative group">
-          <div className="absolute inset-0 bg-black rounded-2xl translate-x-1 translate-y-1 group-hover:translate-x-0 group-hover:translate-y-0 transition-all opacity-10"></div>
-          <div className="relative bg-white border-[3px] border-black p-4 rounded-2xl flex items-center gap-4">
-            <Search size={22} className="text-slate-400 ml-2" />
-            <input 
-              type="text" 
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search by title, company, or sector..."
-              className="flex-1 bg-transparent border-none outline-none font-bold text-lg placeholder:text-slate-300"
-            />
-            <div className="hidden md:flex gap-2">
-              <span className="px-3 py-1 bg-slate-100 border-2 border-slate-200 rounded-lg text-[10px] font-black text-slate-400 uppercase">ALL CATEGORIES</span>
-              <span className="px-3 py-1 bg-slate-100 border-2 border-slate-200 rounded-lg text-[10px] font-black text-slate-400 uppercase">RECENT</span>
-            </div>
-          </div>
+        <div className="relative w-full md:w-96">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--color-text-muted)' }} />
+          <input 
+            type="text" 
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Search mock tests..."
+            className="w-full pl-9 pr-4 py-2 text-sm clay-input"
+          />
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-72 bg-slate-50 border-[3px] border-slate-200 rounded-3xl animate-pulse" />
+              <div key={i} className="h-64 rounded-2xl animate-pulse bg-slate-100" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pb-20">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20">
             {filtered.map((quiz, i) => (
-              <motion.div key={quiz.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.05 }}
-                className="group relative bg-[#d7f5db] border-[3px] border-black p-6 hover:shadow-none shadow-[8px_8px_0px_#000] hover:translate-x-[4px] hover:translate-y-[4px] rounded-3xl transition-all"
+              <motion.div key={quiz.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.03 }}
+                className="p-5 flex flex-col justify-between"
+                style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}
               >
-                {/* Status Float */}
-                <div className={cn(
-                  "absolute -top-3 -right-3 px-4 py-1.5 rounded-full text-[10px] font-black border-[3px] border-black shadow-[4px_4px_0px_#000] uppercase",
-                  quiz.status === 'active' ? "bg-emerald-400 text-black" : "bg-rose-400 text-white"
-                )}>
-                  {quiz.status}
-                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[9px] font-bold px-2 py-0.5 uppercase" style={{ background: 'rgba(109,93,252,0.1)', color: 'var(--color-primary)', borderRadius: 'var(--radius-full)' }}>
+                        {quiz.category || 'general'}
+                      </span>
+                      <span className="text-[9px] font-bold px-2 py-0.5 uppercase" style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-full)' }}>
+                        {quiz.company || 'general'}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 capitalize" style={{
+                      background: quiz.status === 'active' ? 'rgba(34,197,94,0.1)' : 'var(--color-surface-secondary)',
+                      color: quiz.status === 'active' ? 'var(--color-success)' : 'var(--color-text-muted)',
+                      borderRadius: 'var(--radius-full)'
+                    }}>{quiz.status}</span>
+                  </div>
 
-                <div className="mb-8 pt-2">
-                  <h3 className="text-xl font-black uppercase tracking-tight text-slate-900 leading-tight mb-4 group-hover:text-emerald-700 transition-colors line-clamp-2 min-h-[3.5rem]">
+                  <h3 className="text-base font-bold mb-6 line-clamp-2" style={{ color: 'var(--color-text-primary)' }}>
                     {quiz.title}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[9px] bg-white/60 border-2 border-black/10 px-2.5 py-1 font-black uppercase rounded-lg text-slate-600">
-                      {quiz.category || 'GENERAL'}
-                    </span>
-                    <span className="text-[9px] bg-white/60 border-2 border-black/10 px-2.5 py-1 font-black uppercase rounded-lg text-slate-600">
-                      {quiz.company || 'PLATFORM'}
-                    </span>
-                  </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4 mb-8">
-                  <div className="text-center p-3 bg-white/40 border-2 border-black/5 rounded-2xl">
-                    <div className="text-xl font-black text-slate-900 leading-none">{quiz.quiz_questions?.[0]?.count || 0}</div>
-                    <div className="text-[8px] font-black uppercase text-slate-400 mt-1">ITEMS</div>
-                  </div>
-                  <div className="text-center p-3 bg-white/40 border-2 border-black/5 rounded-2xl">
-                    <div className="text-xl font-black text-slate-900 leading-none">{quiz.duration}m</div>
-                    <div className="text-[8px] font-black uppercase text-slate-400 mt-1">TIME</div>
-                  </div>
-                  <div className="text-center p-3 bg-white/40 border-2 border-black/5 rounded-2xl">
-                    <div className="text-xl font-black text-slate-900 leading-none">{quiz.passing_score || 60}%</div>
-                    <div className="text-[8px] font-black uppercase text-slate-400 mt-1">PASS</div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-6 border-t-2 border-black/10">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-white/60 border-2 border-black/10 flex items-center justify-center">
-                      <Users size={14} className="text-slate-600" />
+                <div className="space-y-4">
+                  <div className="grid grid-cols-3 gap-2.5 text-center">
+                    <div className="p-2.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)' }}>
+                      <div className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>{quiz.quiz_questions?.[0]?.count || 0}</div>
+                      <div className="text-[9px] font-semibold uppercase mt-0.5" style={{ color: 'var(--color-text-muted)' }}>MCQs</div>
                     </div>
-                    <span className="text-[10px] font-black text-slate-500 uppercase">
-                      {quiz.quiz_attempts?.[0]?.count || 0} Attempts
-                    </span>
+                    <div className="p-2.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)' }}>
+                      <div className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>{quiz.duration}m</div>
+                      <div className="text-[9px] font-semibold uppercase mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Time</div>
+                    </div>
+                    <div className="p-2.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)' }}>
+                      <div className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>{quiz.passing_score || 60}%</div>
+                      <div className="text-[9px] font-semibold uppercase mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Pass</div>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={() => router.push(`/admin/test-builder?id=${quiz.id}`)}
-                      className="w-10 h-10 border-[3px] border-black bg-white flex items-center justify-center hover:bg-black hover:text-white transition-all shadow-[3px_3px_0px_#000] rounded-xl"
-                    >
-                      <Edit size={18} strokeWidth={3} />
-                    </button>
-                    <button 
-                      onClick={() => handleDeleteQuiz(quiz.id)}
-                      className="w-10 h-10 border-[3px] border-black bg-white flex items-center justify-center hover:bg-rose-500 hover:text-white transition-all shadow-[3px_3px_0px_#000] rounded-xl"
-                    >
-                      <Trash2 size={18} strokeWidth={3} />
-                    </button>
+
+                  <div className="flex items-center justify-between pt-4 border-t" style={{ borderColor: 'var(--color-border)' }}>
+                    <div className="flex items-center gap-2">
+                      <Users size={14} style={{ color: 'var(--color-text-muted)' }} />
+                      <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+                        {quiz.quiz_attempts?.[0]?.count || 0} Attempts
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button 
+                        onClick={() => router.push(`/admin/test-builder?id=${quiz.id}`)}
+                        className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      >
+                        <Edit size={14} />
+                      </button>
+                      <button 
+                        onClick={() => handleDeleteQuiz(quiz.id)}
+                        className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-danger)' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
                 </div>
               </motion.div>

@@ -5,8 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { createClient } from '@/lib/supabase/client';
 import { 
-  Trophy, Users, Target, Clock, ArrowLeft, 
-  Search, Medal, ChevronRight, Home, BookOpen
+  Trophy, Users, Clock, ArrowLeft, 
+  Medal, Home, BookOpen, Loader2
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -53,102 +53,110 @@ export default function StudentLeaderboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f0ffd4] flex items-center justify-center">
-        <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: "linear" }}>
-          <Trophy size={48} strokeWidth={4} className="text-black" />
-        </motion.div>
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Loader2 className="animate-spin text-primary" size={32} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f0ffd4] text-black p-4 md:p-12 font-mono">
-      <div className="max-w-4xl mx-auto space-y-12">
+    <div className="min-h-screen bg-slate-50 text-slate-800 p-4 md:p-12">
+      <div className="max-w-4xl mx-auto space-y-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-b-8 border-black pb-8">
-          <div className="flex items-center gap-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="flex items-center gap-4">
             <button 
               onClick={() => router.back()} 
-              className="p-4 bg-white border-4 border-black shadow-[6px_6px_0px_#000] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
+              className="p-3 transition-colors"
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-1)', color: 'var(--color-text-secondary)' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'var(--color-surface)'}
             >
-              <ArrowLeft size={24} strokeWidth={4} />
+              <ArrowLeft size={18} />
             </button>
             <div>
-              <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter leading-none">{quiz?.title}</h1>
-              <div className="flex items-center gap-3 mt-2">
-                <span className="bg-black text-white px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em]">Live rankings</span>
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-black/40">[SYNCHRONIZED]</span>
+              <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>{quiz?.title}</h1>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider" style={{ background: 'rgba(34,197,94,0.1)', color: 'var(--color-success)', borderRadius: 'var(--radius-full)' }}>Live Rankings</span>
+                <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>Synchronized</span>
               </div>
             </div>
           </div>
-          <div className="bg-white border-4 border-black px-8 py-4 shadow-[8px_8px_0px_#000] flex flex-col items-center">
-            <span className="text-[10px] font-black uppercase text-black/40 mb-1 leading-none">Participants</span>
-            <span className="text-2xl font-black uppercase leading-none">{attempts.length}</span>
+          <div className="px-5 py-2.5 text-right" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-1)' }}>
+            <span className="text-[10px] font-bold uppercase tracking-wider block" style={{ color: 'var(--color-text-muted)' }}>Participants</span>
+            <span className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{attempts.length}</span>
           </div>
         </div>
 
         {/* Podium for Top 3 */}
         {attempts.length >= 1 && (
-          <div className="flex items-end justify-center gap-0 md:gap-4 mb-16 pt-12">
+          <div className="flex items-end justify-center gap-3 md:gap-6 pt-12 pb-6">
             {/* 2nd Place */}
             {attempts.length >= 2 && (
-              <PodiumItem attempt={attempts[1]} rank={2} height="h-48" color="#b68cf2" delay={0.1} />
+              <PodiumItem attempt={attempts[1]} rank={2} height="h-32" color="#ECECFE" delay={0.1} />
             )}
             {/* 1st Place */}
-            <PodiumItem attempt={attempts[0]} rank={1} height="h-64" color="#d1ff4d" delay={0} />
+            <PodiumItem attempt={attempts[0]} rank={1} height="h-44" color="var(--color-primary-subtle)" delay={0} />
             {/* 3rd Place */}
             {attempts.length >= 3 && (
-              <PodiumItem attempt={attempts[2]} rank={3} height="h-32" color="#ffda4d" delay={0.2} />
+              <PodiumItem attempt={attempts[2]} rank={3} height="h-24" color="#FEF3C7" delay={0.2} />
             )}
           </div>
         )}
 
         {/* Rankings List */}
         <motion.div 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white border-8 border-black shadow-[16px_16px_0px_#111111]"
+          className="p-6"
+          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}
         >
-          <div className="p-6 border-b-8 border-black bg-black text-white flex items-center justify-between font-black uppercase tracking-[0.25em]">
-            <div className="flex items-center gap-3 text-lg">
-               <Users size={24} strokeWidth={4} /> All agents
+          <div className="flex items-center justify-between pb-4 mb-4 border-b" style={{ borderColor: 'var(--color-border)' }}>
+            <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+               <Users size={18} style={{ color: 'var(--color-primary)' }} /> All Enrolled Candidates
             </div>
-            <div className="text-xs">TOP_20_FEED</div>
+            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Top 20 Leaderboard</span>
           </div>
-          <div className="divide-y-4 divide-black">
+          
+          <div className="space-y-2.5">
             {attempts.map((attempt, i) => (
-              <div key={attempt.id} className="flex items-center gap-6 p-6 hover:bg-black/5 transition-all group">
-                <div className="w-12 text-center text-2xl font-black text-black/20 group-hover:text-black">
+              <div key={attempt.id} className="flex items-center gap-4 p-4 transition-colors"
+                style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
+                <div className="w-8 text-center text-sm font-bold" style={{ color: 'var(--color-text-muted)' }}>
                   #{i + 1}
                 </div>
-                <div className="w-16 h-16 border-4 border-black bg-white shadow-[4px_4px_0px_#000] flex items-center justify-center font-black text-2xl group-hover:rotate-[-5deg] transition-transform">
+                <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-white shadow-sm"
+                  style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))' }}>
                   {attempt.profiles.full_name?.charAt(0) || 'U'}
                 </div>
-                <div className="flex-1">
-                  <div className="text-xl font-black uppercase tracking-tighter group-hover:translate-x-2 transition-transform">{attempt.profiles.full_name}</div>
-                  <div className="text-[11px] font-black text-black/40 flex items-center gap-3 mt-1 uppercase tracking-widest">
-                    <Clock size={12} strokeWidth={3} /> {Math.floor(attempt.time_taken / 60)}m {attempt.time_taken % 60}s [EXECUTION_TIME]
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>{attempt.profiles.full_name}</div>
+                  <div className="text-[10px] flex items-center gap-1.5 mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+                    <Clock size={11} /> {Math.floor(attempt.time_taken / 60)}m {attempt.time_taken % 60}s execution time
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-black text-black group-hover:text-[var(--primary)] transition-colors">{attempt.score}%</div>
-                  <div className="text-[10px] font-black text-black/40 uppercase tracking-[0.2em] leading-none mt-1">Accuracy</div>
+                  <div className="text-sm font-bold" style={{ color: 'var(--color-primary)' }}>{attempt.score}%</div>
+                  <div className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Accuracy</div>
                 </div>
               </div>
             ))}
             {attempts.length === 0 && (
-              <div className="p-20 text-center text-black/20 font-black text-2xl uppercase tracking-widest animate-pulse">Waiting for initial transmission...</div>
+              <div className="py-12 text-center text-xs" style={{ color: 'var(--color-text-muted)' }}>Waiting for initial candidates...</div>
             )}
           </div>
         </motion.div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12 pb-20">
-          <Link href="/dashboard" className="flex items-center justify-center gap-4 py-6 bg-black text-white border-4 border-black text-lg font-black uppercase tracking-[0.3em] shadow-[8px_8px_0px_#b68cf2] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all">
-            <Home size={20} strokeWidth={4} /> Return to hub
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Link href="/dashboard" className="px-6 py-4 text-center font-semibold text-sm transition-colors border"
+            style={{ background: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-1)' }}
+            onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+            onMouseLeave={e => e.currentTarget.style.background = 'var(--color-surface)'}>
+            <div className="flex items-center justify-center gap-2"><Home size={16} /> Return to Dashboard</div>
           </Link>
-          <Link href="/quiz" className="flex items-center justify-center gap-4 py-6 bg-white text-black border-4 border-black text-lg font-black uppercase tracking-[0.3em] shadow-[8px_8px_0px_#d1ff4d] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all">
-            <BookOpen size={20} strokeWidth={4} /> Next mission
+          <Link href="/quiz" className="btn-primary px-6 py-4 text-center font-semibold text-sm">
+            <div className="flex items-center justify-center gap-2"><BookOpen size={16} /> Next Challenge</div>
           </Link>
         </div>
       </div>
@@ -159,28 +167,27 @@ export default function StudentLeaderboardPage() {
 function PodiumItem({ attempt, rank, height, color, delay }: { attempt: Attempt, rank: number, height: string, color: string, delay: number }) {
   return (
     <motion.div 
-      initial={{ opacity: 0, y: 100 }}
+      initial={{ opacity: 0, y: 50 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.6, type: 'spring', damping: 15 }}
-      className="flex flex-col items-center flex-1 max-w-[160px]"
+      transition={{ delay, duration: 0.5, type: 'spring', damping: 20 }}
+      className="flex flex-col items-center flex-1 max-w-[140px]"
     >
-      <div className="relative mb-6">
-        <div className="w-16 h-16 md:w-24 md:h-24 border-4 border-black bg-white shadow-[6px_6px_0px_#000] overflow-hidden flex items-center justify-center rotate-[-3deg]">
-          <div className="w-full h-full flex items-center justify-center font-black text-3xl md:text-4xl text-black">
-            {attempt.profiles.full_name?.charAt(0)}
-          </div>
+      <div className="relative mb-4">
+        <div className="w-16 h-16 rounded-full overflow-hidden flex items-center justify-center text-white font-bold text-lg shadow-md"
+          style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))' }}>
+          {attempt.profiles.full_name?.charAt(0)}
         </div>
-        <div className="absolute -top-4 -right-4 w-10 h-10 border-4 border-black bg-black text-white flex items-center justify-center shadow-[4px_4px_0px_#fff] z-10">
-          <Medal size={20} strokeWidth={4} />
+        <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-sm z-10 border-2 border-white">
+          <Medal size={14} />
         </div>
       </div>
       
-      <div className="text-xs font-black text-center uppercase tracking-tighter w-full mb-1 bg-black text-white py-1 border-2 border-black truncate px-2">{attempt.profiles.full_name}</div>
-      <div className="text-xl font-black text-black mb-4 border-b-4 border-black w-full text-center">{attempt.score}%</div>
+      <div className="text-xs font-semibold text-center truncate w-full mb-0.5" style={{ color: 'var(--color-text-primary)' }}>{attempt.profiles.full_name}</div>
+      <div className="text-sm font-bold mb-3" style={{ color: 'var(--color-primary)' }}>{attempt.score}%</div>
       
-      <div className={`w-full ${height} border-4 border-black shadow-[8px_8px_0px_#000] flex flex-col items-center justify-center font-black text-4xl md:text-6xl text-black/20`} style={{ backgroundColor: color }}>
-        <span className="text-black/40 leading-none">#{rank}</span>
-        {rank === 1 && <Trophy size={48} strokeWidth={4} className="text-black/10 mt-4" />}
+      <div className={`w-full ${height} flex flex-col items-center justify-center rounded-2xl shadow-inner relative`} style={{ backgroundColor: color }}>
+        <span className="text-slate-500 font-bold text-base">#{rank}</span>
+        {rank === 1 && <Trophy size={20} className="text-amber-500 mt-2" />}
       </div>
     </motion.div>
   );

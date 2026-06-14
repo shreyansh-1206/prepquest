@@ -8,7 +8,7 @@ import { useUser } from '@/lib/context/UserContext';
 import { useRouter } from 'next/navigation';
 import {
   Upload, Loader2, CheckCircle, XCircle, Check,
-  ChevronDown, ChevronUp, AlertCircle, Sparkles, Wand2
+  ChevronDown, ChevronUp, AlertCircle, Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
@@ -207,16 +207,15 @@ export default function AdminCreateLiveQuizPage() {
     router.push(`/admin/quizzes/${quiz.id}`);
   };
 
-  const difColors: Record<string, string> = {
-    easy: 'bg-emerald-500/15 text-emerald-400', medium: 'bg-amber-500/15 text-amber-400', hard: 'bg-rose-500/15 text-rose-400'
-  };
-
   return (
     <AdminLayout role="admin">
       <div className="max-w-5xl mx-auto space-y-6">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-bold flex items-center gap-2"><Wand2 size={24} className="text-cyan-400" /> Create Adaptive Quiz</h1>
-          <p className="text-sm text-slate-400 mt-1">AI-powered extraction for past papers and custom material.</p>
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+            <Sparkles size={24} style={{ color: 'var(--color-primary)' }} /> Create Adaptive Quiz
+          </h1>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Extract mock verbal assessments with AI model integration</p>
         </motion.div>
 
         {/* Upload Area */}
@@ -227,40 +226,55 @@ export default function AdminCreateLiveQuizPage() {
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={cn(
-              'glass-card p-12 text-center cursor-pointer border-2 border-dashed transition-all',
-              dragOver ? 'border-cyan-500/50 bg-cyan-500/5' : 'border-white/10 hover:border-cyan-500/30 hover:bg-white/[0.02]'
+              'p-12 text-center cursor-pointer transition-all duration-200 border-2 border-dashed flex flex-col items-center justify-center',
+              dragOver ? 'bg-[rgba(109,93,252,0.06)] border-[var(--color-primary)]' : 'bg-[var(--color-surface)] border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]'
             )}
+            style={{ borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-2)' }}
           >
             <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={handleFileChange} />
-            <Upload size={40} className="mx-auto text-slate-500 mb-4" />
-            <p className="text-sm font-medium text-slate-300 mb-1">Upload a past paper or question list</p>
-            <p className="text-xs text-slate-500">PDF, DOCX, TXT (Max 10MB)</p>
-            {error && <div className="mt-4 text-rose-400 text-sm flex items-center justify-center gap-2"><AlertCircle size={16} /> {error}</div>}
+            <div className="w-16 h-16 flex items-center justify-center mb-4 text-white shadow-md"
+              style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-xl)' }}>
+              <Upload size={24} />
+            </div>
+            <p className="text-sm font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>Upload assessment file</p>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Supports PDF, DOCX, TXT up to 10MB</p>
+            {error && (
+              <div className="mt-6 flex items-center gap-2.5 p-3.5 text-xs font-semibold" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--color-danger)' }}>
+                <AlertCircle size={15} /> {error}
+              </div>
+            )}
           </motion.div>
         )}
 
         {/* Processing State */}
         {(uploadState === 'uploading' || uploadState === 'extracting') && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="glass-card p-12 text-center">
-            <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }} className="inline-block mb-4">
-              <Loader2 size={40} className="text-cyan-400" />
-            </motion.div>
-            <p className="font-semibold mb-1">{uploadState === 'uploading' ? 'Uploading file...' : 'Extracting questions...'}</p>
-            <p className="text-sm text-slate-400">{currentFile}</p>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-16 text-center space-y-6"
+            style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+            <Loader2 className="animate-spin mx-auto" size={36} style={{ color: 'var(--color-primary)' }} />
+            <div>
+              <h2 className="text-base font-bold" style={{ color: 'var(--color-text-primary)' }}>
+                {uploadState === 'uploading' ? 'Uploading document...' : 'AI is extracting questions...'}
+              </h2>
+              <p className="text-xs mt-1" style={{ color: 'var(--color-text-muted)' }}>File: {currentFile}</p>
+            </div>
           </motion.div>
         )}
 
         {/* Results */}
         {uploadState === 'done' && extractedQuestions.length > 0 && (
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-            <div className="glass-card p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-[10px] text-slate-500 uppercase font-bold mb-1 ml-1">Quiz Title</label>
-                <input type="text" value={quizTitle} onChange={e => setQuizTitle(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40" />
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+            
+            {/* Meta Fields Card */}
+            <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4"
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Quiz Title</label>
+                <input type="text" value={quizTitle} onChange={e => setQuizTitle(e.target.value)} className="w-full px-4 py-2 text-sm clay-input" />
               </div>
-              <div>
-                <label className="block text-[10px] text-slate-500 uppercase font-bold mb-1 ml-1">Company</label>
-                <select value={quizCompany} onChange={e => setQuizCompany(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40 appearance-none cursor-pointer">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Target Company</label>
+                <select value={quizCompany} onChange={e => setQuizCompany(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border text-sm font-semibold rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
                   <option value="general">General</option>
                   <option value="tcs">TCS</option>
                   <option value="amazon">Amazon</option>
@@ -269,9 +283,10 @@ export default function AdminCreateLiveQuizPage() {
                   <option value="wipro">Wipro</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-[10px] text-slate-500 uppercase font-bold mb-1 ml-1">Category</label>
-                <select value={quizCategory} onChange={e => setQuizCategory(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-slate-200 outline-none focus:border-cyan-500/40 appearance-none cursor-pointer">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Category</label>
+                <select value={quizCategory} onChange={e => setQuizCategory(e.target.value)}
+                  className="w-full px-3 py-2 bg-white border text-sm font-semibold rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
                   <option value="reading comprehension">Reading Comprehension</option>
                   <option value="sentence correction">Sentence Correction</option>
                   <option value="vocabulary">Vocabulary</option>
@@ -280,36 +295,82 @@ export default function AdminCreateLiveQuizPage() {
               </div>
             </div>
 
-            <div className="glass-card p-4 flex items-center justify-between gap-3 flex-wrap">
-              <span className="text-sm font-medium text-emerald-400 flex items-center gap-2"><CheckCircle size={16} /> {extractedQuestions.length} Qs Ready</span>
-              <div className="flex items-center gap-2">
-                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={handleCreateLiveQuiz} disabled={saving || selected.size === 0}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-xs font-bold disabled:opacity-50">
-                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+            {/* Ingestion Console */}
+            <div className="p-4 flex flex-col md:flex-row items-center justify-between gap-4"
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 flex items-center justify-center rounded-full" style={{ background: 'rgba(34,197,94,0.1)', color: 'var(--color-success)' }}>
+                  <CheckCircle size={20} />
+                </div>
+                <div>
+                  <div className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>{extractedQuestions.length} Items Extracted</div>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button onClick={() => setSelected(new Set(extractedQuestions.filter(q => q.status === 'pending').map(q => q.id)))}
+                  className="px-3 py-1.5 text-xs font-semibold transition-colors"
+                  style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}>
+                  Select All
+                </button>
+                <button onClick={() => setSelected(new Set())}
+                  className="px-3 py-1.5 text-xs font-semibold transition-colors"
+                  style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}>
+                  Clear
+                </button>
+                <button onClick={handleCreateLiveQuiz} disabled={saving || selected.size === 0 || !quizTitle.trim()} className="btn-primary px-5 py-2.5 text-xs gap-1.5">
+                  {saving ? <Loader2 className="animate-spin" size={14} /> : <Sparkles size={14} />}
                   Create Live Quiz ({selected.size})
-                </motion.button>
+                </button>
               </div>
             </div>
 
-            <div className="space-y-3">
+            {/* List */}
+            <div className="space-y-4">
               {extractedQuestions.map((eq, i) => (
-                <div key={eq.id} className="glass-card p-4">
-                  <div className="flex items-start gap-3">
-                    <button onClick={() => toggleSelect(eq.id)} className={cn('w-5 h-5 rounded border-2 flex-shrink-0 mt-0.5', selected.has(eq.id) ? 'bg-cyan-500 border-cyan-500' : 'border-white/20')}>
-                      {selected.has(eq.id) && <Check size={12} className="text-white" />}
+                <div key={eq.id} className="p-5 space-y-4"
+                  style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                  <div className="flex items-start gap-4">
+                    <button
+                      onClick={() => toggleSelect(eq.id)}
+                      className="w-7 h-7 flex items-center justify-center transition-colors border"
+                      style={{
+                        background: selected.has(eq.id) ? 'var(--color-primary-subtle)' : 'var(--color-surface)',
+                        borderColor: selected.has(eq.id) ? 'var(--color-primary)' : 'var(--color-border)',
+                        color: 'var(--color-primary)',
+                        borderRadius: 'var(--radius-md)'
+                      }}
+                    >
+                      {selected.has(eq.id) && <Check size={14} />}
                     </button>
-                    <div className="flex-1">
-                      <div className="flex gap-2 mb-2">
-                        <span className={cn('text-[9px] px-2 py-0.5 rounded-full', difColors[eq.question_data.difficulty])}>{eq.question_data.difficulty}</span>
-                        <span className="text-[9px] text-slate-500">{eq.question_data.category}</span>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-[10px] font-bold px-2 py-0.5 capitalize" style={{
+                          background: eq.question_data.difficulty === 'easy' ? 'rgba(34,197,94,0.1)' : eq.question_data.difficulty === 'medium' ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
+                          color: eq.question_data.difficulty === 'easy' ? 'var(--color-success)' : eq.question_data.difficulty === 'medium' ? '#D97706' : 'var(--color-danger)',
+                          borderRadius: 'var(--radius-full)'
+                        }}>
+                          {eq.question_data.difficulty}
+                        </span>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{eq.question_data.category}</span>
                       </div>
-                      <p className="text-sm text-slate-200 leading-relaxed mb-3">{eq.question_data.text}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {eq.question_data.options.map((opt, oi) => (
-                          <div key={oi} className={cn('text-[11px] px-3 py-2 rounded-lg border', oi === eq.question_data.correct_answer ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : 'bg-white/5 border-white/5 text-slate-400')}>
-                            {opt}
-                          </div>
-                        ))}
+                      
+                      <p className="text-sm font-semibold animate-pulse-once" style={{ color: 'var(--color-text-primary)' }}>{eq.question_data.text}</p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
+                        {eq.question_data.options.map((opt, oi) => {
+                          const isCorrect = oi === eq.question_data.correct_answer;
+                          return (
+                            <div key={oi} className="text-xs p-2.5 border rounded-lg" style={{
+                              background: isCorrect ? 'var(--color-primary-subtle)' : 'var(--color-surface-secondary)',
+                              borderColor: isCorrect ? 'var(--color-primary)' : 'var(--color-border)',
+                              color: isCorrect ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                              fontWeight: isCorrect ? 600 : 500
+                            }}>
+                              {opt}
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>

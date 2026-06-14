@@ -7,9 +7,8 @@ import { createClient } from '@/lib/supabase/client';
 import { createQuestion, updateQuestion, deleteQuestion } from '@/lib/actions/questions';
 import type { Question } from '@/lib/supabase/types';
 import {
-  Search, Plus, Edit, Trash2, Check, X, AlertCircle, RefreshCcw, BookOpen
+  Search, Plus, Edit, Trash2, Check, X, AlertCircle, RefreshCcw, BookOpen, Loader2
 } from 'lucide-react';
-import { DIFFICULTY_COLORS } from '@/lib/constants';
 import { cn } from '@/lib/cn';
 
 type QuestionForm = {
@@ -104,74 +103,81 @@ export default function QuestionBankPage() {
 
   return (
     <AdminLayout role="admin">
-      <div className="max-w-7xl mx-auto space-y-8">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-black uppercase tracking-tighter text-black flex items-center gap-3">
-              <BookOpen size={32} strokeWidth={4} /> Question Bank
+            <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
+              <BookOpen size={24} style={{ color: 'var(--color-primary)' }} /> Question Bank
             </h1>
-            <p className="text-xs font-black font-mono text-black/40 mt-2 uppercase tracking-widest bg-black/5 inline-block px-3 py-1 border-2 border-black">
-              Inventory: <span className="text-black">{totalCount}</span> validated items
+            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+              Manage assessments repository. Total items: {totalCount} verified.
             </p>
           </div>
-          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-            onClick={openAdd}
-            className="flex items-center justify-center gap-2 px-6 py-4 bg-[var(--primary)] border-4 border-black text-black text-xs font-black uppercase tracking-widest shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">
-            <Plus size={18} strokeWidth={4} /> Add Question
-          </motion.button>
+          <button onClick={openAdd} className="btn-primary px-5 py-2.5 text-xs gap-1.5">
+            <Plus size={16} /> Add Question
+          </button>
         </motion.div>
 
         {/* Add/Edit Modal */}
         <AnimatePresence>
           {showForm && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/80 backdrop-blur-sm"
+              className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/60 backdrop-blur-sm"
               onClick={closeForm}>
-              <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, opacity: 0 }}
-                onClick={e => e.stopPropagation()} className="bg-white border-4 border-black p-8 w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-[12px_12px_0px_#000]">
-                <div className="flex items-center justify-between mb-8 border-b-4 border-black pb-4">
-                  <h3 className="text-xl font-black uppercase tracking-widest">{editingId ? 'Edit Question' : 'Add New Question'}</h3>
-                  <button onClick={closeForm} className="w-10 h-10 border-4 border-black flex items-center justify-center hover:bg-black hover:text-white transition-all"><X size={20} strokeWidth={4} /></button>
+              <motion.div initial={{ scale: 0.95, y: 15 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0 }}
+                onClick={e => e.stopPropagation()} className="p-6 w-full max-w-3xl max-h-[90vh] overflow-y-auto space-y-6"
+                style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)' }}>
+                
+                <div className="flex items-center justify-between pb-4" style={{ borderBottom: '1px solid var(--color-border)' }}>
+                  <h3 className="text-base font-bold" style={{ color: 'var(--color-text-primary)' }}>{editingId ? 'Edit Question' : 'Add New Question'}</h3>
+                  <button onClick={closeForm} className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                    <X size={16} />
+                  </button>
                 </div>
 
                 {error && (
-                  <div className="flex items-center gap-3 p-4 bg-[#ff6b6b] border-4 border-black text-white text-xs font-black uppercase tracking-widest mb-6 shadow-[4px_4px_0px_#000]">
-                    <AlertCircle size={18} strokeWidth={4} /> {error}
+                  <div className="flex items-center gap-2.5 p-3.5 text-xs font-semibold" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--color-danger)' }}>
+                    <AlertCircle size={15} /> {error}
                   </div>
                 )}
 
-                <div className="space-y-6">
-                  <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 block">Question Text *</label>
-                    <textarea value={form.text} onChange={e => setForm(f => ({ ...f, text: e.target.value }))} rows={4}
-                      placeholder="ENTER THE QUESTION..."
-                      className="w-full px-4 py-3 bg-white border-4 border-black text-sm font-black text-black placeholder:text-black/20 focus:outline-none focus:bg-[var(--primary)] transition-all uppercase" />
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Question Text *</label>
+                    <textarea value={form.text} onChange={e => setForm(f => ({ ...f, text: e.target.value }))} rows={3}
+                      placeholder="Enter the question text..." className="w-full px-4 py-2 text-sm clay-input" />
                   </div>
 
-                  <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-3 block">Options & Key</label>
-                    <div className="space-y-3">
+                  <div className="space-y-2">
+                    <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Options & Correct Answer</label>
+                    <div className="space-y-2.5">
                       {form.options.map((opt, oi) => (
-                        <div key={oi} className="flex items-center gap-3">
+                        <div key={oi} className="flex items-center gap-2.5">
                           <button onClick={() => setForm(f => ({ ...f, correct_answer: oi }))}
-                            className={cn('w-10 h-10 border-4 border-black flex items-center justify-center transition-all shadow-[2px_2px_0px_#000]',
-                              form.correct_answer === oi ? 'bg-[var(--primary)]' : 'bg-white hover:bg-black/5')}>
-                            {form.correct_answer === oi && <Check size={20} strokeWidth={4} className="text-black" />}
+                            className="w-8 h-8 flex items-center justify-center transition-colors border"
+                            style={{
+                              background: form.correct_answer === oi ? 'var(--color-primary-subtle)' : 'var(--color-surface)',
+                              borderColor: form.correct_answer === oi ? 'var(--color-primary)' : 'var(--color-border)',
+                              color: 'var(--color-primary)',
+                              borderRadius: 'var(--radius-md)'
+                            }}>
+                            {form.correct_answer === oi ? <Check size={16} /> : <span className="text-xs font-bold" style={{ color: 'var(--color-text-muted)' }}>{String.fromCharCode(65 + oi)}</span>}
                           </button>
                           <input value={opt} onChange={e => setOption(oi, e.target.value)}
-                            placeholder={`OPTION ${String.fromCharCode(65 + oi)}`}
-                            className={cn('flex-1 px-4 py-3 bg-white border-4 border-black text-sm font-black uppercase placeholder:text-black/20 focus:outline-none transition-all',
-                              form.correct_answer === oi ? 'bg-[var(--primary)]' : '')} />
+                            placeholder={`Option ${String.fromCharCode(65 + oi)}`}
+                            className="flex-1 px-4 py-2 text-sm clay-input" />
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div>
-                    <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-2 block">Explanation (Strategic Context)</label>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Explanation</label>
                     <textarea value={form.explanation} onChange={e => setForm(f => ({ ...f, explanation: e.target.value }))} rows={2}
-                      placeholder="WHY IS THIS THE CORRECT CHOICE?"
-                      className="w-full px-4 py-3 bg-white border-4 border-black text-xs font-black text-black placeholder:text-black/20 focus:outline-none focus:bg-black/5 transition-all uppercase" />
+                      placeholder="Why is this the correct choice?" className="w-full px-4 py-2 text-sm clay-input resize-none" />
                   </div>
 
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -180,39 +186,46 @@ export default function QuestionBankPage() {
                       { label: 'Category', key: 'category', opts: ['reading comprehension', 'sentence correction', 'vocabulary', 'grammar'] },
                       { label: 'Company', key: 'company', opts: ['general', 'tcs', 'amazon', 'infosys', 'google'] },
                     ].map(field => (
-                      <div key={field.key}>
-                        <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">{field.label}</label>
+                      <div key={field.key} className="space-y-1">
+                        <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>{field.label}</label>
                         <select value={(form as any)[field.key]} onChange={e => setForm(f => ({ ...f, [field.key]: e.target.value }))}
-                          className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black uppercase tracking-widest focus:outline-none focus:bg-[var(--primary)] transition-all">
+                          className="w-full px-3 py-2 bg-white border text-xs font-semibold cursor-pointer rounded"
+                          style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
                           {field.opts.map(o => <option key={o} value={o}>{o}</option>)}
                         </select>
                       </div>
                     ))}
-                    <div>
-                      <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">XP Reward</label>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>XP Reward</label>
                       <input type="number" value={form.xp_reward} onChange={e => setForm(f => ({ ...f, xp_reward: +e.target.value }))}
-                        className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black focus:outline-none focus:bg-[var(--primary)]" />
+                        className="w-full px-3 py-2 bg-white border text-xs font-semibold rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
                     </div>
-                    <div>
-                      <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">Coin Reward</label>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Coin Reward</label>
                       <input type="number" value={form.coin_reward} onChange={e => setForm(f => ({ ...f, coin_reward: +e.target.value }))}
-                        className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black focus:outline-none focus:bg-[var(--primary)]" />
+                        className="w-full px-3 py-2 bg-white border text-xs font-semibold rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
                     </div>
-                    <div>
-                      <label className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1 block">Status</label>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Status</label>
                       <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value as any }))}
-                        className="w-full px-3 py-2 bg-white border-4 border-black text-xs font-black uppercase tracking-widest focus:outline-none focus:bg-[var(--primary)] transition-all">
+                        className="w-full px-3 py-2 bg-white border text-xs font-semibold cursor-pointer rounded"
+                        style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
                         <option value="draft">Draft</option><option value="active">Active</option>
                       </select>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-4 mt-10">
-                  <button onClick={closeForm} className="flex-1 py-4 border-4 border-black text-xs font-black uppercase tracking-widest hover:bg-black hover:text-white transition-all">Cancel</button>
-                  <button onClick={handleSave} disabled={saving}
-                    className="flex-1 py-4 bg-black text-white border-4 border-black text-xs font-black uppercase tracking-widest disabled:opacity-60 flex items-center justify-center gap-2 hover:bg-[var(--primary)] hover:text-black transition-all shadow-[6px_6px_0px_var(--primary)] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-                    {saving ? 'Processing...' : editingId ? 'Update Record' : 'Commit to Database'}
+                <div className="flex items-center justify-end gap-3 pt-4" style={{ borderTop: '1px solid var(--color-border)' }}>
+                  <button onClick={closeForm} className="px-4 py-2 text-xs font-semibold transition-colors"
+                    style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'var(--color-border)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}>
+                    Cancel
+                  </button>
+                  <button onClick={handleSave} disabled={saving} className="btn-primary px-5 py-2 text-xs gap-1.5">
+                    {saving ? <Loader2 className="animate-spin" size={14} /> : null}
+                    {editingId ? 'Update Record' : 'Save Question'}
                   </button>
                 </div>
               </motion.div>
@@ -221,80 +234,99 @@ export default function QuestionBankPage() {
         </AnimatePresence>
 
         {/* Search & Filters */}
-        <div className="flex flex-col lg:flex-row gap-4 items-stretch">
-          <div className="flex-1 relative">
-            <Search size={20} strokeWidth={4} className="absolute left-4 top-1/2 -translate-y-1/2 text-black" />
+        <div className="flex flex-col lg:flex-row gap-4 items-center justify-between p-4" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+          <div className="relative w-full lg:w-96">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={15} style={{ color: 'var(--color-text-muted)' }} />
             <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="SEARCH THE QUESTION REPOSITORY..." 
-              className="w-full pl-12 pr-6 py-4 bg-white border-4 border-black text-xs font-black uppercase tracking-widest placeholder:text-black/30 outline-none focus:bg-[var(--primary)] shadow-[4px_4px_0px_#000] transition-all" />
+              placeholder="Search the question repository..." className="w-full pl-9 pr-4 py-2 text-sm clay-input" />
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
             {['all', 'active', 'draft'].map(f => (
               <button key={f} onClick={() => setFilterStatus(f)}
-                className={cn('px-4 py-2 border-4 border-black text-[10px] font-black uppercase tracking-widest transition-all shadow-[3px_3px_0px_#000]', 
-                  filterStatus === f ? 'bg-black text-white shadow-none translate-x-[2px] translate-y-[2px]' : 'bg-white hover:bg-black/5')}>
+                className="px-4 py-2 text-xs font-semibold capitalize transition-all duration-150"
+                style={{
+                  borderRadius: 'var(--radius-full)',
+                  background: filterStatus === f ? 'var(--color-primary)' : 'var(--color-surface-secondary)',
+                  color: filterStatus === f ? 'white' : 'var(--color-text-secondary)',
+                  border: `1px solid ${filterStatus === f ? 'transparent' : 'var(--color-border)'}`
+                }}
+              >
                 {f}
               </button>
             ))}
-            <button onClick={loadQuestions} className="p-3 border-4 border-black bg-white hover:bg-black hover:text-white transition-all shadow-[3px_3px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px]">
-              <RefreshCcw size={18} strokeWidth={4} className={loading ? 'animate-spin' : ''} />
+            <button onClick={loadQuestions} className="p-2 border transition-all" style={{ borderColor: 'var(--color-border)', borderRadius: 'var(--radius-md)', background: 'var(--color-surface)' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'var(--color-surface)'}>
+              <RefreshCcw size={15} className={loading ? 'animate-spin' : ''} style={{ color: 'var(--color-text-secondary)' }} />
             </button>
           </div>
         </div>
 
         {/* Table Container */}
-        <div className="bg-white border-4 border-black shadow-[8px_8px_0px_#000] overflow-hidden">
+        <div style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)', overflow: 'hidden' }}>
           {loading ? (
-            <div className="p-24 text-center">
-              <div className="w-12 h-12 border-8 border-black border-t-[var(--primary)] animate-spin mx-auto mb-4" />
-              <p className="text-xs font-black uppercase tracking-widest text-black/40">Synchronizing data...</p>
+            <div className="py-20 flex flex-col items-center justify-center">
+              <Loader2 className="animate-spin mb-2" size={28} style={{ color: 'var(--color-primary)' }} />
+              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Synchronizing data...</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left border-collapse">
+              <table className="w-full">
                 <thead>
-                  <tr className="bg-black text-white text-[10px] font-black uppercase tracking-widest">
-                    <th className="px-6 py-4 border-r-2 border-white/20">Item Description</th>
-                    <th className="px-6 py-4 border-r-2 border-white/20">Classification</th>
-                    <th className="px-6 py-4 border-r-2 border-white/20">Intensity</th>
-                    <th className="px-6 py-4 border-r-2 border-white/20">Entity</th>
-                    <th className="px-6 py-4 border-r-2 border-white/20">Value</th>
-                    <th className="px-6 py-4 border-r-2 border-white/20">Status</th>
-                    <th className="px-6 py-4">Action</th>
+                  <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
+                    {['Item Description', 'Classification', 'Intensity', 'Entity', 'Value', 'Status', 'Action'].map(h => (
+                      <th key={h} className="text-left px-5 py-3 text-xs font-semibold" style={{ color: 'var(--color-text-muted)', background: 'var(--color-surface-secondary)' }}>{h}</th>
+                    ))}
                   </tr>
                 </thead>
-                <tbody className="font-black font-mono">
-                  {questions.map((q, i) => (
-                    <tr key={q.id} className="border-b-4 border-black hover:bg-black/5 transition-all group">
-                      <td className="px-6 py-5 max-w-[320px] truncate uppercase tracking-tight text-black">{q.text}</td>
-                      <td className="px-6 py-5 capitalize text-black/60 tracking-widest">{q.category}</td>
-                      <td className="px-6 py-5">
-                        <span className={cn('text-[9px] px-2 py-1 border-2 border-black font-black uppercase shadow-[2px_2px_0px_#000]', 
-                          q.difficulty === 'easy' ? 'bg-[#d1ff4d] text-black' : 
-                          q.difficulty === 'medium' ? 'bg-[#ffda4d] text-black' : 'bg-[#ff6b6b] text-white')}>
+                <tbody>
+                  {questions.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="text-center py-12 text-sm" style={{ color: 'var(--color-text-muted)' }}>No questions found.</td>
+                    </tr>
+                  ) : questions.map((q) => (
+                    <tr key={q.id} style={{ borderBottom: '1px solid var(--color-border)' }}
+                      onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                      <td className="px-5 py-4 max-w-[280px] truncate text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{q.text}</td>
+                      <td className="px-5 py-4 text-xs capitalize" style={{ color: 'var(--color-text-secondary)' }}>{q.category}</td>
+                      <td className="px-5 py-4">
+                        <span className="text-[10px] font-bold px-2 py-0.5 capitalize" style={{
+                          background: q.difficulty === 'easy' ? 'rgba(34,197,94,0.1)' : q.difficulty === 'medium' ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
+                          color: q.difficulty === 'easy' ? 'var(--color-success)' : q.difficulty === 'medium' ? '#D97706' : 'var(--color-danger)',
+                          borderRadius: 'var(--radius-full)'
+                        }}>
                           {q.difficulty}
                         </span>
                       </td>
-                      <td className="px-6 py-5 uppercase tracking-widest text-black/60">{q.company}</td>
-                      <td className="px-6 py-5">
-                        <div className="flex flex-col gap-1">
-                          <span className="text-[10px] text-purple-600">+{q.xp_reward} XP</span>
-                          <span className="text-[10px] text-amber-500">+{q.coin_reward} COINS</span>
+                      <td className="px-5 py-4 text-xs uppercase" style={{ color: 'var(--color-text-muted)' }}>{q.company}</td>
+                      <td className="px-5 py-4">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[10px] font-semibold" style={{ color: 'var(--color-primary)' }}>+{q.xp_reward} XP</span>
+                          <span className="text-[10px] font-semibold text-amber-500">+{q.coin_reward} Coins</span>
                         </div>
                       </td>
-                      <td className="px-6 py-5">
-                        <span className={cn('text-[9px] px-2 py-1 border-2 border-black font-black uppercase shadow-[2px_2px_0px_#000]', 
-                          q.status === 'active' ? 'bg-[var(--primary)] text-black' : 'bg-black text-white')}>
+                      <td className="px-5 py-4">
+                        <span className="text-xs font-semibold px-2 py-0.5 capitalize" style={{
+                          background: q.status === 'active' ? 'rgba(34,197,94,0.1)' : 'var(--color-surface-secondary)',
+                          color: q.status === 'active' ? 'var(--color-success)' : 'var(--color-text-muted)',
+                          borderRadius: 'var(--radius-full)',
+                          border: `1px solid ${q.status === 'active' ? 'rgba(34,197,94,0.15)' : 'var(--color-border)'}`
+                        }}>
                           {q.status}
                         </span>
                       </td>
-                      <td className="px-6 py-5">
-                        <div className="flex gap-2">
-                          <button onClick={() => openEdit(q)} className="w-8 h-8 border-4 border-black flex items-center justify-center hover:bg-[var(--primary)] transition-all shadow-[2px_2px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]">
-                            <Edit size={14} strokeWidth={4} />
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-1">
+                          <button onClick={() => openEdit(q)} className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}
+                            onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                            <Edit size={14} />
                           </button>
-                          <button onClick={() => setDeleteConfirm(q.id)} className="w-8 h-8 border-4 border-black flex items-center justify-center hover:bg-[#ff6b6b] hover:text-white transition-all shadow-[2px_2px_0px_#000] hover:shadow-none hover:translate-x-[1px] hover:translate-y-[1px]">
-                            <Trash2 size={14} strokeWidth={4} />
+                          <button onClick={() => setDeleteConfirm(q.id)} className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-danger)' }}
+                            onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
+                            onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       </td>
@@ -309,17 +341,26 @@ export default function QuestionBankPage() {
 
       <AnimatePresence>
         {deleteConfirm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
-            <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-white border-8 border-black p-10 max-w-md text-center shadow-[16px_16px_0px_#ff6b6b]">
-              <div className="w-16 h-16 bg-[#ff6b6b] border-4 border-black flex items-center justify-center mx-auto mb-6 rotate-[5deg] shadow-[4px_4px_0px_#000]">
-                <AlertCircle size={32} strokeWidth={4} className="text-white" />
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4" onClick={() => setDeleteConfirm(null)}>
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
+              onClick={e => e.stopPropagation()} className="p-6 max-w-sm text-center"
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)' }}>
+              <div className="w-12 h-12 flex items-center justify-center mx-auto mb-4" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-full)', color: 'var(--color-danger)' }}>
+                <AlertCircle size={24} />
               </div>
-              <h3 className="text-2xl font-black uppercase tracking-tighter mb-3 text-black">Wipe Record?</h3>
-              <p className="text-xs font-black font-mono text-black/40 mb-8 uppercase tracking-widest">This item will be permanently purged from the question bank. Proceed with extreme caution.</p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-4 border-4 border-black text-xs font-black uppercase tracking-widest hover:bg-black/5 transition-all">Abort</button>
-                <button onClick={() => handleDelete(deleteConfirm)} className="flex-1 py-4 bg-[#ff6b6b] text-white border-4 border-black text-xs font-black uppercase tracking-widest shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all">Confirm Purge</button>
+              <h3 className="text-base font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>Wipe Record?</h3>
+              <p className="text-xs mb-6" style={{ color: 'var(--color-text-muted)' }}>This item will be permanently purged from the question bank. Proceed with caution.</p>
+              <div className="flex items-center justify-center gap-3">
+                <button onClick={() => setDeleteConfirm(null)} className="px-4 py-2 text-xs font-semibold flex-1 transition-colors"
+                  style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}>
+                  Cancel
+                </button>
+                <button onClick={() => handleDelete(deleteConfirm)} className="px-4 py-2 text-xs font-semibold flex-1 text-white transition-colors"
+                  style={{ background: 'var(--color-danger)', borderRadius: 'var(--radius-md)' }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#DC2626'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'var(--color-danger)'}>
+                  Delete
+                </button>
               </div>
             </motion.div>
           </div>
