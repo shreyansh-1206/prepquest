@@ -265,6 +265,25 @@ h1, h2, h3, h4, h5, h6 {
 }
 .clay-input::placeholder { color: var(--color-text-placeholder); }
 
+.clay-input.pl-9 {
+  padding-left: 2.25rem !important;
+}
+.clay-input.pl-10 {
+  padding-left: 2.5rem !important;
+}
+.clay-input.pl-12 {
+  padding-left: 3rem !important;
+}
+.clay-input.pr-9 {
+  padding-right: 2.25rem !important;
+}
+.clay-input.pr-10 {
+  padding-right: 2.5rem !important;
+}
+.clay-input.pr-12 {
+  padding-right: 3rem !important;
+}
+
 /* ─── Badges ─────────────────────────────────────────────────────────────── */
 .badge {
   display: inline-flex;
