@@ -162,7 +162,7 @@ export default function LiveQuizArena() {
       {!started && !finished ? (
         // Waiting Room
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex items-center justify-center relative z-10">
-          <div className="glass-card p-10 max-w-md w-full text-center border-cyan-500/30">
+          <div className="p-10 max-w-md w-full text-center border border-cyan-500/30 bg-slate-900/60 backdrop-blur-md rounded-2xl shadow-xl">
             <div className="w-16 h-16 bg-cyan-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
               <Zap size={32} className="text-cyan-400 animate-pulse" />
             </div>
@@ -182,7 +182,7 @@ export default function LiveQuizArena() {
       ) : !finished ? (
         // Active Quiz
         <div className="max-w-3xl mx-auto w-full flex-1 flex flex-col relative z-10">
-          <div className="flex items-center justify-between mb-8 glass-card px-6 py-4 rounded-2xl">
+          <div className="flex items-center justify-between mb-8 px-6 py-4 rounded-2xl border border-white/10 bg-slate-900/60 backdrop-blur-md shadow-xl">
             <div>
               <div className="text-xs text-slate-400 font-bold tracking-widest uppercase mb-1">Question {currentIndex + 1} of {questions.length}</div>
               <div className="w-48 h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -235,7 +235,7 @@ export default function LiveQuizArena() {
       ) : (
         // Results Screen
         <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex-1 flex items-center justify-center relative z-10">
-          <div className="glass-card p-10 max-w-lg w-full text-center">
+          <div className="p-10 max-w-lg w-full text-center border border-white/10 bg-slate-900/60 backdrop-blur-md rounded-2xl shadow-xl">
             <div className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-6 shadow-2xl ${score >= (quiz.passing_score || 60) ? 'bg-gradient-to-br from-emerald-400 to-cyan-400 shadow-emerald-500/30' : 'bg-gradient-to-br from-rose-400 to-orange-400 shadow-rose-500/30'}`}>
               <span className="text-4xl font-bold">{score}%</span>
             </div>
