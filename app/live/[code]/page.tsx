@@ -145,7 +145,7 @@ export default function LiveQuizArena() {
   if (error) return (
     <div className="min-h-screen bg-[#080915] flex flex-col items-center justify-center p-4">
       <XCircle size={48} className="text-rose-500 mb-4" />
-      <h1 className="text-xl font-bold mb-2 text-white">Access Denied</h1>
+      <h1 className="text-xl font-bold mb-2 !text-white" style={{ color: 'white' }}>Access Denied</h1>
       <p className="text-slate-400 mb-6">{error}</p>
       <button onClick={() => router.push('/dashboard')} className="px-6 py-2 bg-white/10 rounded-xl hover:bg-white/20 transition-colors">Return to Dashboard</button>
     </div>
@@ -166,7 +166,7 @@ export default function LiveQuizArena() {
             <div className="w-16 h-16 bg-cyan-500/20 rounded-full flex items-center justify-center mx-auto mb-6">
               <Zap size={32} className="text-cyan-400 animate-pulse" />
             </div>
-            <h1 className="text-2xl font-bold mb-2 text-white">{quiz.title}</h1>
+            <h1 className="text-2xl font-bold mb-2 !text-white" style={{ color: 'white' }}>{quiz.title}</h1>
             <p className="text-sm text-slate-400 mb-8">{questions.length} Questions • {quiz.duration} Minutes</p>
             
             <div className="space-y-3 mb-8 text-left text-sm bg-white/5 p-4 rounded-xl">
@@ -196,7 +196,7 @@ export default function LiveQuizArena() {
 
           <AnimatePresence mode="wait">
             <motion.div key={currentIndex} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex-1 flex flex-col">
-              <h2 className="text-2xl md:text-3xl font-medium leading-relaxed mb-8 text-white">{currentQ?.text}</h2>
+              <h2 className="text-2xl md:text-3xl font-medium leading-relaxed mb-8 !text-white" style={{ color: 'white' }}>{currentQ?.text}</h2>
               
               <div className="space-y-3">
                 {currentQ?.options?.map((opt: string, i: number) => {
@@ -239,7 +239,7 @@ export default function LiveQuizArena() {
             <div className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-6 shadow-2xl ${score >= (quiz.passing_score || 60) ? 'bg-gradient-to-br from-emerald-400 to-cyan-400 shadow-emerald-500/30' : 'bg-gradient-to-br from-rose-400 to-orange-400 shadow-rose-500/30'}`}>
               <span className="text-4xl font-bold">{score}%</span>
             </div>
-            <h1 className="text-3xl font-bold mb-2 text-white">{score >= (quiz.passing_score || 60) ? 'Victory!' : 'Keep Practicing'}</h1>
+            <h1 className="text-3xl font-bold mb-2 !text-white" style={{ color: 'white' }}>{score >= (quiz.passing_score || 60) ? 'Victory!' : 'Keep Practicing'}</h1>
             <p className="text-slate-400 mb-8">{score >= (quiz.passing_score || 60) ? 'You crushed the live arena.' : 'Review your mistakes and try again.'}</p>
             
             <div className="grid grid-cols-2 gap-4 mb-8">
