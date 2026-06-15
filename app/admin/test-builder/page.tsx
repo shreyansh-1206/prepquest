@@ -54,7 +54,7 @@ function TestBuilderContent() {
           setDuration(quiz.duration);
           setPassingScore(quiz.passing_score);
           setStatus(quiz.status);
-          setJoinCode(quiz.id.split('-')[0].toUpperCase());
+          setJoinCode(quiz.join_code || quiz.id.split('-')[0].substring(0, 6).toUpperCase());
 
           const qIds = quiz.quiz_questions.map((qq: any) => qq.question_id);
           const { data: qData } = await supabase.from('questions').select('*').in('id', qIds);
