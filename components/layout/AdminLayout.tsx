@@ -16,6 +16,7 @@ interface AdminLayoutProps {
 
 const adminNav = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+  { label: 'Classes', href: '/admin/classes', icon: GraduationCap },
   { label: 'Users', href: '/admin/users', icon: Users },
   { label: 'Content', href: '/admin/content', icon: FileText },
   { label: 'Questions', href: '/admin/questions', icon: HelpCircle },
@@ -25,6 +26,7 @@ const adminNav = [
 
 const superAdminNav = [
   { label: 'Overview', href: '/super-admin', icon: LayoutDashboard },
+  { label: 'Classes', href: '/admin/classes', icon: GraduationCap },
   { label: 'Users', href: '/super-admin/users', icon: Users },
   { label: 'Content', href: '/super-admin/content', icon: FileText },
   { label: 'Monetization', href: '/super-admin/monetization', icon: Trophy },
