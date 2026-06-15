@@ -61,7 +61,7 @@ export default function QuizEditorPage() {
   };
 
   const generateJoinCode = () => {
-    return Math.random().toString(36).substring(2, 10).toUpperCase();
+    return Math.floor(100000 + Math.random() * 900000).toString();
   };
 
   if (!quiz) return <AdminLayout role="admin"><div className="p-10 text-center">Loading...</div></AdminLayout>;

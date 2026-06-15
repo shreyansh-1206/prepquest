@@ -83,11 +83,11 @@ export default function DashboardPage() {
                 Live
               </span>
             </div>
-            <p className="text-xs text-white/70 mb-4">Enter the 8-digit session code from your mentor to join a live quiz.</p>
+            <p className="text-xs text-white/70 mb-4">Enter the 6-digit session code from your mentor to join a live quiz.</p>
             <div className="flex gap-2">
               <input
                 type="text"
-                maxLength={8}
+                maxLength={6}
                 placeholder="Enter code..."
                 value={joinCode}
                 onChange={e => setJoinCode(e.target.value.toUpperCase())}
@@ -103,8 +103,8 @@ export default function DashboardPage() {
                 onBlur={e => e.currentTarget.style.background = 'rgba(255,255,255,0.15)'}
               />
               <button
-                onClick={() => joinCode.length === 8 && router.push(`/live/${joinCode}`)}
-                disabled={joinCode.length !== 8}
+                onClick={() => joinCode.length === 6 && router.push(`/live/${joinCode}`)}
+                disabled={joinCode.length !== 6}
                 className="px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 disabled:opacity-50"
                 style={{
                   background: 'rgba(255,255,255,0.2)',
