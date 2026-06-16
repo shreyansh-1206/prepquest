@@ -7,8 +7,6 @@ import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import { Crosshair } from 'lucide-react';
 
-const CATEGORIES = ['aptitude', 'reasoning', 'verbal', 'coding', 'technical'];
-
 export default function SkillRadar() {
   const [data, setData] = useState([
     { subject: 'Quant', score: 0 },
@@ -79,29 +77,32 @@ export default function SkillRadar() {
   }, [user, supabase]);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} 
-      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]">
-      <div className="flex items-center justify-between mb-4 border-b-4 border-black pb-3">
-        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-black">
-          <Crosshair size={20} strokeWidth={3} className="text-black" /> Skill Radar
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      className="clay-card p-6"
+    >
+      <div className="flex items-center justify-between mb-4 border-b border-[var(--color-border)] pb-3">
+        <h3 className="text-sm font-bold flex items-center gap-2 text-[var(--color-text-primary)]">
+          <Crosshair size={20} className="text-[var(--color-primary)]" /> Skill Radar
         </h3>
-        <span className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">Perf Matrix</span>
+        <span className="text-xs text-[var(--color-text-muted)] font-medium">Perf Matrix</span>
       </div>
       {loading ? (
-        <div className="h-44 bg-black/5 border-2 border-black animate-pulse" />
+        <div className="h-52 bg-[var(--color-surface-secondary)] border border-[var(--color-border)] rounded-2xl animate-pulse" />
       ) : (
-        <div className="h-52 bg-black/5 border-2 border-black p-4 relative">
+        <div className="h-52 bg-[var(--color-surface-secondary)] border border-[var(--color-border)] p-4 rounded-2xl relative">
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart data={data}>
-              <PolarGrid stroke="#000" strokeWidth={1} strokeOpacity={0.2} />
-              <PolarAngleAxis dataKey="subject" tick={{ fill: '#000', fontSize: 10, fontWeight: 900 }} />
+              <PolarGrid stroke="var(--color-border)" strokeWidth={1} strokeOpacity={0.7} />
+              <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--color-text-secondary)', fontSize: 10, fontWeight: 600 }} />
               <Radar 
                 name="Score" 
                 dataKey="score" 
-                stroke="#000" 
-                fill="var(--primary)" 
-                fillOpacity={1} 
-                strokeWidth={3} 
+                stroke="var(--color-primary)" 
+                fill="var(--color-primary)" 
+                fillOpacity={0.3} 
+                strokeWidth={2} 
               />
             </RadarChart>
           </ResponsiveContainer>

@@ -15,36 +15,35 @@ export default function WeeklyProgress() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.3, duration: 0.5 }}
-      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]"
+      className="clay-card p-6"
     >
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-black uppercase tracking-widest text-black">Weekly Progress</h3>
-        <div className="flex items-center gap-1.5 bg-[var(--secondary)] border-2 border-black px-2 py-0.5 shadow-[2px_2px_0px_#111111]">
-          <TrendingUp size={12} strokeWidth={3} className="text-black" />
-          <span className="text-[10px] font-black uppercase tracking-tighter text-black">+12% TREND</span>
+        <h3 className="text-sm font-bold text-[var(--color-text-primary)]">Weekly Progress</h3>
+        <div className="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full shadow-sm">
+          <TrendingUp size={12} className="text-emerald-600" />
+          <span className="text-[10px] font-bold text-emerald-600">+12% Trend</span>
         </div>
       </div>
-      <p className="text-[10px] font-black font-mono text-black/50 mb-6 uppercase tracking-widest">{total} QUESTIONS SOLVED · {avg}/DAY AVG</p>
+      <p className="text-xs text-[var(--color-text-muted)] font-medium mb-6">{total} questions solved • {avg}/day avg</p>
 
-      <div className="h-[200px] border-2 border-black bg-black/5 p-4">
+      <div className="h-[200px] border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-4 rounded-2xl">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={weeklyProgressData} barSize={28} barGap={4}>
             <XAxis
               dataKey="day"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#000', fontSize: 10, fontWeight: 900 }}
+              tick={{ fill: 'var(--color-text-secondary)', fontSize: 10, fontWeight: 600 }}
             />
             <YAxis hide />
-            <ReferenceLine y={15} stroke="#000" strokeDasharray="4 4" strokeWidth={2} opacity={0.2} />
-            <Bar dataKey="questions">
+            <ReferenceLine y={15} stroke="var(--color-border)" strokeDasharray="4 4" strokeWidth={1.5} opacity={0.6} />
+            <Bar dataKey="questions" radius={[6, 6, 0, 0]}>
               {weeklyProgressData.map((entry, i) => (
                 <Cell
                   key={i}
-                  fill={entry.questions >= entry.target ? 'var(--primary)' : '#000'}
-                  fillOpacity={entry.questions >= entry.target ? 1 : 0.1}
-                  stroke="#000"
-                  strokeWidth={2}
+                  fill={entry.questions >= entry.target ? 'var(--color-primary)' : 'var(--color-text-muted)'}
+                  fillOpacity={entry.questions >= entry.target ? 1 : 0.25}
+                  stroke="transparent"
                 />
               ))}
             </Bar>

@@ -11,14 +11,14 @@ export default function Roadmap() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.65, duration: 0.5 }}
-      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]"
+      className="clay-card p-6"
     >
-      <h3 className="text-sm font-black uppercase tracking-widest text-black mb-1">Your Roadmap</h3>
-      <p className="text-[10px] font-black font-mono text-black/40 mb-6 uppercase tracking-widest">Mastery Journey Path</p>
+      <h3 className="text-sm font-bold text-[var(--color-text-primary)] mb-1">Your Roadmap</h3>
+      <p className="text-xs text-[var(--color-text-muted)] font-medium mb-6">Mastery Journey Path</p>
 
       <div className="relative">
         {/* Vertical line */}
-        <div className="absolute left-[13px] top-2 bottom-2 w-1.5 bg-black" />
+        <div className="absolute left-[14px] top-2 bottom-2 w-[3px] bg-[var(--color-border)] rounded-full pointer-events-none" />
 
         <div className="space-y-6">
           {roadmapMilestones.slice(0, 7).map((milestone, i) => {
@@ -35,42 +35,44 @@ export default function Roadmap() {
                 className="flex gap-5 relative group"
               >
                 {/* Dot */}
-                <div className={`w-8 h-8 border-4 border-black flex items-center justify-center flex-shrink-0 z-10 transition-transform group-hover:scale-110 ${
+                <div className={`w-8 h-8 rounded-full border flex items-center justify-center flex-shrink-0 z-10 transition-transform group-hover:scale-110 shadow-sm ${
                   isCompleted
-                    ? 'bg-[#d1ff4d] shadow-[3px_3px_0px_#000]'
+                    ? 'bg-emerald-100 border-emerald-200 text-emerald-600'
                     : isCurrent
-                    ? 'bg-[#ffda4d] shadow-[3px_3px_0px_#000]'
-                    : 'bg-white opacity-40 shadow-[3px_3px_0px_#000]'
+                    ? 'bg-amber-100 border-amber-200 text-amber-600 animate-pulse'
+                    : 'bg-slate-50 border-[var(--color-border)] text-[var(--color-text-muted)]'
                 }`}>
                   {isCompleted ? (
-                    <Check size={16} strokeWidth={4} className="text-black" />
+                    <Check size={14} strokeWidth={3} />
                   ) : isCurrent ? (
-                    <Circle size={10} strokeWidth={4} className="text-black fill-black" />
+                    <Circle size={8} className="fill-current" />
                   ) : (
-                    <Lock size={12} strokeWidth={4} className="text-black" />
+                    <Lock size={12} />
                   )}
                 </div>
 
                 {/* Content */}
-                <div className={`flex-1 border-2 border-black p-3 bg-white shadow-[4px_4px_0px_#000] hover:shadow-none hover:translate-x-[2px] hover:translate-y-[2px] transition-all ${isUpcoming ? 'opacity-40 grayscale' : ''}`}>
+                <div className={`flex-1 border border-[var(--color-border)] p-3.5 bg-[var(--color-surface)] rounded-2xl transition-all duration-200 ${
+                  isCurrent ? 'shadow-3 border-[var(--color-primary-muted)]' : 'shadow-sm'
+                } ${isUpcoming ? 'opacity-50 grayscale' : ''}`}>
                   <div className="flex items-center gap-3 mb-1">
-                    <span className={`text-xs font-black uppercase tracking-tight text-black ${isCurrent ? 'underline decoration-4 decoration-[#ffda4d]' : ''}`}>
+                    <span className="text-xs font-bold text-[var(--color-text-primary)]">
                       {milestone.title}
                     </span>
                     {isCurrent && (
-                      <span className="text-[8px] bg-black text-white px-2 py-0.5 font-black uppercase tracking-widest">
-                        LIVE NOW
+                      <span className="text-[9px] bg-amber-50 border border-amber-200 text-amber-700 px-2 py-0.5 rounded-full font-bold">
+                        Live Now
                       </span>
                     )}
                   </div>
-                  <p className="text-[10px] font-bold text-black/60 font-mono uppercase tracking-tight leading-tight mb-2">{milestone.description}</p>
+                  <p className="text-[11px] text-[var(--color-text-secondary)] leading-tight mb-2">{milestone.description}</p>
                   <div className="flex items-center justify-between mt-auto">
-                    <div className="flex items-center gap-1.5 bg-[var(--primary)] border-2 border-black px-1.5 py-0.5 shadow-[2px_2px_0px_#000]">
-                      <Star size={10} strokeWidth={4} fill="currentColor" className="text-black" />
-                      <span className="text-[9px] font-black uppercase tracking-tighter text-black">+{milestone.xpReward} XP</span>
+                    <div className="flex items-center gap-1 bg-[var(--color-primary-subtle)] border border-[var(--color-primary-muted)] px-2 py-0.5 rounded-full shadow-sm">
+                      <Star size={10} fill="currentColor" className="text-[var(--color-primary)]" />
+                      <span className="text-[10px] font-bold text-[var(--color-primary)]">+{milestone.xpReward} XP</span>
                     </div>
                     {isCompleted && milestone.date && (
-                      <span className="text-[9px] font-black font-mono text-black/40 uppercase tracking-widest">{milestone.date}</span>
+                      <span className="text-[10px] font-medium text-[var(--color-text-muted)]">{milestone.date}</span>
                     )}
                   </div>
                 </div>

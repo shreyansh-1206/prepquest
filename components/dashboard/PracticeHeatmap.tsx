@@ -76,38 +76,38 @@ export default function PracticeHeatmap() {
   };
 
   const heatmapColors = [
-    'bg-black/5 border-black/10',
-    'bg-[#d1ff4d] border-black/20',
-    'bg-[#a3ff1a] border-black/30',
-    'bg-[#7acc00] border-black/50',
-    'bg-[#528a00] border-black'
+    'bg-[var(--color-surface)] border-slate-100',
+    'bg-indigo-100 border-indigo-200/50',
+    'bg-indigo-300 border-indigo-400/50',
+    'bg-indigo-500 border-indigo-600/50',
+    'bg-indigo-700 border-indigo-800/50'
   ];
 
-  if (!mounted) return <div className="h-44 bg-white border-4 border-black animate-pulse col-span-full" />;
+  if (!mounted) return <div className="h-44 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-3xl animate-pulse col-span-full" />;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.55, duration: 0.5 }}
-      className="col-span-full bg-white border-4 border-black p-6 shadow-[10px_10px_0px_#111111]"
+      className="col-span-full clay-card p-6"
     >
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
         <div>
-          <h3 className="text-sm font-black uppercase tracking-widest text-black">Practice Activity</h3>
-          <p className="text-[10px] font-black font-mono text-black/40 uppercase tracking-widest">{totalActiveDays} ACTIVE DAYS LOGGED IN THE PAST YEAR</p>
+          <h3 className="text-sm font-bold text-[var(--color-text-primary)]">Practice Activity</h3>
+          <p className="text-xs text-[var(--color-text-muted)] font-medium mt-0.5">{totalActiveDays} active days logged in the past year</p>
         </div>
-        <div className="flex items-center gap-2 bg-black text-white px-3 py-1.5 shadow-[3px_3px_0px_var(--primary)]">
-          <span className="text-[9px] font-black uppercase tracking-widest font-mono">LESS</span>
+        <div className="flex items-center gap-2 bg-[var(--color-surface-secondary)] border border-[var(--color-border)] px-3 py-1.5 rounded-full shadow-sm">
+          <span className="text-[10px] font-bold text-[var(--color-text-secondary)]">Less</span>
           {[0, 1, 2, 3, 4].map(level => (
-            <div key={level} className={`w-3 h-3 border border-white/20 ${heatmapColors[level]}`} />
+            <div key={level} className={`w-2.5 h-2.5 rounded-sm border ${heatmapColors[level]}`} />
           ))}
-          <span className="text-[9px] font-black uppercase tracking-widest font-mono">MORE</span>
+          <span className="text-[10px] font-bold text-[var(--color-text-secondary)]">More</span>
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-4 custom-scrollbar-brutalist">
-        <div className="flex gap-1 min-w-fit border-2 border-black p-4 bg-black/5">
+      <div className="overflow-x-auto pb-2 scrollbar-hide">
+        <div className="flex gap-1 min-w-fit border border-[var(--color-border)] p-4 bg-[var(--color-surface-secondary)] rounded-2xl shadow-inner">
           {weeks.map((week, wi) => (
             <div key={wi} className="flex flex-col gap-1">
               {week.map((day, di) => (
@@ -116,8 +116,8 @@ export default function PracticeHeatmap() {
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.6 + (wi * 7 + di) * 0.0005, duration: 0.1 }}
-                  className={`w-[12px] h-[12px] border transition-all hover:scale-125 hover:z-10 cursor-pointer ${
-                    day.count === -1 ? 'opacity-0 border-transparent' : `${heatmapColors[getLevel(day.count)]}`
+                  className={`w-[12px] h-[12px] rounded-sm border transition-all hover:scale-125 hover:z-10 cursor-pointer ${
+                    day.count === -1 ? 'opacity-0 border-transparent pointer-events-none' : `${heatmapColors[getLevel(day.count)]}`
                   }`}
                   title={day.date ? `${day.date}: ${day.count} quiz${day.count !== 1 ? 'zes' : ''}` : ''}
                 />

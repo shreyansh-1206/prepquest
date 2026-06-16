@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Clock, TrendingUp } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
@@ -62,47 +62,56 @@ export default function StudyTimeChart() {
   }, [user, supabase]);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-      className="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#111111]">
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      transition={{ delay: 0.15 }}
+      className="clay-card p-6"
+    >
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-black uppercase tracking-widest flex items-center gap-2 text-black">
-          <Clock size={18} strokeWidth={3} className="text-black" /> Study Time
+        <h3 className="text-sm font-bold flex items-center gap-2 text-[var(--color-text-primary)]">
+          <Clock size={18} className="text-[var(--color-primary)]" /> Study Time
         </h3>
-        <div className="bg-black text-white px-2 py-1 text-[10px] font-black uppercase tracking-widest shadow-[2px_2px_0px_var(--primary)]">
-          {totalMinutes}M TOTAL
+        <div className="bg-[var(--color-primary-subtle)] border border-[var(--color-primary-muted)] px-2.5 py-1 rounded-full text-xs font-bold text-[var(--color-primary)] shadow-sm">
+          {totalMinutes}m total
         </div>
       </div>
 
       {loading ? (
-        <div className="h-[140px] bg-black/5 border-2 border-black animate-pulse" />
+        <div className="h-[140px] bg-[var(--color-surface-secondary)] border border-[var(--color-border)] rounded-2xl animate-pulse" />
       ) : chartData.every(d => d.minutes === 0) ? (
-        <div className="h-[140px] flex items-center justify-center text-black/30 text-[10px] font-black uppercase tracking-widest border-2 border-dashed border-black bg-black/5">Take a quiz to see your study time!</div>
+        <div className="h-[140px] flex items-center justify-center text-xs border border-dashed border-[var(--color-border)] rounded-2xl bg-[var(--color-surface-secondary)] text-[var(--color-text-muted)] font-medium">Take a quiz to see your study time!</div>
       ) : (
-        <div className="h-[140px] border-2 border-black bg-black/5 p-4 relative overflow-hidden">
+        <div className="h-[140px] border border-[var(--color-border)] bg-[var(--color-surface-secondary)] p-4 rounded-2xl relative overflow-hidden">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData}>
-              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#000', fontSize: 10, fontWeight: 900 }} />
+              <defs>
+                <linearGradient id="studyGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--color-primary)" stopOpacity={0.4}/>
+                  <stop offset="95%" stopColor="var(--color-primary)" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-text-secondary)', fontSize: 10, fontWeight: 600 }} />
               <YAxis hide />
               <Tooltip 
                 contentStyle={{ 
-                  background: '#fff', 
-                  border: '2px solid #000', 
-                  borderRadius: 0, 
+                  background: 'var(--color-surface)', 
+                  border: '1px solid var(--color-border)', 
+                  borderRadius: 'var(--radius-md)', 
                   fontSize: 10, 
-                  fontWeight: 900,
-                  boxShadow: '4px 4px 0px #000'
+                  fontWeight: 600,
+                  boxShadow: 'var(--shadow-2)'
                 }}
-                labelStyle={{ color: '#000', marginBottom: 4 }}
-                itemStyle={{ color: '#000', padding: 0 }}
-                formatter={(v: unknown) => [`${v as number} MIN`, 'STUDY']} 
+                labelStyle={{ color: 'var(--color-text-primary)', marginBottom: 2 }}
+                itemStyle={{ color: 'var(--color-primary)', padding: 0 }}
+                formatter={(v: unknown) => [`${v as number} min`, 'Study']} 
               />
               <Area 
-                type="stepAfter" 
+                type="monotone" 
                 dataKey="minutes" 
-                stroke="#000" 
-                strokeWidth={3} 
-                fill="var(--primary)" 
-                fillOpacity={1}
+                stroke="var(--color-primary)" 
+                strokeWidth={2} 
+                fill="url(#studyGradient)" 
               />
             </AreaChart>
           </ResponsiveContainer>
