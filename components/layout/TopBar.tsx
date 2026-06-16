@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Bell, Search, Flame, Coins, Star, LogOut, ChevronDown } from 'lucide-react';
+import { Bell, Search, Flame, Coins, Star, LogOut, ChevronDown, Sun, Moon } from 'lucide-react';
 import { useUser } from '@/lib/context/UserContext';
 import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,6 +15,26 @@ export default function TopBar() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [showMenu, setShowMenu] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const isDark = document.documentElement.classList.contains('dark') || localStorage.getItem('theme') === 'dark';
+      setTheme(isDark ? 'dark' : 'light');
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(nextTheme);
+    if (nextTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  };
 
   useEffect(() => setMounted(true), []);
 
@@ -48,7 +68,7 @@ export default function TopBar() {
     <header
       className="sticky top-0 z-30 px-4 md:px-6 h-16 flex items-center justify-between gap-4"
       style={{
-        background: 'rgba(255,255,255,0.92)',
+        background: 'var(--color-surface-translucent)',
         borderBottom: '1px solid var(--color-border)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
@@ -131,6 +151,24 @@ export default function TopBar() {
             </div>
           ))}
         </div>
+
+        {/* Theme Toggle */}
+        <button
+          onClick={toggleTheme}
+          className="w-9 h-9 flex items-center justify-center transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer"
+          style={{
+            background: 'var(--color-surface-secondary)',
+            borderRadius: 'var(--radius-sm)',
+            border: '1px solid var(--color-border)',
+          }}
+          title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+        >
+          {theme === 'light' ? (
+            <Moon size={16} className="text-[var(--color-text-secondary)]" />
+          ) : (
+            <Sun size={16} className="text-[var(--color-text-secondary)] animate-pulse" />
+          )}
+        </button>
 
         {/* Notification Bell */}
         <Link href="/notifications">

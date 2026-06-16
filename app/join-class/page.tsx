@@ -76,14 +76,14 @@ export default function JoinClassPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50/50 via-slate-50 to-purple-50/50 px-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-[var(--color-bg)] bg-gradient-to-br from-indigo-50/30 via-[var(--color-bg)] to-purple-50/30 dark:from-indigo-950/10 dark:via-[var(--color-bg)] dark:to-purple-950/10 px-4 relative overflow-hidden">
       {/* Decorative background */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-200/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-200/10 dark:bg-indigo-900/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-200/10 dark:bg-purple-900/5 rounded-full blur-3xl pointer-events-none" />
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-md relative z-10">
         <div className="text-center mb-6">
-          <div className="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
+          <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-950/50 rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
             <Users size={24} className="text-[var(--color-primary)]" />
           </div>
           <h1 className="text-2xl font-bold font-display tracking-tight text-[var(--color-text-primary)]">Join a Class</h1>
@@ -93,15 +93,15 @@ export default function JoinClassPage() {
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] p-8 rounded-3xl shadow-3">
           {success ? (
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center py-4">
-              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm">
-                <Check size={32} className="text-emerald-600" />
+              <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-950/50 rounded-full flex items-center justify-center mx-auto mb-5 shadow-sm">
+                <Check size={32} className="text-emerald-600 dark:text-emerald-400" />
               </div>
               <h3 className="text-xl font-bold text-[var(--color-text-primary)] mb-1">Success!</h3>
               <p className="text-sm font-medium text-[var(--color-text-secondary)] leading-relaxed">
                 Welcome to <span className="text-[var(--color-primary)] font-bold">{className}</span>
               </p>
               <div className="mt-8 flex justify-center">
-                <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-16 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                   <motion.div className="h-full bg-[var(--color-primary)] rounded-full" initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ duration: 2.5 }} />
                 </div>
               </div>
