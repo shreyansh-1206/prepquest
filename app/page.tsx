@@ -42,12 +42,6 @@ const stats = [
   { value: '92%', label: 'Placement Rate' },
 ];
 
-const testimonials = [
-  { name: 'Priya S.', role: 'TCS Placement', text: 'PrepQuest helped me score 96% on verbal. The gamification kept me motivated!', avatar: '👩‍💻' },
-  { name: 'Arjun K.', role: 'Amazon Hire', text: 'The company-specific practice is amazing. Got exactly what I needed for the assessment.', avatar: '👨‍💼' },
-  { name: 'Neha M.', role: 'Infosys', text: 'The AI coach recommendations were spot on. Went from 60% to 90% accuracy in 2 weeks!', avatar: '👩‍🎓' },
-];
-
 export default function LandingPage() {
   return (
     <div className="min-h-screen" style={{ background: 'var(--color-bg)' }}>
@@ -57,7 +51,7 @@ export default function LandingPage() {
         animate={{ opacity: 1, y: 0 }}
         className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-12 h-16"
         style={{
-          background: 'rgba(255,255,255,0.9)',
+          background: 'var(--color-surface-translucent)',
           borderBottom: '1px solid var(--color-border)',
           backdropFilter: 'blur(12px)',
           WebkitBackdropFilter: 'blur(12px)',
@@ -302,58 +296,6 @@ export default function LandingPage() {
                 </motion.div>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-16 px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.h2
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center text-2xl font-bold mb-12"
-            style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}
-          >
-            Students already winning
-          </motion.h2>
-          <div className="grid md:grid-cols-3 gap-5">
-            {testimonials.map((t, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="p-6"
-                style={{
-                  background: 'var(--color-surface)',
-                  borderRadius: 'var(--radius-xl)',
-                  border: '1px solid var(--color-border)',
-                  boxShadow: 'var(--shadow-2)',
-                }}
-              >
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, j) => (
-                    <Star key={j} size={13} style={{ color: '#F59E0B', fill: '#F59E0B' }} />
-                  ))}
-                </div>
-                <p className="text-sm leading-relaxed mb-5" style={{ color: 'var(--color-text-secondary)' }}>"{t.text}"</p>
-                <div className="flex items-center gap-3">
-                  <div
-                    className="w-9 h-9 flex items-center justify-center text-lg flex-shrink-0"
-                    style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-full)' }}
-                  >
-                    {t.avatar}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{t.name}</p>
-                    <p className="text-xs" style={{ color: 'var(--color-success)' }}>{t.role}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
           </div>
         </div>
       </section>
