@@ -14,7 +14,6 @@ const perks = [
   '🎯 Company-specific verbal question banks',
   '⚡ Gamified quizzes with XP & coins',
   '🏆 Weekly leaderboards & badges',
-  '🤖 AI Coach for personalized learning',
 ];
 
 export default function SignupPage() {
@@ -69,10 +68,7 @@ export default function SignupPage() {
         </div>
 
         <div className="relative">
-          <div className="flex items-center gap-2 mb-4">
-            <Sparkles size={16} className="text-white/80" />
-            <span className="text-xs font-semibold text-white/60 uppercase tracking-wider">Join 10,000+ students</span>
-          </div>
+
           <h2 className="text-3xl font-bold text-white mb-5" style={{ letterSpacing: '-0.03em', lineHeight: 1.2 }}>
             Start your journey to placement success.
           </h2>
@@ -109,7 +105,7 @@ export default function SignupPage() {
           </div>
 
           <h1 className="text-xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
-            Create your account ✨
+            Create your account
           </h1>
           <p className="text-sm mb-8" style={{ color: 'var(--color-text-muted)' }}>
             Free forever. No credit card required.
@@ -212,7 +208,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => signInWithOAuth('google')}
-              className="flex items-center justify-center gap-2 py-2.5 bg-white border text-sm font-semibold transition-all hover:bg-slate-50 cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 bg-[var(--color-surface)] hover:bg-[var(--color-surface-secondary)] border text-sm font-semibold transition-all cursor-pointer"
               style={{ borderColor: 'var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)' }}
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -226,7 +222,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => signInWithOAuth('github')}
-              className="flex items-center justify-center gap-2 py-2.5 bg-white border text-sm font-semibold transition-all hover:bg-slate-50 cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 bg-[var(--color-surface)] hover:bg-[var(--color-surface-secondary)] border text-sm font-semibold transition-all cursor-pointer"
               style={{ borderColor: 'var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)' }}
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">

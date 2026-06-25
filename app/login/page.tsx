@@ -229,7 +229,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => signInWithOAuth('google')}
-              className="flex items-center justify-center gap-2 py-2.5 bg-white border text-sm font-semibold transition-all hover:bg-slate-50 cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 bg-[var(--color-surface)] hover:bg-[var(--color-surface-secondary)] border text-sm font-semibold transition-all cursor-pointer"
               style={{ borderColor: 'var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)' }}
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -243,7 +243,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => signInWithOAuth('github')}
-              className="flex items-center justify-center gap-2 py-2.5 bg-white border text-sm font-semibold transition-all hover:bg-slate-50 cursor-pointer"
+              className="flex items-center justify-center gap-2 py-2.5 bg-[var(--color-surface)] hover:bg-[var(--color-surface-secondary)] border text-sm font-semibold transition-all cursor-pointer"
               style={{ borderColor: 'var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)' }}
             >
               <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
