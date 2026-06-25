@@ -36,10 +36,10 @@ const features = [
 ];
 
 const stats = [
-  { value: '10K+', label: 'Active Students' },
-  { value: '500+', label: 'Practice Questions' },
-  { value: '15+', label: 'Companies Covered' },
-  { value: '92%', label: 'Placement Rate' },
+  { value: 'Gamified', label: 'Learning Experience' },
+  { value: 'Adaptive', label: 'Quizzes & Mocks' },
+  { value: 'Targeted', label: 'Company-specific' },
+  { value: 'Real-time', label: 'Progress Analytics' },
 ];
 
 export default function LandingPage() {
@@ -145,15 +145,7 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* Trust indicators */}
-          <div className="flex flex-wrap items-center justify-center gap-6 mt-10">
-            {['No credit card', 'Free forever tier', 'Instant access'].map((item, i) => (
-              <div key={i} className="flex items-center gap-2">
-                <CheckCircle size={14} style={{ color: 'var(--color-success)' }} />
-                <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{item}</span>
-              </div>
-            ))}
-          </div>
+
         </motion.div>
 
         {/* Hero Preview Card */}
