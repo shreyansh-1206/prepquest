@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/client';
 import { submitQuizAttempt } from '@/lib/actions/quiz';
 import type { Quiz, Question, AnswerRecord } from '@/lib/supabase/types';
 import Link from 'next/link';
+import { ProctoringGuard } from '@/components/proctoring/ProctoringGuard';
 
 export default function QuizPlayPage() {
   const params = useParams();
@@ -85,7 +86,14 @@ export default function QuizPlayPage() {
     return () => clearTimeout(t);
   }, [timeLeft, done, answered, loading, started, timerMode]);
 
-  const startGame = () => {
+  const startGame = async () => {
+    try {
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {
+      console.warn('Fullscreen request failed on start:', e);
+    }
     setTimeLeft(timerMode === 'overall' ? timerValue * 60 : timerValue);
     setStarted(true);
     startTimeRef.current = Date.now();
@@ -276,103 +284,109 @@ export default function QuizPlayPage() {
   const timerDanger = timeLeft < (timerMode === 'overall' ? 30 : 10);
 
   return (
-    <div className="max-w-2xl mx-auto pt-4 relative">
-      {/* XP Popup */}
-      <AnimatePresence>
-        {showXPPopup && (
-          <motion.div initial={{ opacity: 0, y: 0, scale: 0.8 }} animate={{ opacity: 1, y: -40, scale: 1 }} exit={{ opacity: 0, y: -80 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 text-white font-bold"
-            style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-full)', boxShadow: 'var(--shadow-primary)' }}>
-            <Star size={16} />+{popupXP} XP{streak >= 3 && ' 🔥 2x!'}
+    <ProctoringGuard
+      isActive={started && !done}
+      maxWarnings={1}
+      onDisqualify={() => nextQuestion(true)}
+    >
+      <div className="max-w-2xl mx-auto pt-4 relative">
+        {/* XP Popup */}
+        <AnimatePresence>
+          {showXPPopup && (
+            <motion.div initial={{ opacity: 0, y: 0, scale: 0.8 }} animate={{ opacity: 1, y: -40, scale: 1 }} exit={{ opacity: 0, y: -80 }}
+              className="fixed top-24 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 text-white font-bold"
+              style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-full)', boxShadow: 'var(--shadow-primary)' }}>
+              <Star size={16} />+{popupXP} XP{streak >= 3 && ' 🔥 2x!'}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* HUD */}
+        <div className="flex items-center justify-between mb-4">
+          <Link href="/quiz">
+            <button className="flex items-center gap-1.5 text-sm transition-colors" style={{ color: 'var(--color-text-muted)' }}
+              onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
+              onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-muted)'}>
+              <ArrowLeft size={15} /> Exit
+            </button>
+          </Link>
+          <div className="flex items-center gap-2 px-3 py-2" style={{ background: timerDanger ? 'rgba(239,68,68,0.1)' : 'var(--color-surface)', borderRadius: 'var(--radius-md)', border: `1.5px solid ${timerDanger ? 'rgba(239,68,68,0.3)' : 'var(--color-border)'}` }}>
+            <Clock size={14} style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-muted)' }} />
+            <span className="text-sm font-bold font-mono" style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-primary)' }}>{formatTime(timeLeft)}</span>
+          </div>
+          <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{currentQNum}/{totalQsCount}</span>
+        </div>
+
+        {/* Progress */}
+        <div className="mb-5">
+          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-secondary)' }}>
+            <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }}
+              animate={{ width: `${(currentQNum / totalQsCount) * 100}%` }} />
+          </div>
+        </div>
+
+        {/* Streak */}
+        {streak >= 2 && (
+          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex justify-center mb-4">
+            <div className="flex items-center gap-1.5 px-3 py-1.5" style={{ background: 'rgba(245,158,11,0.1)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(245,158,11,0.25)' }}>
+              <Zap size={14} style={{ color: '#B45309' }} />
+              <span className="text-sm font-semibold" style={{ color: '#B45309' }}>{streak} Streak{streak >= 3 ? ' · 2× XP!' : ''}</span>
+            </div>
           </motion.div>
         )}
-      </AnimatePresence>
 
-      {/* HUD */}
-      <div className="flex items-center justify-between mb-4">
-        <Link href="/quiz">
-          <button className="flex items-center gap-1.5 text-sm transition-colors" style={{ color: 'var(--color-text-muted)' }}
-            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
-            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-muted)'}>
-            <ArrowLeft size={15} /> Exit
-          </button>
-        </Link>
-        <div className="flex items-center gap-2 px-3 py-2" style={{ background: timerDanger ? 'rgba(239,68,68,0.1)' : 'var(--color-surface)', borderRadius: 'var(--radius-md)', border: `1.5px solid ${timerDanger ? 'rgba(239,68,68,0.3)' : 'var(--color-border)'}` }}>
-          <Clock size={14} style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-muted)' }} />
-          <span className="text-sm font-bold font-mono" style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-primary)' }}>{formatTime(timeLeft)}</span>
-        </div>
-        <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{currentQNum}/{totalQsCount}</span>
-      </div>
-
-      {/* Progress */}
-      <div className="mb-5">
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-secondary)' }}>
-          <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }}
-            animate={{ width: `${(currentQNum / totalQsCount) * 100}%` }} />
-        </div>
-      </div>
-
-      {/* Streak */}
-      {streak >= 2 && (
-        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex justify-center mb-4">
-          <div className="flex items-center gap-1.5 px-3 py-1.5" style={{ background: 'rgba(245,158,11,0.1)', borderRadius: 'var(--radius-full)', border: '1px solid rgba(245,158,11,0.25)' }}>
-            <Zap size={14} style={{ color: '#B45309' }} />
-            <span className="text-sm font-semibold" style={{ color: '#B45309' }}>{streak} Streak{streak >= 3 ? ' · 2× XP!' : ''}</span>
-          </div>
-        </motion.div>
-      )}
-
-      {/* Question card */}
-      <AnimatePresence mode="wait">
-        <motion.div key={currentQ} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.2 }}>
-          <div className="p-6 mb-4" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-semibold px-2.5 py-1 capitalize" style={{
-                background: q.difficulty === 'easy' ? 'rgba(34,197,94,0.08)' : q.difficulty === 'medium' ? 'rgba(245,158,11,0.08)' : 'rgba(239,68,68,0.08)',
-                color: q.difficulty === 'easy' ? 'var(--color-success)' : q.difficulty === 'medium' ? '#B45309' : 'var(--color-danger)',
-                borderRadius: 'var(--radius-full)',
-              }}>{q.difficulty}</span>
-              <span className="text-xs capitalize" style={{ color: 'var(--color-text-muted)' }}>{q.category}</span>
+        {/* Question card */}
+        <AnimatePresence mode="wait">
+          <motion.div key={currentQ} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.2 }}>
+            <div className="p-6 mb-4" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-xs font-semibold px-2.5 py-1 capitalize" style={{
+                  background: q.difficulty === 'easy' ? 'rgba(34,197,94,0.08)' : q.difficulty === 'medium' ? 'rgba(245,158,11,0.08)' : 'rgba(239,68,68,0.08)',
+                  color: q.difficulty === 'easy' ? 'var(--color-success)' : q.difficulty === 'medium' ? '#B45309' : 'var(--color-danger)',
+                  borderRadius: 'var(--radius-full)',
+                }}>{q.difficulty}</span>
+                <span className="text-xs capitalize" style={{ color: 'var(--color-text-muted)' }}>{q.category}</span>
+              </div>
+              <h2 className="text-base font-semibold leading-relaxed mb-5" style={{ color: 'var(--color-text-primary)' }}>{q.text}</h2>
+              <div className="space-y-2.5">
+                {q.options.map((opt, oi) => {
+                  const isSelected = selected === oi;
+                  const isCorrect = oi === q.correct_answer;
+                  let bg = 'var(--color-surface-secondary)', border = 'var(--color-border)', color = 'var(--color-text-primary)', labelBg = 'var(--color-border)';
+                  if (isSelected && !answered) { bg = 'var(--color-primary-subtle)'; border = 'var(--color-primary)'; color = 'var(--color-primary)'; labelBg = 'var(--color-primary)'; }
+                  if (answered && isCorrect) { bg = 'rgba(34,197,94,0.08)'; border = 'var(--color-success)'; color = 'var(--color-success)'; labelBg = 'var(--color-success)'; }
+                  if (answered && isSelected && !isCorrect) { bg = 'rgba(239,68,68,0.08)'; border = 'var(--color-danger)'; color = 'var(--color-danger)'; labelBg = 'var(--color-danger)'; }
+                  return (
+                    <button key={oi} onClick={() => handleAnswer(oi)} disabled={answered}
+                      className="w-full text-left p-3.5 flex items-center gap-3 transition-all duration-150"
+                      style={{ background: bg, borderRadius: 'var(--radius-lg)', border: `1.5px solid ${border}`, color }}>
+                      <span className="w-6 h-6 flex-shrink-0 flex items-center justify-center text-xs font-bold text-white" style={{ background: (isSelected && !answered) || (answered && (isCorrect || (isSelected && !isCorrect))) ? labelBg : 'var(--color-border)', borderRadius: 'var(--radius-full)' }}>
+                        {String.fromCharCode(65 + oi)}
+                      </span>
+                      <span className="flex-1 text-sm font-medium">{opt}</span>
+                      {answered && isCorrect && <CheckCircle2 size={15} style={{ color: 'var(--color-success)', flexShrink: 0 }} />}
+                      {answered && isSelected && !isCorrect && <XCircle size={15} style={{ color: 'var(--color-danger)', flexShrink: 0 }} />}
+                    </button>
+                  );
+                })}
+              </div>
+              {answered && q.explanation && (
+                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-4 p-4"
+                  style={{ background: 'rgba(245,158,11,0.08)', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(245,158,11,0.2)' }}>
+                  <p className="text-sm leading-relaxed" style={{ color: '#B45309' }}>💡 <strong>Explanation:</strong> {q.explanation}</p>
+                </motion.div>
+              )}
             </div>
-            <h2 className="text-base font-semibold leading-relaxed mb-5" style={{ color: 'var(--color-text-primary)' }}>{q.text}</h2>
-            <div className="space-y-2.5">
-              {q.options.map((opt, oi) => {
-                const isSelected = selected === oi;
-                const isCorrect = oi === q.correct_answer;
-                let bg = 'var(--color-surface-secondary)', border = 'var(--color-border)', color = 'var(--color-text-primary)', labelBg = 'var(--color-border)';
-                if (isSelected && !answered) { bg = 'var(--color-primary-subtle)'; border = 'var(--color-primary)'; color = 'var(--color-primary)'; labelBg = 'var(--color-primary)'; }
-                if (answered && isCorrect) { bg = 'rgba(34,197,94,0.08)'; border = 'var(--color-success)'; color = 'var(--color-success)'; labelBg = 'var(--color-success)'; }
-                if (answered && isSelected && !isCorrect) { bg = 'rgba(239,68,68,0.08)'; border = 'var(--color-danger)'; color = 'var(--color-danger)'; labelBg = 'var(--color-danger)'; }
-                return (
-                  <button key={oi} onClick={() => handleAnswer(oi)} disabled={answered}
-                    className="w-full text-left p-3.5 flex items-center gap-3 transition-all duration-150"
-                    style={{ background: bg, borderRadius: 'var(--radius-lg)', border: `1.5px solid ${border}`, color }}>
-                    <span className="w-6 h-6 flex-shrink-0 flex items-center justify-center text-xs font-bold text-white" style={{ background: (isSelected && !answered) || (answered && (isCorrect || (isSelected && !isCorrect))) ? labelBg : 'var(--color-border)', borderRadius: 'var(--radius-full)' }}>
-                      {String.fromCharCode(65 + oi)}
-                    </span>
-                    <span className="flex-1 text-sm font-medium">{opt}</span>
-                    {answered && isCorrect && <CheckCircle2 size={15} style={{ color: 'var(--color-success)', flexShrink: 0 }} />}
-                    {answered && isSelected && !isCorrect && <XCircle size={15} style={{ color: 'var(--color-danger)', flexShrink: 0 }} />}
-                  </button>
-                );
-              })}
-            </div>
-            {answered && q.explanation && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-4 p-4"
-                style={{ background: 'rgba(245,158,11,0.08)', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(245,158,11,0.2)' }}>
-                <p className="text-sm leading-relaxed" style={{ color: '#B45309' }}>💡 <strong>Explanation:</strong> {q.explanation}</p>
-              </motion.div>
+            {answered && (
+              <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} onClick={() => nextQuestion()} disabled={submitting}
+                className="btn-primary w-full py-3.5 justify-center gap-2">
+                {submitting ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> :
+                  (isAdaptive ? questionsAnsweredCount < Math.min(10, questions.length) : currentQ < questions.length - 1) ? 'Next Question →' : 'See Results 🏆'}
+              </motion.button>
             )}
-          </div>
-          {answered && (
-            <motion.button initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} onClick={() => nextQuestion()} disabled={submitting}
-              className="btn-primary w-full py-3.5 justify-center gap-2">
-              {submitting ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> :
-                (isAdaptive ? questionsAnsweredCount < Math.min(10, questions.length) : currentQ < questions.length - 1) ? 'Next Question →' : 'See Results 🏆'}
-            </motion.button>
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </ProctoringGuard>
   );
 }
