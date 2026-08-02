@@ -35,7 +35,7 @@ export function ProctoringGuard({
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isDisqualified, setIsDisqualified] = useState<boolean>(false);
 
-  const lastViolationTimeRef = useRef<number>(0);
+  const lastViolationTimesRef = useRef<Record<string, number>>({});
   const isActiveRef = useRef(isActive);
   const isDisqualifiedRef = useRef(isDisqualified);
   const onWarningRef = useRef(onWarning);
@@ -61,15 +61,21 @@ export function ProctoringGuard({
     }
   };
 
-  // Helper to record a violation safely with debounce
+  // Helper to record a violation safely with debounce per category
   const registerViolation = useCallback(
     (reason: string) => {
       if (!isActiveRef.current || isDisqualifiedRef.current) return;
 
       const now = Date.now();
-      // Debounce violations within 1 second
-      if (now - lastViolationTimeRef.current < 1000) return;
-      lastViolationTimeRef.current = now;
+      // Categorize reasons to avoid dropping tab switches during fullscreen exits
+      const category = (reason.includes('Tab') || reason.includes('Focus') || reason.includes('Minimized')) 
+        ? 'tab_switch' 
+        : reason;
+
+      const lastTime = lastViolationTimesRef.current[category] || 0;
+      // Debounce violations of the same category within 1.2 seconds
+      if (now - lastTime < 1200) return;
+      lastViolationTimesRef.current[category] = now;
 
       setWarningCount(prev => {
         const nextCount = prev + 1;
@@ -125,7 +131,12 @@ export function ProctoringGuard({
     const handleFullscreenChange = () => {
       const currentlyInFs = checkFs();
       if (!currentlyInFs && isActiveRef.current && !isDisqualifiedRef.current) {
-        registerViolation('Exited Fullscreen Mode');
+        // If tab is hidden or window lost focus when exiting fullscreen, attribute it to tab switch / focus loss
+        if (document.hidden || document.visibilityState === 'hidden' || !document.hasFocus()) {
+          registerViolation('Tab Switch / Window Focus Lost');
+        } else {
+          registerViolation('Exited Fullscreen Mode');
+        }
       } else if (currentlyInFs) {
         setActiveModalReason(null);
       }
@@ -144,26 +155,22 @@ export function ProctoringGuard({
     };
   }, [isActive, registerViolation]);
 
-  // 2. Tab Switching & Window Focus Detection
+  // 2. Tab Switching & Window Focus Loss Detection
   useEffect(() => {
     if (!isActive) return;
 
-    const handleVisibilityChange = () => {
-      if (document.hidden || document.visibilityState === 'hidden') {
-        registerViolation('Tab Switch / Browser Minimized');
+    const handleTabSwitchOrBlur = () => {
+      if (document.hidden || document.visibilityState === 'hidden' || !document.hasFocus()) {
+        registerViolation('Tab Switch / Window Focus Lost');
       }
     };
 
-    const handleWindowBlur = () => {
-      registerViolation('Window Focus Lost (App or Tab switched)');
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange, true);
-    window.addEventListener('blur', handleWindowBlur, true);
+    document.addEventListener('visibilitychange', handleTabSwitchOrBlur);
+    window.addEventListener('blur', handleTabSwitchOrBlur);
 
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange, true);
-      window.removeEventListener('blur', handleWindowBlur, true);
+      document.removeEventListener('visibilitychange', handleTabSwitchOrBlur);
+      window.removeEventListener('blur', handleTabSwitchOrBlur);
     };
   }, [isActive, registerViolation]);
 
