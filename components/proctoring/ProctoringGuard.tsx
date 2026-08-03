@@ -159,18 +159,56 @@ export function ProctoringGuard({
   useEffect(() => {
     if (!isActive) return;
 
-    const handleTabSwitchOrBlur = () => {
-      if (document.hidden || document.visibilityState === 'hidden' || !document.hasFocus()) {
+    // Track intentional in-page mouse clicks so we can suppress the blur
+    // that browsers fire when focus moves from window to a child element.
+    const clickedInsideRef = { current: false };
+    let blurTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    const handleMouseDown = () => {
+      clickedInsideRef.current = true;
+      // Reset after a short tick so the blur handler can read it
+      setTimeout(() => { clickedInsideRef.current = false; }, 0);
+    };
+
+    // visibilitychange is the reliable signal for actual tab switches.
+    const handleVisibilityChange = () => {
+      if (document.hidden || document.visibilityState === 'hidden') {
         registerViolation('Tab Switch / Window Focus Lost');
       }
     };
 
-    document.addEventListener('visibilitychange', handleTabSwitchOrBlur);
-    window.addEventListener('blur', handleTabSwitchOrBlur);
+    // window.blur fires for BOTH tab switches AND in-page element focus.
+    // We use a 300 ms delay: if focus came back (via window.focus) we cancel.
+    // We also skip it entirely when a mousedown inside the page just happened.
+    const handleWindowBlur = () => {
+      if (clickedInsideRef.current) return; // ignore in-page click blur
+      if (blurTimeoutId) clearTimeout(blurTimeoutId);
+      blurTimeoutId = setTimeout(() => {
+        // Re-check: if document is still blurred after the delay, it's real
+        if (!document.hasFocus() && !document.hidden) {
+          registerViolation('Tab Switch / Window Focus Lost');
+        }
+      }, 300);
+    };
+
+    const handleWindowFocus = () => {
+      if (blurTimeoutId) {
+        clearTimeout(blurTimeoutId);
+        blurTimeoutId = null;
+      }
+    };
+
+    document.addEventListener('mousedown', handleMouseDown, true);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('focus', handleWindowFocus);
 
     return () => {
-      document.removeEventListener('visibilitychange', handleTabSwitchOrBlur);
-      window.removeEventListener('blur', handleTabSwitchOrBlur);
+      if (blurTimeoutId) clearTimeout(blurTimeoutId);
+      document.removeEventListener('mousedown', handleMouseDown, true);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('focus', handleWindowFocus);
     };
   }, [isActive, registerViolation]);
 
