@@ -303,13 +303,23 @@ export default function QuizPlayPage() {
 
         {/* HUD */}
         <div className="flex items-center justify-between mb-4">
-          <Link href="/quiz">
-            <button className="flex items-center gap-1.5 text-sm transition-colors" style={{ color: 'var(--color-text-muted)' }}
-              onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
-              onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-muted)'}>
-              <ArrowLeft size={15} /> Exit
-            </button>
-          </Link>
+          <button
+            onClick={() => {
+              if (started && !done) {
+                if (window.confirm('Exiting now will submit your current test attempt. Are you sure you want to exit?')) {
+                  nextQuestion(true);
+                }
+              } else {
+                router.push('/quiz');
+              }
+            }}
+            className="flex items-center gap-1.5 text-sm transition-colors cursor-pointer"
+            style={{ color: 'var(--color-text-muted)' }}
+            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
+            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-muted)'}
+          >
+            <ArrowLeft size={15} /> Exit Test
+          </button>
           <div className="flex items-center gap-2 px-3 py-2" style={{ background: timerDanger ? 'rgba(239,68,68,0.1)' : 'var(--color-surface)', borderRadius: 'var(--radius-md)', border: `1.5px solid ${timerDanger ? 'rgba(239,68,68,0.3)' : 'var(--color-border)'}` }}>
             <Clock size={14} style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-muted)' }} />
             <span className="text-sm font-bold font-mono" style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-primary)' }}>{formatTime(timeLeft)}</span>
