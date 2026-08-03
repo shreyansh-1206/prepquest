@@ -212,12 +212,18 @@ export function UserProvider({ children }: { children: ReactNode }) {
   }, [profile?.id, user?.id, profile?.daily_minutes_spent, profile?.daily_goal, profile?.streak, profile?.onboarding_complete, profile?.longest_streak, supabase]);
 
   const signIn = async (email: string, password: string) => {
+    if (!email.toLowerCase().trim().endsWith('@kiet.edu')) {
+      return { error: 'Access restricted: Only @kiet.edu email addresses are allowed.' };
+    }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { error: error.message };
     return { error: null };
   };
 
   const signUp = async (email: string, password: string, fullName: string) => {
+    if (!email.toLowerCase().trim().endsWith('@kiet.edu')) {
+      return { error: 'Access restricted: Only @kiet.edu email addresses are allowed.' };
+    }
     const { error } = await supabase.auth.signUp({
       email,
       password,
@@ -232,6 +238,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       provider,
       options: {
         redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: provider === 'google' ? { hd: 'kiet.edu' } : undefined,
       },
     });
     if (error) return { error: error.message };

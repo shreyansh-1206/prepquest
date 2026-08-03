@@ -56,6 +56,12 @@ export async function middleware(request: NextRequest) {
     return response;
   };
 
+  // Domain restriction check for authenticated users
+  if (user && user.email && !user.email.toLowerCase().trim().endsWith('@kiet.edu')) {
+    await supabase.auth.signOut();
+    return redirectTo('/login?error=restricted_domain');
+  }
+
   // If user is not logged in and trying to access protected routes
   const isProtectedRoute = [...PROTECTED_ROUTES, ...ADMIN_ROUTES, ...SUPER_ADMIN_ROUTES]
     .some(route => pathname.startsWith(route));

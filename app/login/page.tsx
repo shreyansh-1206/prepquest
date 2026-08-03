@@ -24,6 +24,12 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('error') === 'restricted_domain') {
+        setError('Access denied: Only official @kiet.edu email accounts are permitted to log in.');
+      }
+    }
     if (isAuthenticated && !isLoading) handleInitialRedirect();
   }, [isAuthenticated, isLoading]);
 
@@ -52,6 +58,10 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) { setError('Please fill in all fields.'); return; }
+    if (!email.toLowerCase().trim().endsWith('@kiet.edu')) {
+      setError('Access restricted: Only @kiet.edu email addresses are allowed.');
+      return;
+    }
     setLoading(true);
     setError(null);
     const { error: loginError } = await signIn(email, password);
@@ -137,9 +147,20 @@ export default function LoginPage() {
           <h1 className="text-xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
             Welcome back 👋
           </h1>
-          <p className="text-sm mb-8" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
             Sign in to continue your preparation
           </p>
+
+          <div
+            className="flex items-center gap-2 p-2.5 mb-6 text-xs font-semibold rounded-lg"
+            style={{
+              background: 'rgba(109, 93, 252, 0.08)',
+              border: '1px solid rgba(109, 93, 252, 0.2)',
+              color: 'var(--color-primary)',
+            }}
+          >
+            <span>🎓 Restricted Access: Only official <strong>@kiet.edu</strong> emails allowed.</span>
+          </div>
 
           {/* Error */}
           {error && (
@@ -168,7 +189,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="you@email.com"
+                  placeholder="student@kiet.edu"
                   className="clay-input pl-10"
                 />
               </div>
