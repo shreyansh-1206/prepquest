@@ -4,35 +4,46 @@ import { NextResponse } from 'next/server';
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  // if "next" is in search params, use it as the redirection URL
   const next = searchParams.get('next') ?? '/dashboard';
+
+  // On Vercel, `origin` from the request can be an internal deployment URL
+  // (e.g. https://<deployment-id>.vercel.app) instead of the public domain.
+  // NEXT_PUBLIC_SITE_URL is the canonical public URL set in Vercel env vars.
+  // Fall back to `origin` for local development.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || origin;
 
   if (code) {
     const supabase = await createClient();
     const { error, data: { user } } = await supabase.auth.exchangeCodeForSession(code);
+
     if (!error && user) {
-      // Check if profile exists, if not, create it
-      const { data: profile } = await supabase.from('profiles').select('role, onboarding_complete').eq('id', user.id).single();
-      
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, onboarding_complete')
+        .eq('id', user.id)
+        .single();
+
       if (!profile) {
         await supabase.from('profiles').insert({
           id: user.id,
           email: user.email,
           role: 'student',
-          onboarding_complete: false
+          onboarding_complete: false,
         });
-        return NextResponse.redirect(`${origin}/onboarding`);
+        return NextResponse.redirect(`${siteUrl}/onboarding`);
       }
 
-      const isServiceActionRedirect = next === '/onboarding' || !profile.onboarding_complete;
-      if (isServiceActionRedirect) {
-        return NextResponse.redirect(`${origin}/onboarding`);
-      } else {
-        return NextResponse.redirect(`${origin}${next}`);
+      const shouldOnboard = next === '/onboarding' || !profile.onboarding_complete;
+      if (shouldOnboard) {
+        return NextResponse.redirect(`${siteUrl}/onboarding`);
       }
+
+      // Role-based default redirect
+      if (profile.role === 'super_admin') return NextResponse.redirect(`${siteUrl}/super-admin`);
+      if (profile.role === 'admin') return NextResponse.redirect(`${siteUrl}/admin`);
+      return NextResponse.redirect(`${siteUrl}${next}`);
     }
   }
 
-  // return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+  return NextResponse.redirect(`${siteUrl}/auth/auth-code-error`);
 }
