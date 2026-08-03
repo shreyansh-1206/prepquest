@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { Plus, Edit, Trash2, Search, Users, Zap, Loader2 } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Users, Zap, Loader2, BarChart3 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/cn';
@@ -141,6 +141,15 @@ export default function QuizManagerPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
+                      <button 
+                        onClick={() => router.push(`/admin/quizzes/${quiz.id}/analytics`)}
+                        className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-primary)' }}
+                        title="View Results & Download Excel"
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--color-primary-subtle)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                      >
+                        <BarChart3 size={14} />
+                      </button>
                       <button 
                         onClick={() => router.push(`/admin/test-builder?id=${quiz.id}`)}
                         className="p-2 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)' }}

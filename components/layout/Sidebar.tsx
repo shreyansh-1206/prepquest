@@ -4,8 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, BookOpen, Zap, ShoppingBag, User,
-  Flame, Coins, Star, Users, Bot, Trophy, TrendingUp,
+  LayoutDashboard, BookOpen, Zap, User,
+  Flame, Coins, Star, Bot, History, Trophy, TrendingUp,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
@@ -15,22 +15,17 @@ const navSections = [
   {
     label: 'Learn',
     items: [
-      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { label: 'Practice', href: '/practice', icon: BookOpen },
-      { label: 'Quiz Arena', href: '/quiz', icon: Zap, badge: 'Live' },
-    ]
-  },
-  {
-    label: 'Tools',
-    items: [
-      { label: 'AI Coach', href: '/ai-coach', icon: Bot },
+      { label: 'Dashboard',   href: '/dashboard',          icon: LayoutDashboard },
+      { label: 'Quiz Arena',  href: '/quiz',               icon: Zap, badge: 'Live' },
+      { label: 'My History',  href: '/dashboard/history',  icon: History },
+      { label: 'Practice',    href: '/practice',           icon: BookOpen },
     ]
   },
   {
     label: 'Account',
     items: [
-      { label: 'Store', href: '/store', icon: ShoppingBag },
-      { label: 'Profile', href: '/profile', icon: User },
+      { label: 'AI Coach', href: '/ai-coach', icon: Bot },
+      { label: 'Profile',  href: '/profile',  icon: User },
     ]
   }
 ];
