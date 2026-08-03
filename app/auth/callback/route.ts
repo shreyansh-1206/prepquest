@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request) {
@@ -6,10 +6,6 @@ export async function GET(request: Request) {
   const code = searchParams.get('code');
   const next = searchParams.get('next') ?? '/dashboard';
 
-  // On Vercel, `origin` from the request can be an internal deployment URL
-  // (e.g. https://<deployment-id>.vercel.app) instead of the public domain.
-  // NEXT_PUBLIC_SITE_URL is the canonical public URL set in Vercel env vars.
-  // Fall back to `origin` for local development.
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || origin;
 
   if (code) {
@@ -17,6 +13,17 @@ export async function GET(request: Request) {
     const { error, data: { user } } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error && user) {
+      if (!user.email || !user.email.toLowerCase().trim().endsWith('@kiet.edu')) {
+        try {
+          const serviceSupabase = await createServiceClient();
+          await serviceSupabase.auth.admin.deleteUser(user.id);
+        } catch (e) {
+          console.error('Error deleting unauthorized domain user:', e);
+        }
+        await supabase.auth.signOut();
+        return NextResponse.redirect(`${siteUrl}/login?error=restricted_domain`);
+      }
+
       const { data: profile } = await supabase
         .from('profiles')
         .select('role, onboarding_complete')

@@ -47,6 +47,10 @@ create table if not exists public.profiles (
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
+  if new.email is null or lower(new.email) not like '%@kiet.edu' then
+    raise exception 'Access restricted: Only @kiet.edu emails are allowed.';
+  end if;
+
   insert into public.profiles (id, email, full_name, avatar_url)
   values (
     new.id, 
