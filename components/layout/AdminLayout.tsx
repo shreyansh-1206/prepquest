@@ -5,30 +5,36 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, FileText, HelpCircle, Trophy, BarChart3, Users,
-  Settings, Shield, Bell, ChevronLeft, Upload, GraduationCap,
+  Settings, Shield, Bell, ChevronLeft, Upload, GraduationCap, Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useUser } from '@/lib/context/UserContext';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
-  role: 'admin' | 'super_admin';
+  role?: 'admin' | 'super_admin';
 }
 
 const adminNav = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard },
-  { label: 'Classes', href: '/admin/classes', icon: GraduationCap },
-  { label: 'Users', href: '/admin/users', icon: Users },
-  { label: 'Content', href: '/admin/content', icon: FileText },
+  { label: 'AI Upload', href: '/admin/upload', icon: Upload },
+  { label: 'Quizzes', href: '/admin/quizzes', icon: Zap },
   { label: 'Questions', href: '/admin/questions', icon: HelpCircle },
+  { label: 'Classes', href: '/admin/classes', icon: GraduationCap },
+  { label: 'Users & Performance', href: '/admin/users', icon: Users },
+  { label: 'Content', href: '/admin/content', icon: FileText },
   { label: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { label: 'Notifications', href: '/admin/notifications', icon: Bell },
 ];
 
 const superAdminNav = [
   { label: 'Overview', href: '/super-admin', icon: LayoutDashboard },
+  { label: 'AI Upload', href: '/admin/upload', icon: Upload },
+  { label: 'Quizzes & Tests', href: '/admin/quizzes', icon: Zap },
+  { label: 'Questions Bank', href: '/admin/questions', icon: HelpCircle },
   { label: 'Classes', href: '/admin/classes', icon: GraduationCap },
-  { label: 'Users', href: '/super-admin/users', icon: Users },
-  { label: 'Content', href: '/super-admin/content', icon: FileText },
+  { label: 'Student Performance', href: '/admin/users', icon: Users },
+  { label: 'Content Management', href: '/admin/content', icon: FileText },
   { label: 'Monetization', href: '/super-admin/monetization', icon: Trophy },
   { label: 'Analytics', href: '/super-admin/analytics', icon: BarChart3 },
   { label: 'Admin Roles', href: '/super-admin/admins', icon: Shield },
@@ -36,11 +42,13 @@ const superAdminNav = [
   { label: 'Settings', href: '/super-admin/settings', icon: Settings },
 ];
 
-export default function AdminLayout({ children, role }: AdminLayoutProps) {
+export default function AdminLayout({ children, role: propRole }: AdminLayoutProps) {
+  const { profile } = useUser();
   const pathname = usePathname();
-  const navItems = role === 'super_admin' ? superAdminNav : adminNav;
-  const roleLabel = role === 'super_admin' ? 'Super Admin' : 'Admin Panel';
-  const roleHref = role === 'super_admin' ? '/super-admin' : '/admin';
+  const effectiveRole = profile?.role === 'super_admin' ? 'super_admin' : (propRole || 'admin');
+  const navItems = effectiveRole === 'super_admin' ? superAdminNav : adminNav;
+  const roleLabel = effectiveRole === 'super_admin' ? 'Super Admin' : 'Admin Panel';
+  const roleHref = effectiveRole === 'super_admin' ? '/super-admin' : '/admin';
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--color-bg)' }}>
@@ -59,14 +67,14 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
             <div
               className="w-9 h-9 flex items-center justify-center text-white text-base"
               style={{
-                background: role === 'super_admin'
+                background: effectiveRole === 'super_admin'
                   ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
                   : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
                 borderRadius: 'var(--radius-sm)',
                 boxShadow: 'var(--shadow-primary)',
               }}
             >
-              {role === 'super_admin' ? '⚡' : '🛡️'}
+              {effectiveRole === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <div>
               <p className="text-sm font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>PrepQuest</p>
@@ -80,18 +88,18 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
           <div
             className="flex items-center gap-2 px-3 py-2"
             style={{
-              background: role === 'super_admin' ? 'rgba(245,158,11,0.08)' : 'var(--color-primary-subtle)',
+              background: effectiveRole === 'super_admin' ? 'rgba(245,158,11,0.08)' : 'var(--color-primary-subtle)',
               borderRadius: 'var(--radius-sm)',
-              border: `1px solid ${role === 'super_admin' ? 'rgba(245,158,11,0.2)' : 'rgba(109,93,252,0.15)'}`,
+              border: `1px solid ${effectiveRole === 'super_admin' ? 'rgba(245,158,11,0.2)' : 'rgba(109,93,252,0.15)'}`,
             }}
           >
             <div
               className="w-2 h-2 rounded-full"
-              style={{ background: role === 'super_admin' ? '#F59E0B' : 'var(--color-primary)' }}
+              style={{ background: effectiveRole === 'super_admin' ? '#F59E0B' : 'var(--color-primary)' }}
             />
             <span
               className="text-xs font-semibold"
-              style={{ color: role === 'super_admin' ? '#B45309' : 'var(--color-primary)' }}
+              style={{ color: effectiveRole === 'super_admin' ? '#B45309' : 'var(--color-primary)' }}
             >
               {roleLabel} Access
             </span>
@@ -169,13 +177,13 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
             <div
               className="w-8 h-8 flex items-center justify-center text-sm"
               style={{
-                background: role === 'super_admin'
+                background: effectiveRole === 'super_admin'
                   ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
                   : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
                 borderRadius: 'var(--radius-sm)',
               }}
             >
-              {role === 'super_admin' ? '⚡' : '🛡️'}
+              {effectiveRole === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <span className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)' }}>{roleLabel}</span>
           </div>
@@ -190,7 +198,7 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
 
           {/* Right actions */}
           <div className="flex items-center gap-3">
-            <Link href={role === 'super_admin' ? '/super-admin/notifications' : '/admin/notifications'}>
+            <Link href={effectiveRole === 'super_admin' ? '/super-admin/notifications' : '/admin/notifications'}>
               <button
                 className="relative w-9 h-9 flex items-center justify-center transition-all hover:scale-105"
                 style={{
@@ -215,13 +223,13 @@ export default function AdminLayout({ children, role }: AdminLayoutProps) {
             <div
               className="w-9 h-9 flex items-center justify-center text-sm"
               style={{
-                background: role === 'super_admin'
+                background: effectiveRole === 'super_admin'
                   ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
                   : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
                 borderRadius: 'var(--radius-full)',
               }}
             >
-              {role === 'super_admin' ? '👑' : '🛡️'}
+              {effectiveRole === 'super_admin' ? '👑' : '🛡️'}
             </div>
           </div>
         </header>
