@@ -3,14 +3,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BookOpen, Zap, ShoppingBag, User } from 'lucide-react';
+import { LayoutDashboard, BookOpen, Zap, History, User } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const navItems = [
   { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Practice', href: '/practice', icon: BookOpen },
   { label: 'Quiz', href: '/quiz', icon: Zap },
-  { label: 'Store', href: '/store', icon: ShoppingBag },
+  { label: 'History', href: '/dashboard/history', icon: History },
   { label: 'Profile', href: '/profile', icon: User },
 ];
 

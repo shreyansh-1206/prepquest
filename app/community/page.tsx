@@ -22,10 +22,15 @@ export default function CommunityPage() {
   const [newPostContent, setNewPostContent] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [userLikes, setUserLikes] = useState<Set<string>>(new Set());
+  const [memberCount, setMemberCount] = useState<number | null>(null);
   const { user } = useUser();
   const supabase = createClient();
 
   useEffect(() => { fetchPosts(); }, [activeChannel]);
+  useEffect(() => {
+    supabase.from('profiles').select('*', { count: 'exact', head: true })
+      .then(({ count }) => setMemberCount(count ?? 0));
+  }, []);
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -86,7 +91,8 @@ export default function CommunityPage() {
           </div>
           <div className="mt-5 pt-4" style={{ borderTop: '1px solid var(--color-border)' }}>
             <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              <Users size={12} /> 12,211 members
+              <Users size={12} />
+              {memberCount !== null ? `${memberCount} members` : '—'}
             </div>
           </div>
         </motion.div>

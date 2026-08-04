@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard, BookOpen, Zap, User,
-  Flame, Coins, Star, Bot, History, Trophy, TrendingUp,
+  Flame, Coins, Star, Bot, History,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
@@ -193,24 +193,25 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Bottom — Rank Card */}
+      {/* Bottom — XP Summary */}
       <div className="p-4 mt-auto" style={{ borderTop: '1px solid var(--color-border)' }}>
         <div className="flex items-center gap-3 p-3" style={{
           background: 'var(--color-surface-secondary)',
           borderRadius: 'var(--radius-lg)',
         }}>
           <div className="w-8 h-8 flex items-center justify-center flex-shrink-0" style={{
-            background: 'linear-gradient(135deg, #F59E0B, #FCD34D)',
+            background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
             borderRadius: 'var(--radius-sm)',
           }}>
-            <Trophy size={15} className="text-white" />
+            <Star size={15} className="text-white" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>Bronze League</p>
-            <div className="flex items-center gap-1 mt-1">
-              <TrendingUp size={11} style={{ color: 'var(--color-success)' }} />
-              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Rising fast</span>
-            </div>
+            <p className="text-xs font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
+              {levelTitle}
+            </p>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+              {(profile?.xp ?? 0).toLocaleString()} XP · Level {level}
+            </p>
           </div>
         </div>
       </div>

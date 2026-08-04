@@ -3,60 +3,69 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Search, BookOpen, FileText, ChevronRight, Loader2, Zap } from 'lucide-react';
+import { Search, Zap, Clock, Users, ChevronRight, Loader2, BookOpen } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
-const categories = ['All', 'Reading Comprehension', 'Sentence Correction', 'Vocabulary', 'Grammar'];
+const categories = ['All', 'Reading Comprehension', 'Sentence Correction', 'Vocabulary', 'Grammar', 'Mixed'];
 
-const companyColors: Record<string, string> = {
-  tcs: '#6D5DFC', amazon: '#F59E0B', google: '#22C55E', infosys: '#3B82F6', wipro: '#EC4899',
-};
-const companyEmoji: Record<string, string> = {
-  tcs: '🔷', amazon: '📦', google: '🌐', infosys: '💙', wipro: '🌿',
+const difficultyColor: Record<string, string> = {
+  easy:   '#22C55E',
+  medium: '#F59E0B',
+  hard:   '#EF4444',
 };
 
-interface CompanyGroup {
-  name: string;
-  count: number;
-  categories: string[];
+interface Quiz {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  difficulty: string;
+  company: string;
+  duration: number;
+  passing_score: number;
+  question_count: number;
+  attempt_count: number;
 }
 
 export default function QuizPage() {
   const supabase = createClient();
+  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
-  const [companies, setCompanies] = useState<CompanyGroup[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
-      const { data } = await supabase.from('quizzes').select('company, category').eq('status', 'active');
+      const { data } = await supabase
+        .from('quizzes')
+        .select('id, title, description, category, difficulty, company, duration, passing_score, quiz_questions(count), quiz_attempts(count)')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false });
 
       if (data) {
-        const groups: Record<string, CompanyGroup> = {};
-        data.forEach(q => {
-          const comp = q.company || 'General';
-          if (!groups[comp]) groups[comp] = { name: comp, count: 0, categories: [] };
-          groups[comp].count += 1;
-          if (q.category && !groups[comp].categories.includes(q.category)) {
-            groups[comp].categories.push(q.category);
-          }
-        });
-        setCompanies(Object.values(groups).sort((a, b) => b.count - a.count));
+        setQuizzes(data.map((q: any) => ({
+          ...q,
+          question_count: q.quiz_questions?.[0]?.count ?? 0,
+          attempt_count: q.quiz_attempts?.[0]?.count ?? 0,
+        })));
       }
       setLoading(false);
     }
     load();
   }, []);
 
-  const filtered = companies.filter(c =>
-    c.name.toLowerCase().includes(search.toLowerCase()) &&
-    (activeCategory === 'All' || c.categories.includes(activeCategory.toLowerCase()))
-  );
+  const filtered = quizzes.filter(q => {
+    const matchSearch = q.title.toLowerCase().includes(search.toLowerCase())
+      || q.company?.toLowerCase().includes(search.toLowerCase())
+      || q.category?.toLowerCase().includes(search.toLowerCase());
+    const matchCat = activeCategory === 'All'
+      || q.category?.toLowerCase() === activeCategory.toLowerCase();
+    return matchSearch && matchCat;
+  });
 
   return (
     <div className="max-w-6xl mx-auto">
-      {/* Page Header */}
+      {/* Header */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
         <div className="flex items-center gap-3 mb-2">
           <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
@@ -76,12 +85,12 @@ export default function QuizPage() {
           </span>
         </div>
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          Take timed mock tests and compete with other students
+          Take timed mock tests and track your scores
         </p>
       </motion.div>
 
       {/* Search */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mb-4">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mb-4">
         <div
           className="flex items-center gap-2.5 px-4 py-3 w-full max-w-md"
           style={{
@@ -94,7 +103,7 @@ export default function QuizPage() {
           <Search size={15} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
           <input
             type="text"
-            placeholder="Search companies..."
+            placeholder="Search quizzes..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="bg-transparent text-sm outline-none flex-1"
@@ -113,7 +122,7 @@ export default function QuizPage() {
 
       {/* Category Tabs */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
+        initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
         className="flex gap-2 mb-6 overflow-x-auto pb-1 scrollbar-hide"
@@ -128,7 +137,6 @@ export default function QuizPage() {
               background: activeCategory === cat ? 'var(--color-primary)' : 'var(--color-surface)',
               color: activeCategory === cat ? 'white' : 'var(--color-text-secondary)',
               border: `1px solid ${activeCategory === cat ? 'transparent' : 'var(--color-border)'}`,
-              boxShadow: activeCategory === cat ? 'var(--shadow-primary)' : 'none',
               fontWeight: activeCategory === cat ? 600 : 400,
             }}
           >
@@ -137,26 +145,25 @@ export default function QuizPage() {
         ))}
       </motion.div>
 
-      {/* Company Cards */}
+      {/* Quiz Cards */}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(6)].map((_, i) => <div key={i} className="skeleton h-48 rounded-2xl" />)}
+          {[...Array(6)].map((_, i) => <div key={i} className="skeleton h-52 rounded-2xl" />)}
         </div>
       ) : filtered.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((company, i) => {
-            const color = companyColors[company.name.toLowerCase()] ?? 'var(--color-primary)';
-            const emoji = companyEmoji[company.name.toLowerCase()] ?? '🏢';
+          {filtered.map((quiz, i) => {
+            const diffColor = difficultyColor[quiz.difficulty] ?? '#6D5DFC';
             return (
               <motion.div
-                key={company.name}
+                key={quiz.id}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + i * 0.05, duration: 0.4 }}
+                transition={{ delay: 0.05 + i * 0.04 }}
               >
-                <Link href={`/quiz/${company.name.toLowerCase()}`}>
+                <Link href={`/quiz/play/${quiz.id}`}>
                   <div
-                    className="group p-6 h-full cursor-pointer transition-all duration-200"
+                    className="group p-6 h-full cursor-pointer transition-all duration-200 flex flex-col"
                     style={{
                       background: 'var(--color-surface)',
                       borderRadius: 'var(--radius-xl)',
@@ -166,7 +173,7 @@ export default function QuizPage() {
                     onMouseEnter={e => {
                       e.currentTarget.style.boxShadow = 'var(--shadow-3)';
                       e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.borderColor = color;
+                      e.currentTarget.style.borderColor = 'var(--color-primary)';
                     }}
                     onMouseLeave={e => {
                       e.currentTarget.style.boxShadow = 'var(--shadow-2)';
@@ -174,60 +181,70 @@ export default function QuizPage() {
                       e.currentTarget.style.borderColor = 'var(--color-border)';
                     }}
                   >
-                    <div className="flex items-start justify-between mb-5">
+                    {/* Top row */}
+                    <div className="flex items-start justify-between mb-4">
                       <div
-                        className="w-12 h-12 flex items-center justify-center text-2xl"
-                        style={{ background: `${color}15`, borderRadius: 'var(--radius-md)', border: `1px solid ${color}25` }}
+                        className="w-11 h-11 flex items-center justify-center"
+                        style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-md)' }}
                       >
-                        {emoji}
+                        <Zap size={20} style={{ color: 'var(--color-primary)' }} />
                       </div>
-                      <ChevronRight
-                        size={18}
-                        style={{ color: 'var(--color-text-muted)', marginTop: '6px' }}
-                        className="transition-transform duration-150 group-hover:translate-x-1"
-                      />
+                      <span
+                        className="text-xs font-semibold px-2.5 py-1 capitalize"
+                        style={{
+                          background: `${diffColor}12`,
+                          color: diffColor,
+                          borderRadius: 'var(--radius-full)',
+                          border: `1px solid ${diffColor}25`,
+                        }}
+                      >
+                        {quiz.difficulty}
+                      </span>
                     </div>
 
-                    <h3 className="text-base font-semibold capitalize mb-1" style={{ color: 'var(--color-text-primary)' }}>
-                      {company.name}
+                    {/* Title & desc */}
+                    <h3 className="text-sm font-semibold mb-1 flex-1" style={{ color: 'var(--color-text-primary)' }}>
+                      {quiz.title}
                     </h3>
-                    <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>
-                      {company.count} mock test{company.count !== 1 ? 's' : ''} available
-                    </p>
+                    {quiz.description && (
+                      <p className="text-xs mb-4 line-clamp-2 leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
+                        {quiz.description}
+                      </p>
+                    )}
 
-                    <div className="flex items-center gap-2 mb-4">
-                      <div
-                        className="flex items-center gap-1.5 px-2.5 py-1"
-                        style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)' }}
-                      >
-                        <Zap size={11} style={{ color: 'var(--color-text-muted)' }} />
-                        <span className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>{company.count} quizzes</span>
+                    {/* Meta pills */}
+                    <div className="flex items-center gap-2 flex-wrap mb-4">
+                      <div className="flex items-center gap-1.5 px-2 py-1" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)' }}>
+                        <Clock size={10} style={{ color: 'var(--color-text-muted)' }} />
+                        <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{quiz.duration}m</span>
                       </div>
-                      <div
-                        className="flex items-center gap-1.5 px-2.5 py-1"
-                        style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)' }}
-                      >
-                        <BookOpen size={11} style={{ color: 'var(--color-text-muted)' }} />
-                        <span className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>{company.categories.length} topics</span>
+                      <div className="flex items-center gap-1.5 px-2 py-1" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)' }}>
+                        <BookOpen size={10} style={{ color: 'var(--color-text-muted)' }} />
+                        <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{quiz.question_count} Qs</span>
                       </div>
+                      {quiz.attempt_count > 0 && (
+                        <div className="flex items-center gap-1.5 px-2 py-1" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)' }}>
+                          <Users size={10} style={{ color: 'var(--color-text-muted)' }} />
+                          <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{quiz.attempt_count} taken</span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5">
-                      {company.categories.map(cat => (
-                        <span
-                          key={cat}
-                          className="capitalize"
-                          style={{
-                            background: `${color}10`, color,
-                            borderRadius: 'var(--radius-full)',
-                            border: `1px solid ${color}20`,
-                            fontSize: '10px', fontWeight: 500,
-                            padding: '2px 8px',
-                          }}
-                        >
-                          {cat}
-                        </span>
-                      ))}
+                    {/* Category chip + arrow */}
+                    <div className="flex items-center justify-between mt-auto">
+                      <span
+                        className="text-xs font-medium px-2 py-0.5 capitalize"
+                        style={{
+                          background: 'var(--color-primary-subtle)',
+                          color: 'var(--color-primary)',
+                          borderRadius: 'var(--radius-full)',
+                          border: '1px solid rgba(109,93,252,0.15)',
+                          fontSize: '10px',
+                        }}
+                      >
+                        {quiz.category || 'General'}
+                      </span>
+                      <ChevronRight size={15} style={{ color: 'var(--color-text-muted)' }} className="transition-transform duration-150 group-hover:translate-x-1" />
                     </div>
                   </div>
                 </Link>
@@ -237,16 +254,16 @@ export default function QuizPage() {
         </div>
       ) : (
         <div
-          className="text-center py-16"
-          style={{
-            background: 'var(--color-surface)',
-            borderRadius: 'var(--radius-xl)',
-            border: '1px dashed var(--color-border)',
-          }}
+          className="text-center py-20"
+          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px dashed var(--color-border)' }}
         >
           <Zap size={32} className="mx-auto mb-4" style={{ color: 'var(--color-text-muted)' }} />
-          <p className="font-semibold mb-1" style={{ color: 'var(--color-text-secondary)' }}>No quizzes available</p>
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Admins can create quizzes via the Test Builder.</p>
+          <p className="font-semibold mb-1" style={{ color: 'var(--color-text-secondary)' }}>
+            {quizzes.length === 0 ? 'No quizzes available yet' : 'No quizzes match your search'}
+          </p>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+            {quizzes.length === 0 ? 'Your teacher will add quizzes — check back soon.' : 'Try a different search or category.'}
+          </p>
         </div>
       )}
     </div>

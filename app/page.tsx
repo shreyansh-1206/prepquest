@@ -128,7 +128,7 @@ export default function LandingPage() {
             className="text-base md:text-lg mb-10 max-w-2xl mx-auto leading-relaxed"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            Practice company-specific verbal papers, take timed mock quizzes, earn XP, and track your progress — all in one gamified platform built for campus placement success.
+            Practice verbal ability, take timed mock quizzes, join live teacher-led tests, and track your progress — all in one clean platform built for campus placement success.
           </p>
 
           {/* CTAs */}
@@ -311,7 +311,7 @@ export default function LandingPage() {
               Ready to start winning?
             </h2>
             <p className="text-white/75 mb-8 text-sm">
-              Join thousands of students preparing smarter for campus placements.
+              Built for KIET students — practice smarter, track your progress, and ace your campus placements.
             </p>
             <Link href="/signup">
               <button
