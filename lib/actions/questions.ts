@@ -17,17 +17,20 @@ export async function createQuestion(data: Partial<QuestionInsert>) {
     correct_answer: data.correct_answer ?? 0,
     explanation: data.explanation ?? '',
     difficulty: data.difficulty ?? 'medium',
-    category: data.category ? data.category.toLowerCase() : 'reading comprehension',
+    category: data.category ? data.category.toLowerCase() : 'verbal',
+    domain: data.domain ?? 'Quantitative Aptitude',
+    subject: data.subject ?? 'General',
+    topic: data.topic ?? 'General',
     company: data.company ? data.company.toLowerCase() : 'general',
-    xp_reward: data.xp_reward ?? 15,
-    coin_reward: data.coin_reward ?? 5,
-    status: data.status ?? 'draft',
+    source: data.source ?? 'Manual Creation',
+    status: data.status ?? 'active',
     tags: data.tags ?? [],
     created_by: user.id,
   }).select().single();
 
   if (error) return { error: error.message, data: null };
   revalidatePath('/admin/questions');
+  revalidatePath('/practice');
   return { error: null, data: q };
 }
 
@@ -43,6 +46,7 @@ export async function updateQuestion(id: string, data: Partial<QuestionInsert>) 
   const { data: q, error } = await supabase.from('questions').update({ ...formattedData, updated_at: new Date().toISOString() }).eq('id', id).select().single();
   if (error) return { error: error.message, data: null };
   revalidatePath('/admin/questions');
+  revalidatePath('/practice');
   return { error: null, data: q };
 }
 
@@ -51,6 +55,7 @@ export async function deleteQuestion(id: string) {
   const { error } = await supabase.from('questions').delete().eq('id', id);
   if (error) return { error: error.message };
   revalidatePath('/admin/questions');
+  revalidatePath('/practice');
   return { error: null };
 }
 
@@ -67,7 +72,11 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
   const questionsToInsert = extracted.map(eq => ({
     ...eq.question_data,
     company: eq.question_data.company ? eq.question_data.company.toLowerCase() : 'general',
-    category: eq.question_data.category ? eq.question_data.category.toLowerCase() : 'reading comprehension',
+    category: eq.question_data.category ? eq.question_data.category.toLowerCase() : 'verbal',
+    domain: eq.question_data.domain ?? 'Quantitative Aptitude',
+    subject: eq.question_data.subject ?? 'General',
+    topic: eq.question_data.topic ?? 'General',
+    source: 'AI Document Upload',
     status: 'active' as const,
     created_by: user.id,
   }));
@@ -84,6 +93,7 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
 
   revalidatePath('/admin/questions');
   revalidatePath('/admin/upload');
+  revalidatePath('/practice');
   return { error: null };
 }
 
@@ -95,8 +105,17 @@ export async function createQuiz(data: {
   difficulty: 'easy' | 'medium' | 'hard';
   duration: number;
   passing_score: number;
-  xp_reward: number;
-  coin_reward: number;
+  xp_reward?: number;
+  coin_reward?: number;
+  branch?: string;
+  semester?: number;
+  section?: string;
+  faculty_name?: string | null;
+  marks_per_question?: number;
+  negative_marking?: number;
+  auto_submit?: boolean;
+  shuffle_questions?: boolean;
+  shuffle_options?: boolean;
   class_id?: string | null;
   scheduled_at?: string | null;
   deadline?: string | null;
@@ -134,7 +153,7 @@ export async function createQuiz(data: {
     if (members && members.length > 0) {
       const notifications = members.map(m => ({
         user_id: m.student_id,
-        title: '📋 New Test Assigned',
+        title: '📋 New Assessment Assigned',
         body: `"${data.title}" is now available. ${data.deadline ? `Deadline: ${new Date(data.deadline).toLocaleDateString()}` : ''}`,
         type: 'test' as const,
         action_url: `/quiz/${quiz.id}`,
@@ -147,13 +166,23 @@ export async function createQuiz(data: {
   return { error: null, data: quiz };
 }
 
-export async function updateQuiz(id: string, data: {
+export async function updateQuiz(id: string, data: Partial<{
   title: string;
+  description?: string;
   duration: number;
   passing_score: number;
   status: 'active' | 'draft';
+  branch?: string;
+  semester?: number;
+  section?: string;
+  faculty_name?: string | null;
+  marks_per_question?: number;
+  negative_marking?: number;
+  auto_submit?: boolean;
+  shuffle_questions?: boolean;
+  shuffle_options?: boolean;
   questionIds: string[];
-}) {
+}>) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not authenticated' };
@@ -171,16 +200,18 @@ export async function updateQuiz(id: string, data: {
 
   if (quizError) return { error: quizError.message };
 
-  // 2. Refresh Question Links (Delete old, Insert new)
-  await supabase.from('quiz_questions').delete().eq('quiz_id', id);
+  // 2. Refresh Question Links if provided
+  if (questionIds && questionIds.length >= 0) {
+    await supabase.from('quiz_questions').delete().eq('quiz_id', id);
 
-  if (questionIds.length > 0) {
-    const links = questionIds.map((qId, idx) => ({
-      quiz_id: id,
-      question_id: qId,
-      sort_order: idx,
-    }));
-    await supabase.from('quiz_questions').insert(links);
+    if (questionIds.length > 0) {
+      const links = questionIds.map((qId, idx) => ({
+        quiz_id: id,
+        question_id: qId,
+        sort_order: idx,
+      }));
+      await supabase.from('quiz_questions').insert(links);
+    }
   }
 
   revalidatePath('/admin/quizzes');

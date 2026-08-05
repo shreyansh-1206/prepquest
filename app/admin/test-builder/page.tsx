@@ -8,9 +8,8 @@ import { createClient } from '@/lib/supabase/client';
 import { createQuiz, updateQuiz } from '@/lib/actions/questions';
 import type { Question, Class } from '@/lib/supabase/types';
 import {
-  Plus, Search, Check, AlertCircle, Zap, Trash2, Eye, Loader2
+  Plus, Search, Check, AlertCircle, Zap, Trash2, Eye, Loader2, Sliders, Shield, BookOpen
 } from 'lucide-react';
-import { cn } from '@/lib/cn';
 
 function TestBuilderContent() {
   const searchParams = useSearchParams();
@@ -19,28 +18,37 @@ function TestBuilderContent() {
   const supabase = createClient();
 
   const [questions, setQuestions] = useState<Question[]>([]);
-  const [, setClasses] = useState<Class[]>([]);
   const [selectedQs, setSelectedQs] = useState<Question[]>([]);
   const [search, setSearch] = useState('');
   const [saving, setSaving] = useState(false);
   const [, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Quiz settings
+  // Quiz Settings
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
   const [duration, setDuration] = useState(15);
   const [passingScore, setPassingScore] = useState(60);
   const [status, setStatus] = useState<'active' | 'draft'>('active');
   const [joinCode, setJoinCode] = useState('');
 
+  // Institutional Customizations
+  const [branch, setBranch] = useState('CSE');
+  const [semester, setSemester] = useState(6);
+  const [section, setSection] = useState('A');
+  const [facultyName, setFacultyName] = useState('');
+
+  // Evaluation & Delivery Rules
+  const [marksPerQuestion, setMarksPerQuestion] = useState(1);
+  const [negativeMarking, setNegativeMarking] = useState(0);
+  const [autoSubmit, setAutoSubmit] = useState(true);
+  const [shuffleQuestions, setShuffleQuestions] = useState(false);
+  const [shuffleOptions, setShuffleOptions] = useState(false);
+
   useEffect(() => {
     async function load() {
-      const [{ data: qs }, { data: cls }] = await Promise.all([
-        supabase.from('questions').select('*').eq('status', 'active').order('created_at', { ascending: false }),
-        supabase.from('classes').select('*').order('created_at', { ascending: false }),
-      ]);
+      const { data: qs } = await supabase.from('questions').select('*').eq('status', 'active').order('created_at', { ascending: false });
       setQuestions((qs ?? []) as Question[]);
-      setClasses((cls ?? []) as Class[]);
 
       if (editId) {
         const { data: quiz } = await supabase
@@ -50,16 +58,27 @@ function TestBuilderContent() {
           .single();
 
         if (quiz) {
-          setTitle(quiz.title);
-          setDuration(quiz.duration);
-          setPassingScore(quiz.passing_score);
-          setStatus(quiz.status);
+          setTitle(quiz.title || '');
+          setDescription(quiz.description || '');
+          setDuration(quiz.duration || 15);
+          setPassingScore(quiz.passing_score || 60);
+          setStatus(quiz.status || 'active');
           setJoinCode(quiz.join_code || quiz.id.split('-')[0].substring(0, 6).toUpperCase());
+          
+          if (quiz.branch) setBranch(quiz.branch);
+          if (quiz.semester) setSemester(quiz.semester);
+          if (quiz.section) setSection(quiz.section);
+          if (quiz.faculty_name) setFacultyName(quiz.faculty_name);
+          if (quiz.marks_per_question) setMarksPerQuestion(quiz.marks_per_question);
+          if (quiz.negative_marking) setNegativeMarking(quiz.negative_marking);
+          if (typeof quiz.auto_submit === 'boolean') setAutoSubmit(quiz.auto_submit);
+          if (typeof quiz.shuffle_questions === 'boolean') setShuffleQuestions(quiz.shuffle_questions);
+          if (typeof quiz.shuffle_options === 'boolean') setShuffleOptions(quiz.shuffle_options);
 
           const qIds = quiz.quiz_questions.map((qq: any) => qq.question_id);
-          const { data: qData } = await supabase.from('questions').select('*').in('id', qIds);
-          if (qData) {
-            setSelectedQs(qData as Question[]);
+          if (qIds.length > 0) {
+            const { data: qData } = await supabase.from('questions').select('*').in('id', qIds);
+            if (qData) setSelectedQs(qData as Question[]);
           }
         }
       }
@@ -68,7 +87,7 @@ function TestBuilderContent() {
   }, [editId]);
 
   const filtered = questions.filter(q => {
-    const matchSearch = q.text.toLowerCase().includes(search.toLowerCase()) || q.company.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = q.text.toLowerCase().includes(search.toLowerCase()) || q.company?.toLowerCase().includes(search.toLowerCase()) || q.domain?.toLowerCase().includes(search.toLowerCase());
     return matchSearch && !selectedQs.find(s => s.id === q.id);
   });
 
@@ -76,15 +95,12 @@ function TestBuilderContent() {
   const removeQuestion = (id: string) => setSelectedQs(prev => prev.filter(q => q.id !== id));
 
   const handleSave = async () => {
-    if (!title.trim()) { setError('Please enter a quiz title.'); return; }
-    if (selectedQs.length === 0) { setError('Please add at least one question.'); return; }
+    if (!title.trim()) { setError('Please enter an assessment title.'); return; }
+    if (selectedQs.length === 0) { setError('Please add at least one question from the Question Library.'); return; }
     setSaving(true); setError(null);
 
-    const totalXP = selectedQs.reduce((sum, q) => sum + q.xp_reward, 0);
-    const totalCoins = selectedQs.reduce((sum, q) => sum + q.coin_reward, 0);
-
     const catCount = selectedQs.reduce((acc, q) => { acc[q.category] = (acc[q.category] ?? 0) + 1; return acc; }, {} as Record<string, number>);
-    const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'reading comprehension';
+    const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'General';
     const compCount = selectedQs.reduce((acc, q) => { acc[q.company] = (acc[q.company] ?? 0) + 1; return acc; }, {} as Record<string, number>);
     const company = Object.entries(compCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'general';
     const diffCount = selectedQs.reduce((acc, q) => { acc[q.difficulty] = (acc[q.difficulty] ?? 0) + 1; return acc; }, {} as Record<string, number>);
@@ -92,11 +108,19 @@ function TestBuilderContent() {
 
     const baseData = {
       title,
+      description,
       duration,
       passing_score: passingScore,
-      xp_reward: totalXP,
-      coin_reward: totalCoins,
       status,
+      branch,
+      semester,
+      section,
+      faculty_name: facultyName,
+      marks_per_question: marksPerQuestion,
+      negative_marking: negativeMarking,
+      auto_submit: autoSubmit,
+      shuffle_questions: shuffleQuestions,
+      shuffle_options: shuffleOptions,
       questionIds: selectedQs.map(q => q.id),
     };
 
@@ -112,9 +136,8 @@ function TestBuilderContent() {
     } else {
       setSaved(true);
       setTimeout(() => {
-        setSaved(false);
         router.push('/admin/quizzes');
-      }, 1500);
+      }, 1200);
     }
     setSaving(false);
   };
@@ -125,16 +148,12 @@ function TestBuilderContent() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
-            <Zap size={24} style={{ color: 'var(--color-primary)' }} /> {editId ? 'Edit Assessment' : 'New Assessment'}
+            <Zap size={24} style={{ color: 'var(--color-primary)' }} /> {editId ? 'Edit Assessment' : 'Configure New Assessment'}
           </h1>
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Configure question distribution, passing score limits, and test parameters</p>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Configure evaluation parameters, branch targets, and question selection</p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-5 py-2.5 text-xs font-semibold transition-colors flex items-center gap-1.5"
-            style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}>
-            <Eye size={14} /> Preview
-          </button>
-          <button onClick={handleSave} disabled={saving} className="btn-primary px-5 py-2.5 text-xs gap-1.5">
+          <button onClick={handleSave} disabled={saving} className="btn-primary px-5 py-2.5 text-xs gap-1.5 cursor-pointer">
             {saving ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />}
             {editId ? 'Update Assessment' : 'Publish Assessment'}
           </button>
@@ -148,27 +167,60 @@ function TestBuilderContent() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* TOP LEFT: Quiz Details */}
+        {/* TOP LEFT: Basic & Institutional Settings */}
         <div className="lg:col-span-2 p-6 space-y-6"
           style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
-          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Assessment Parameters</h3>
+          <h3 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
+            <BookOpen size={16} className="text-indigo-500" /> Assessment Identification & Institutional Parameters
+          </h3>
           
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Assessment Title</label>
+              <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Assessment Name *</label>
               <input value={title} onChange={e => setTitle(e.target.value)}
-                placeholder="e.g. TCS Verbal Ability Diagnostic Mock" className="w-full px-4 py-2 text-sm clay-input" />
+                placeholder="e.g. Mid-Term Verbal Assessment 2026" className="w-full px-4 py-2 text-sm clay-input" />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Branch Target</label>
+                <select value={branch} onChange={e => setBranch(e.target.value)}
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
+                  {['CSE', 'ECE', 'IT', 'ME', 'CE', 'All Branches'].map(b => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Semester</label>
+                <select value={semester} onChange={e => setSemester(+e.target.value)}
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map(s => <option key={s} value={s}>Sem {s}</option>)}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Section</label>
+                <input value={section} onChange={e => setSection(e.target.value)} placeholder="e.g. A"
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Faculty Name</label>
+                <input value={facultyName} onChange={e => setFacultyName(e.target.value)} placeholder="Faculty In-charge"
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4" style={{ borderTop: '1px solid var(--color-border)' }}>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Duration</label>
                   <span className="text-sm font-bold" style={{ color: 'var(--color-primary)' }}>{duration} mins</span>
                 </div>
-                <input type="range" min="5" max="120" step="5" value={duration} onChange={e => setDuration(+e.target.value)}
+                <input type="range" min="5" max="180" step="5" value={duration} onChange={e => setDuration(+e.target.value)}
                   className="w-full h-1 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-[var(--color-primary)]" />
               </div>
+
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Passing Score</label>
@@ -181,44 +233,60 @@ function TestBuilderContent() {
           </div>
         </div>
 
-        {/* TOP RIGHT: Live Settings */}
-        <div className="p-6 flex flex-col justify-between"
+        {/* TOP RIGHT: Evaluation & Proctoring Rules */}
+        <div className="p-6 space-y-5 flex flex-col justify-between"
           style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
           <div>
-            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--color-text-primary)' }}>Live Configuration</h3>
-            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Publish this mock test to immediately generate a student access protocol</p>
+            <h3 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
+              <Sliders size={16} className="text-emerald-500" /> Evaluation & Proctoring Rules
+            </h3>
             
-            <div className="flex items-center justify-between my-6">
-              <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Status</span>
-              <button 
-                onClick={() => setStatus(status === 'active' ? 'draft' : 'active')}
-                className="w-10 h-6 rounded-full p-0.5 transition-colors duration-200"
-                style={{ background: status === 'active' ? 'var(--color-success)' : 'var(--color-border)' }}
-              >
-                <motion.div 
-                  layout
-                  className="w-5 h-5 bg-white rounded-full shadow-md"
-                  animate={{ x: status === 'active' ? 16 : 0 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                />
-              </button>
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Marks per Question</span>
+                <input type="number" min="1" max="10" value={marksPerQuestion} onChange={e => setMarksPerQuestion(+e.target.value)}
+                  className="w-16 px-2 py-1 text-xs font-bold text-center border rounded" style={{ borderColor: 'var(--color-border)' }} />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Negative Marking</span>
+                <input type="number" step="0.25" min="0" max="2" value={negativeMarking} onChange={e => setNegativeMarking(+e.target.value)}
+                  className="w-16 px-2 py-1 text-xs font-bold text-center border rounded" style={{ borderColor: 'var(--color-border)' }} />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Shuffle Questions</span>
+                <input type="checkbox" checked={shuffleQuestions} onChange={e => setShuffleQuestions(e.target.checked)}
+                  className="w-4 h-4 accent-indigo-600 cursor-pointer" />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Shuffle Options</span>
+                <input type="checkbox" checked={shuffleOptions} onChange={e => setShuffleOptions(e.target.checked)}
+                  className="w-4 h-4 accent-indigo-600 cursor-pointer" />
+              </div>
+
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold" style={{ color: 'var(--color-text-secondary)' }}>Auto Submit on Timeout</span>
+                <input type="checkbox" checked={autoSubmit} onChange={e => setAutoSubmit(e.target.checked)}
+                  className="w-4 h-4 accent-indigo-600 cursor-pointer" />
+              </div>
             </div>
           </div>
 
-          <div className="p-4 text-center space-y-1.5" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--color-border)' }}>
+          <div className="p-3 text-center space-y-1" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--color-border)' }}>
             <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Classroom Join Code</span>
-            <div className="text-2xl font-bold tracking-widest font-mono" style={{ color: 'var(--color-primary)' }}>{joinCode || '------'}</div>
-            <p className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>Use this code for offline test access and live leaderboard sync</p>
+            <div className="text-xl font-bold tracking-widest font-mono" style={{ color: 'var(--color-primary)' }}>{joinCode || 'GEN-6X'}</div>
           </div>
         </div>
 
-        {/* BOTTOM LEFT: Questions in Quiz */}
+        {/* BOTTOM LEFT: Selected Questions in Assessment */}
         <div className="lg:col-span-2 p-6 space-y-6"
           style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
           <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--color-border)' }}>
-            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Questions in Assessment ({selectedQs.length})</h3>
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Selected Questions ({selectedQs.length})</h3>
             {selectedQs.length > 0 && (
-              <button onClick={() => setSelectedQs([])} className="text-xs font-semibold" style={{ color: 'var(--color-danger)' }}>Clear all</button>
+              <button onClick={() => setSelectedQs([])} className="text-xs font-semibold cursor-pointer" style={{ color: 'var(--color-danger)' }}>Clear all</button>
             )}
           </div>
           
@@ -240,7 +308,7 @@ function TestBuilderContent() {
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold leading-relaxed" style={{ color: 'var(--color-text-primary)' }}>{q.text}</p>
                     <div className="flex items-center gap-1.5 mt-2">
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 uppercase" style={{ background: 'rgba(109,93,252,0.1)', color: 'var(--color-primary)', borderRadius: 'var(--radius-full)' }}>{q.category}</span>
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 uppercase" style={{ background: 'rgba(109,93,252,0.1)', color: 'var(--color-primary)', borderRadius: 'var(--radius-full)' }}>{q.domain || q.category}</span>
                       <span className="text-[9px] font-bold px-1.5 py-0.5 capitalize" style={{
                         background: q.difficulty === 'easy' ? 'rgba(34,197,94,0.1)' : q.difficulty === 'medium' ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
                         color: q.difficulty === 'easy' ? 'var(--color-success)' : q.difficulty === 'medium' ? '#D97706' : 'var(--color-danger)',
@@ -250,9 +318,7 @@ function TestBuilderContent() {
                   </div>
                   <button 
                     onClick={() => removeQuestion(q.id)}
-                    className="p-1.5 transition-colors" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-danger)' }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.08)'}
-                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                    className="p-1.5 transition-colors cursor-pointer" style={{ borderRadius: 'var(--radius-sm)', color: 'var(--color-danger)' }}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -261,22 +327,22 @@ function TestBuilderContent() {
             </AnimatePresence>
             {selectedQs.length === 0 && (
               <div className="py-16 text-center" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--color-border)' }}>
-                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>No questions added to this test yet. Add them from the Question Bank repository on the right.</p>
+                <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>No questions added yet. Pick questions from the library panel on the right.</p>
               </div>
             )}
           </div>
         </div>
 
-        {/* BOTTOM RIGHT: Question Bank Selector */}
+        {/* BOTTOM RIGHT: Question Library Quick Picker */}
         <div className="p-6 space-y-6"
           style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
-          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Search Question Bank</h3>
+          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Question Library Repository</h3>
           
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
             <input 
               type="text" value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search by topic, company..." className="w-full pl-9 pr-4 py-2 text-sm clay-input"
+              placeholder="Search library questions..." className="w-full pl-9 pr-4 py-2 text-sm clay-input"
             />
           </div>
 
@@ -285,10 +351,10 @@ function TestBuilderContent() {
               <div key={q.id} className="p-3.5 space-y-3" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
                 <p className="text-xs font-semibold leading-relaxed line-clamp-2" style={{ color: 'var(--color-text-primary)' }}>{q.text}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px] uppercase font-bold" style={{ color: 'var(--color-text-muted)' }}>{q.category}</span>
+                  <span className="text-[9px] uppercase font-bold" style={{ color: 'var(--color-text-muted)' }}>{q.domain || q.category}</span>
                   <button 
                     onClick={() => addQuestion(q)}
-                    className="btn-primary px-3 py-1 text-[10px] font-bold"
+                    className="btn-primary px-3 py-1 text-[10px] font-bold cursor-pointer"
                   >
                     Add
                   </button>

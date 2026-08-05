@@ -6,6 +6,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/lib/context/UserContext';
 import { bulkApproveExtractedQuestions } from '@/lib/actions/questions';
+import { useRouter } from 'next/navigation';
 import {
   Upload, FileText, Loader2, CheckCircle, XCircle, Check,
   ChevronDown, ChevronUp, AlertCircle, Sparkles
@@ -31,6 +32,7 @@ type UploadState = 'idle' | 'uploading' | 'extracting' | 'done' | 'error';
 export default function UploadPage() {
   const supabase = createClient();
   const { user } = useUser();
+  const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [uploadState, setUploadState] = useState<UploadState>('idle');
@@ -230,9 +232,16 @@ export default function UploadPage() {
                   style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)' }}>
                   Clear
                 </button>
-                <button onClick={handleApprove} disabled={saving || selected.size === 0} className="btn-primary px-5 py-2 text-xs gap-1.5">
-                  {saving ? <Loader2 className="animate-spin" size={14} /> : null}
-                  Approve {selected.size} Selected
+                <button onClick={handleApprove} disabled={saving || selected.size === 0} className="btn-primary px-4 py-2 text-xs gap-1.5 cursor-pointer">
+                  {saving ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />}
+                  Save {selected.size} to Question Library
+                </button>
+                <button onClick={async () => {
+                  await handleApprove();
+                  router.push('/admin/test-builder');
+                }} disabled={saving || selected.size === 0} className="px-4 py-2 text-xs font-semibold text-white transition-all cursor-pointer shadow-sm hover:opacity-90"
+                  style={{ background: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', borderRadius: 'var(--radius-md)' }}>
+                  Create Assessment Now
                 </button>
                 <button onClick={() => { setUploadState('idle'); setExtractedQuestions([]); }}
                   className="px-3 py-2 text-xs font-semibold transition-colors"

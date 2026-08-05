@@ -1,12 +1,32 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Search, BookOpen, ChevronRight, Clock, Target, Loader2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, BookOpen, Target, ChevronDown, ChevronUp, Check, Filter } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import type { Question } from '@/lib/supabase/types';
 
-const categories = ['All', 'Reading Comprehension', 'Sentence Correction', 'Vocabulary', 'Grammar', 'Mixed'];
+const COMPANIES = [
+  'All Companies', 'Amazon', 'Microsoft', 'Google', 'Adobe', 'Oracle',
+  'TCS', 'Infosys', 'Capgemini', 'Accenture', 'Wipro', 'Cognizant', 'Flipkart'
+];
+
+const DOMAINS = [
+  'All Domains',
+  'Quantitative Aptitude',
+  'Logical Reasoning',
+  'Verbal Ability',
+  'Reading Comprehension',
+  'Grammar',
+  'Programming',
+  'DSA',
+  'Operating Systems',
+  'DBMS',
+  'Computer Networks',
+  'OOP',
+  'SQL',
+  'System Design'
+];
 
 const difficultyColor: Record<string, string> = {
   easy:   '#22C55E',
@@ -14,26 +34,25 @@ const difficultyColor: Record<string, string> = {
   hard:   '#EF4444',
 };
 
-interface Question {
-  id: string;
-  text: string;
-  category: string;
-  difficulty: string;
-  company: string;
-}
-
 export default function PracticePage() {
   const supabase = createClient();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [activeCategory, setActiveCategory] = useState('All');
+  
+  // Combinatorial Filters
+  const [selectedCompany, setSelectedCompany] = useState('All Companies');
+  const [selectedDomain, setSelectedDomain] = useState('All Domains');
+  const [selectedDifficulty, setSelectedDifficulty] = useState('All Difficulties');
+
+  // Interactive Question Expansion
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
       const { data } = await supabase
         .from('questions')
-        .select('id, text, category, difficulty, company')
+        .select('*')
         .eq('status', 'active')
         .order('created_at', { ascending: false });
       if (data) setQuestions(data as Question[]);
@@ -43,170 +62,206 @@ export default function PracticePage() {
   }, []);
 
   const filtered = questions.filter(q => {
-    const matchSearch = q.text?.toLowerCase().includes(search.toLowerCase())
-      || q.company?.toLowerCase().includes(search.toLowerCase())
-      || q.category?.toLowerCase().includes(search.toLowerCase());
-    const matchCat = activeCategory === 'All'
-      || q.category?.toLowerCase() === activeCategory.toLowerCase();
-    return matchSearch && matchCat;
-  });
+    const textMatch = !search || q.text.toLowerCase().includes(search.toLowerCase()) || (q.explanation && q.explanation.toLowerCase().includes(search.toLowerCase()));
+    
+    const companyMatch = selectedCompany === 'All Companies' || q.company?.toLowerCase() === selectedCompany.toLowerCase();
+    
+    const domainMatch = selectedDomain === 'All Domains' || 
+      (q.domain && q.domain.toLowerCase() === selectedDomain.toLowerCase()) || 
+      (q.category && q.category.toLowerCase() === selectedDomain.toLowerCase());
 
-  // Group by category for display
-  const byCategory: Record<string, Question[]> = {};
-  filtered.forEach(q => {
-    const cat = q.category || 'General';
-    if (!byCategory[cat]) byCategory[cat] = [];
-    byCategory[cat].push(q);
+    const diffMatch = selectedDifficulty === 'All Difficulties' || q.difficulty?.toLowerCase() === selectedDifficulty.toLowerCase();
+
+    return textMatch && companyMatch && domainMatch && diffMatch;
   });
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12">
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-2xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
-          Practice Bank
+          Interactive Practice Bank
         </h1>
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-          Browse individual questions by topic and practice at your own pace
+          Practice domain-specific & company placement questions at your own pace
         </p>
       </motion.div>
 
-      {/* Search */}
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="mb-4">
-        <div
-          className="flex items-center gap-2.5 px-4 py-3 w-full max-w-md"
-          style={{
-            background: 'var(--color-surface)',
-            border: '1.5px solid var(--color-border)',
-            borderRadius: 'var(--radius-md)',
-            boxShadow: 'var(--shadow-1)',
-          }}
-        >
+      {/* Combinatorial Filter Controls */}
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+        className="p-4 space-y-4" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+        
+        {/* Search */}
+        <div className="flex items-center gap-2.5 px-4 py-2.5 w-full"
+          style={{ background: 'var(--color-surface-secondary)', border: '1.5px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
           <Search size={15} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
           <input
             type="text"
-            placeholder="Search questions or topics..."
+            placeholder="Search question text or concepts..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="bg-transparent text-sm outline-none flex-1"
             style={{ color: 'var(--color-text-primary)' }}
-            onFocus={e => {
-              e.currentTarget.parentElement!.style.borderColor = 'var(--color-primary)';
-              e.currentTarget.parentElement!.style.boxShadow = '0 0 0 3px rgba(109,93,252,0.1)';
-            }}
-            onBlur={e => {
-              e.currentTarget.parentElement!.style.borderColor = 'var(--color-border)';
-              e.currentTarget.parentElement!.style.boxShadow = 'var(--shadow-1)';
-            }}
           />
         </div>
+
+        {/* Dropdowns row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Company Filter */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Company Target</label>
+            <select
+              value={selectedCompany}
+              onChange={e => setSelectedCompany(e.target.value)}
+              className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded cursor-pointer"
+              style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
+            >
+              {COMPANIES.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+
+          {/* Domain Filter */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Domain / Topic</label>
+            <select
+              value={selectedDomain}
+              onChange={e => setSelectedDomain(e.target.value)}
+              className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded cursor-pointer"
+              style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
+            >
+              {DOMAINS.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </div>
+
+          {/* Difficulty Filter */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Difficulty Level</label>
+            <select
+              value={selectedDifficulty}
+              onChange={e => setSelectedDifficulty(e.target.value)}
+              className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded cursor-pointer"
+              style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
+            >
+              <option value="All Difficulties">All Difficulties</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Filter Summary */}
+        <div className="flex items-center justify-between pt-2 text-xs" style={{ borderTop: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
+          <span>Showing <strong style={{ color: 'var(--color-primary)' }}>{filtered.length}</strong> matching questions</span>
+          {(selectedCompany !== 'All Companies' || selectedDomain !== 'All Domains' || selectedDifficulty !== 'All Difficulties' || search) && (
+            <button
+              onClick={() => { setSelectedCompany('All Companies'); setSelectedDomain('All Domains'); setSelectedDifficulty('All Difficulties'); setSearch(''); }}
+              className="text-xs font-semibold underline cursor-pointer" style={{ color: 'var(--color-danger)' }}>
+              Reset Filters
+            </button>
+          )}
+        </div>
       </motion.div>
 
-      {/* Category Tabs */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="flex gap-2 mb-6 overflow-x-auto pb-1 scrollbar-hide"
-      >
-        {categories.map(cat => (
-          <button
-            key={cat}
-            onClick={() => setActiveCategory(cat)}
-            className="px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-150 flex-shrink-0"
-            style={{
-              borderRadius: 'var(--radius-full)',
-              background: activeCategory === cat ? 'var(--color-primary)' : 'var(--color-surface)',
-              color: activeCategory === cat ? 'white' : 'var(--color-text-secondary)',
-              border: `1px solid ${activeCategory === cat ? 'transparent' : 'var(--color-border)'}`,
-              fontWeight: activeCategory === cat ? 600 : 400,
-            }}
-          >
-            {cat}
-          </button>
-        ))}
-      </motion.div>
-
-      {/* Content */}
+      {/* Question List */}
       {loading ? (
         <div className="space-y-3">
-          {[...Array(5)].map((_, i) => <div key={i} className="skeleton h-16 rounded-xl" />)}
+          {[...Array(5)].map((_, i) => <div key={i} className="skeleton h-20 rounded-xl" />)}
         </div>
       ) : filtered.length === 0 ? (
-        <div
-          className="text-center py-20"
-          style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px dashed var(--color-border)' }}
-        >
+        <div className="text-center py-20" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px dashed var(--color-border)' }}>
           <BookOpen size={32} className="mx-auto mb-4" style={{ color: 'var(--color-text-muted)' }} />
-          <p className="font-semibold mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-            {questions.length === 0 ? 'No practice questions yet' : 'No questions match your search'}
-          </p>
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-            {questions.length === 0
-              ? 'Your admin can add questions via the AI Upload or Question Bank.'
-              : 'Try a different search or category.'}
-          </p>
+          <p className="font-semibold mb-1" style={{ color: 'var(--color-text-secondary)' }}>No practice questions match your filter</p>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Try adjusting the company or domain filter above.</p>
         </div>
       ) : (
-        <div className="space-y-6">
-          {Object.entries(byCategory).map(([cat, qs], gi) => (
-            <motion.div
-              key={cat}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: gi * 0.05 }}
-            >
-              {/* Category heading */}
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-7 h-7 flex items-center justify-center" style={{ background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-sm)' }}>
-                  <Target size={14} style={{ color: 'var(--color-primary)' }} />
-                </div>
-                <h2 className="text-sm font-semibold capitalize" style={{ color: 'var(--color-text-primary)' }}>{cat}</h2>
-                <span className="text-xs px-2 py-0.5" style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-text-muted)', borderRadius: 'var(--radius-full)', border: '1px solid var(--color-border)' }}>
-                  {qs.length} questions
-                </span>
-              </div>
-
-              {/* Question list */}
-              <div
-                style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)', overflow: 'hidden' }}
+        <div className="space-y-3">
+          {filtered.map((q, idx) => {
+            const isExpanded = expandedId === q.id;
+            const diffColor = difficultyColor[q.difficulty] ?? '#6D5DFC';
+            return (
+              <motion.div
+                key={q.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(idx * 0.03, 0.3) }}
+                className="p-5 transition-all duration-150 cursor-pointer"
+                style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-1)' }}
+                onClick={() => setExpandedId(isExpanded ? null : q.id)}
               >
-                {qs.slice(0, 8).map((q, qi) => {
-                  const diffColor = difficultyColor[q.difficulty] ?? '#6D5DFC';
-                  return (
-                    <div
-                      key={q.id}
-                      className="flex items-center gap-4 px-5 py-4 transition-colors"
-                      style={{ borderBottom: qi < Math.min(qs.length, 8) - 1 ? '1px solid var(--color-border)' : 'none' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
-                    >
-                      <span
-                        className="flex-shrink-0 w-5 h-5 flex items-center justify-center text-xs font-bold"
-                        style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-sm)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}
-                      >
-                        {qi + 1}
-                      </span>
-                      <p className="flex-1 text-sm leading-snug line-clamp-2" style={{ color: 'var(--color-text-primary)' }}>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                    <span className="w-6 h-6 flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5"
+                      style={{ background: 'var(--color-primary-subtle)', color: 'var(--color-primary)', borderRadius: 'var(--radius-sm)' }}>
+                      {idx + 1}
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-semibold leading-relaxed" style={{ color: 'var(--color-text-primary)' }}>
                         {q.text}
-                      </p>
-                      <span
-                        className="flex-shrink-0 text-xs font-semibold px-2 py-0.5 capitalize"
-                        style={{ background: `${diffColor}12`, color: diffColor, borderRadius: 'var(--radius-full)', border: `1px solid ${diffColor}25` }}
-                      >
-                        {q.difficulty}
-                      </span>
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
+                        <span className="text-[11px] font-semibold px-2 py-0.5" style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-primary)', borderRadius: 'var(--radius-md)' }}>
+                          {q.domain || q.category || 'General'}
+                        </span>
+                        <span className="text-[11px] font-semibold px-2 py-0.5 uppercase" style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-text-muted)', borderRadius: 'var(--radius-md)' }}>
+                          {q.company || 'General'}
+                        </span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 capitalize"
+                          style={{ background: `${diffColor}15`, color: diffColor, borderRadius: 'var(--radius-full)' }}>
+                          {q.difficulty}
+                        </span>
+                      </div>
                     </div>
-                  );
-                })}
-                {qs.length > 8 && (
-                  <div className="px-5 py-3 text-xs font-medium" style={{ background: 'var(--color-surface-secondary)', borderTop: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
-                    +{qs.length - 8} more questions in this category
                   </div>
-                )}
-              </div>
-            </motion.div>
-          ))}
+                  <button className="p-1 text-slate-400">
+                    {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                  </button>
+                </div>
+
+                {/* Expanded Answer Review View */}
+                <AnimatePresence>
+                  {isExpanded && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="mt-4 pt-4 space-y-3"
+                      style={{ borderTop: '1px solid var(--color-border)' }}
+                      onClick={e => e.stopPropagation()}
+                    >
+                      <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Options:</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {q.options.map((opt, oi) => {
+                          const isCorrect = oi === q.correct_answer;
+                          return (
+                            <div key={oi} className="flex items-center gap-2.5 p-2.5 rounded-lg text-xs font-medium border"
+                              style={{
+                                background: isCorrect ? 'rgba(34,197,94,0.08)' : 'var(--color-surface-secondary)',
+                                borderColor: isCorrect ? 'var(--color-success)' : 'var(--color-border)',
+                                color: isCorrect ? 'var(--color-success)' : 'var(--color-text-primary)'
+                              }}>
+                              <span className="w-5 h-5 flex items-center justify-center font-bold text-[10px] rounded-full"
+                                style={{ background: isCorrect ? 'var(--color-success)' : 'var(--color-border)', color: 'white' }}>
+                                {String.fromCharCode(65 + oi)}
+                              </span>
+                              <span className="flex-1">{opt}</span>
+                              {isCorrect && <Check size={14} className="text-emerald-500" />}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {q.explanation && (
+                        <div className="p-3 text-xs leading-relaxed rounded-lg" style={{ background: 'var(--color-primary-subtle)', color: 'var(--color-text-secondary)', border: '1px solid rgba(109,93,252,0.15)' }}>
+                          <strong style={{ color: 'var(--color-primary)' }}>Explanation:</strong> {q.explanation}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            );
+          })}
         </div>
       )}
     </div>

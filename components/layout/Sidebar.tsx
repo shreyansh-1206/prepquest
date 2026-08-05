@@ -4,28 +4,25 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, BookOpen, Zap, User,
-  Flame, Coins, Star, Bot, History,
+  LayoutDashboard, BookOpen, Zap, User, History, Shield,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
-import { LEVEL_THRESHOLDS, LEVEL_TITLES } from '@/lib/constants';
 
 const navSections = [
   {
-    label: 'Learn',
+    label: 'Main Navigation',
     items: [
-      { label: 'Dashboard',   href: '/dashboard',          icon: LayoutDashboard },
-      { label: 'Quiz Arena',  href: '/quiz',               icon: Zap, badge: 'Live' },
-      { label: 'My History',  href: '/dashboard/history',  icon: History },
-      { label: 'Practice',    href: '/practice',           icon: BookOpen },
+      { label: 'Dashboard',    href: '/dashboard',          icon: LayoutDashboard },
+      { label: 'Assessments',  href: '/quiz',               icon: Zap, badge: 'Live' },
+      { label: 'Practice',     href: '/practice',           icon: BookOpen },
+      { label: 'My History',   href: '/dashboard/history',  icon: History },
     ]
   },
   {
     label: 'Account',
     items: [
-      { label: 'AI Coach', href: '/ai-coach', icon: Bot },
-      { label: 'Profile',  href: '/profile',  icon: User },
+      { label: 'Profile',   href: '/profile',  icon: User },
     ]
   }
 ];
@@ -38,14 +35,7 @@ export default function Sidebar() {
     ? profile.full_name.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2)
     : '?';
 
-  const xp = profile?.xp ?? 0;
-  const level = profile?.level ?? 1;
-  const currentThreshold = LEVEL_THRESHOLDS[Math.min(level - 1, LEVEL_THRESHOLDS.length - 1)] ?? 0;
-  const nextThreshold = LEVEL_THRESHOLDS[Math.min(level, LEVEL_THRESHOLDS.length - 1)] ?? 100;
-  const xpInLevel = xp - currentThreshold;
-  const xpNeeded = nextThreshold - currentThreshold;
-  const levelProgress = Math.min(Math.round((xpInLevel / xpNeeded) * 100), 100);
-  const levelTitle = LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)] ?? 'Novice';
+  const roleDisplay = profile?.role === 'super_admin' ? 'Super Admin' : profile?.role === 'admin' ? 'Teacher / Admin' : 'Student';
 
   return (
     <aside
@@ -73,18 +63,18 @@ export default function Sidebar() {
             <span className="text-base font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
               PrepQuest
             </span>
-            <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: '1px' }}>Verbal Hub</p>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: '1px' }}>Assessment Platform</p>
           </div>
         </Link>
       </div>
 
       {/* User Card */}
-      <div className="mx-4 mb-5 p-4" style={{
-        background: 'linear-gradient(135deg, rgba(109,93,252,0.06) 0%, rgba(139,92,246,0.06) 100%)',
+      <div className="mx-4 mb-5 p-3.5" style={{
+        background: 'var(--color-surface-secondary)',
         borderRadius: 'var(--radius-lg)',
-        border: '1px solid rgba(109,93,252,0.12)',
+        border: '1px solid var(--color-border)',
       }}>
-        <div className="flex items-center gap-3 mb-3">
+        <div className="flex items-center gap-3">
           <div
             className="w-9 h-9 flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
             style={{
@@ -94,47 +84,32 @@ export default function Sidebar() {
           >
             {initials}
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
-              {profile?.full_name ?? 'Student'}
+              {profile?.full_name ?? 'User'}
             </p>
-            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-              Level {level} · {levelTitle}
+            <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
+              {roleDisplay}
             </p>
           </div>
-        </div>
-
-        {/* XP Progress */}
-        <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <span className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>XP Progress</span>
-            <span className="text-xs font-semibold" style={{ color: 'var(--color-primary)' }}>{levelProgress}%</span>
-          </div>
-          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(109,93,252,0.12)' }}>
-            <div
-              className="h-full rounded-full transition-all duration-700"
-              style={{
-                width: `${levelProgress}%`,
-                background: 'linear-gradient(90deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
-              }}
-            />
-          </div>
-        </div>
-
-        {/* Stats Row */}
-        <div className="flex items-center gap-2 mt-3 pt-3" style={{ borderTop: '1px solid rgba(109,93,252,0.12)' }}>
-          {[
-            { icon: Flame, value: profile?.streak ?? 0, color: '#F59E0B', label: 'streak' },
-            { icon: Coins, value: profile?.coins ?? 0, color: '#22C55E', label: 'coins' },
-          ].map((s, i) => (
-            <div key={i} className="flex items-center gap-1.5 flex-1">
-              <s.icon size={13} style={{ color: s.color }} />
-              <span className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>{s.value}</span>
-              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{s.label}</span>
-            </div>
-          ))}
         </div>
       </div>
+
+      {/* Admin Panel Quick Link */}
+      {profile?.role && ['admin', 'super_admin'].includes(profile.role) && (
+        <div className="px-4 mb-4">
+          <Link
+            href="/admin"
+            className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold rounded-xl text-white transition-all duration-150 shadow-sm hover:opacity-90"
+            style={{
+              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
+            }}
+          >
+            <Shield size={14} />
+            <span>Teacher Console</span>
+          </Link>
+        </div>
+      )}
 
       {/* Navigation */}
       <nav className="flex-1 px-3 space-y-6 overflow-y-auto py-2 scrollbar-hide">
@@ -192,29 +167,6 @@ export default function Sidebar() {
           </div>
         ))}
       </nav>
-
-      {/* Bottom — XP Summary */}
-      <div className="p-4 mt-auto" style={{ borderTop: '1px solid var(--color-border)' }}>
-        <div className="flex items-center gap-3 p-3" style={{
-          background: 'var(--color-surface-secondary)',
-          borderRadius: 'var(--radius-lg)',
-        }}>
-          <div className="w-8 h-8 flex items-center justify-center flex-shrink-0" style={{
-            background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
-            borderRadius: 'var(--radius-sm)',
-          }}>
-            <Star size={15} className="text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
-              {levelTitle}
-            </p>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
-              {(profile?.xp ?? 0).toLocaleString()} XP · Level {level}
-            </p>
-          </div>
-        </div>
-      </div>
     </aside>
   );
 }

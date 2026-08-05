@@ -135,27 +135,20 @@ export default function TopBar() {
 
       {/* Right Section */}
       <div className="flex items-center gap-2 md:gap-3">
-        {/* Stats Pills — Desktop */}
-        <div className="hidden lg:flex items-center gap-2">
-          {[
-            { icon: Flame, value: profile?.streak ?? 0, color: '#F59E0B', bg: 'rgba(245,158,11,0.08)', label: 'streak' },
-            { icon: Star, value: (profile?.xp ?? 0).toLocaleString(), color: 'var(--color-primary)', bg: 'var(--color-primary-subtle)', label: 'xp' },
-            { icon: Coins, value: (profile?.coins ?? 0).toLocaleString(), color: '#22C55E', bg: 'rgba(34,197,94,0.08)', label: 'coins' },
-          ].map((stat, i) => (
-            <div
-              key={i}
-              className="flex items-center gap-1.5 px-3 py-1.5"
-              style={{
-                background: stat.bg,
-                borderRadius: 'var(--radius-full)',
-                border: '1px solid transparent',
-              }}
-            >
-              <stat.icon size={13} style={{ color: stat.color, flexShrink: 0 }} />
-              <span className="text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>{stat.value}</span>
-            </div>
-          ))}
-        </div>
+        {/* Role Badge if Admin/Super Admin */}
+        {profile?.role && profile.role !== 'student' && (
+          <span
+            className="hidden sm:inline-flex items-center px-2.5 py-1 text-xs font-semibold uppercase tracking-wider"
+            style={{
+              background: 'var(--color-primary-subtle)',
+              color: 'var(--color-primary)',
+              borderRadius: 'var(--radius-full)',
+              border: '1px solid rgba(109,93,252,0.2)',
+            }}
+          >
+            {profile.role.replace('_', ' ')}
+          </span>
+        )}
 
         {/* Theme Toggle */}
         <button

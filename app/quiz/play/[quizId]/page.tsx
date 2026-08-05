@@ -109,15 +109,12 @@ export default function QuizPlayPage() {
     const isCorrect = optionIdx === q.correct_answer;
     answersRef.current.push({ question_id: q.id, selected: optionIdx, correct: q.correct_answer, is_correct: isCorrect });
     if (isCorrect) {
-      const multiplier = streak >= 3 ? 2 : 1;
-      const xp = q.xp_reward * multiplier;
-      const coins = q.coin_reward * multiplier;
-      setScore(s => s + 1); setXpEarned(x => x + xp); setCoinsEarned(c => c + coins);
-      setStreak(s => s + 1); setConsecutiveWrong(0);
-      setPopupXP(xp); setShowXPPopup(true);
-      setTimeout(() => setShowXPPopup(false), 1200);
+      setScore(s => s + 1); 
+      setStreak(s => s + 1); 
+      setConsecutiveWrong(0);
     } else {
-      setStreak(0); setConsecutiveWrong(cw => cw + 1);
+      setStreak(0); 
+      setConsecutiveWrong(cw => cw + 1);
     }
   }, [answered, currentQ, questions, streak]);
 

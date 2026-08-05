@@ -97,10 +97,15 @@ export default function DashboardPage() {
       {/* Stats row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Quizzes Taken', value: loading ? '—' : totalAttempts, icon: BookOpen, color: 'var(--color-primary)' },
+          { label: 'Assessments Taken', value: loading ? '—' : totalAttempts, icon: BookOpen, color: 'var(--color-primary)' },
           { label: 'Avg Score', value: loading ? '—' : `${avgScore}%`, icon: TrendingUp, color: '#22C55E' },
           { label: 'Best Score', value: loading ? '—' : `${bestScore}%`, icon: Award, color: '#F59E0B' },
-          { label: 'Total XP', value: loading ? '—' : totalXP.toLocaleString(), icon: Zap, color: '#8B5CF6' },
+          { 
+            label: 'Passed Tests', 
+            value: loading ? '—' : attempts.filter(a => a.score >= 60).length, 
+            icon: Target, 
+            color: '#8B5CF6' 
+          },
         ].map((stat, i) => {
           const Icon = stat.icon;
           return (
@@ -232,7 +237,9 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-right flex-shrink-0">
                     <div className="text-sm font-bold" style={{ color: scoreColor(a.score) }}>{a.score}%</div>
-                    <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>+{a.xp_earned} XP</div>
+                    <div className="text-xs" style={{ color: a.score >= 60 ? 'var(--color-success)' : 'var(--color-danger)' }}>
+                      {a.score >= 60 ? 'Passed' : 'Needs Prep'}
+                    </div>
                   </div>
                 </motion.div>
               ))}

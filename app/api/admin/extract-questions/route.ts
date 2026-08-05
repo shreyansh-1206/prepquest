@@ -4,7 +4,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? '');
 
-const EXTRACTION_PROMPT = `You are an expert at extracting multiple-choice questions from educational documents.
+const EXTRACTION_PROMPT = `You are an expert at extracting multiple-choice questions from educational assessment documents.
 
 Extract ALL multiple-choice questions from the following text. For each question, return a JSON array with this exact structure:
 [
@@ -12,20 +12,21 @@ Extract ALL multiple-choice questions from the following text. For each question
     "text": "The question text",
     "options": ["Option A", "Option B", "Option C", "Option D"],
     "correct_answer": 0,  // index of correct option (0-based)
-    "explanation": "Brief explanation of why this is correct",
+    "explanation": "Brief step-by-step solution breakdown",
     "difficulty": "easy" | "medium" | "hard",
-    "category": "reading comprehension" | "sentence correction" | "vocabulary" | "grammar",
-    "company": "tcs" | "amazon" | "infosys" | "google" | "wipro" | "microsoft" | "general",
-    "xp_reward": 15,  // 15 for easy, 25 for medium, 35 for hard
-    "coin_reward": 5   // 5 for easy, 10 for medium, 15 for hard
+    "domain": "Quantitative Aptitude" | "Logical Reasoning" | "Verbal Ability" | "Reading Comprehension" | "Grammar" | "Programming" | "DSA" | "Operating Systems" | "DBMS" | "Computer Networks" | "OOP" | "SQL" | "System Design",
+    "category": "verbal" | "aptitude" | "technical",
+    "subject": "Name of the subject (e.g., Computer Science, Aptitude, English)",
+    "topic": "Name of specific topic (e.g., Arrays, Time and Work, Reading Comprehension)",
+    "company": "amazon" | "microsoft" | "google" | "adobe" | "oracle" | "tcs" | "infosys" | "capgemini" | "accenture" | "wipro" | "cognizant" | "flipkart" | "general"
   }
 ]
 
 If you cannot determine the correct answer, use 0 as a placeholder.
 If you cannot determine difficulty, default to "medium".
-If you cannot determine category, use "reading comprehension".
-Return ONLY the JSON array, no other text.
-IMPORTANT: Ensure proper spacing between words in the question text and options. Do not squash words together (e.g., use "CHOOSE THE CORRECT SYNONYM", not "CHOOSETHECORRECTSYNONYM").
+If you cannot determine domain, select the closest fit from the list above.
+Return ONLY the JSON array, no markdown wrappers or extra text.
+IMPORTANT: Ensure proper spacing between words in the question text and options. Do not squash words together.
 
 Document content:
 `;
