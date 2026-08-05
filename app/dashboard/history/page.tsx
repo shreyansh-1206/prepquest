@@ -9,7 +9,6 @@ import {
   ChevronLeft, Filter, CheckCircle, XCircle
 } from 'lucide-react';
 import Link from 'next/link';
-import AppShell from '@/components/layout/AppShell';
 
 interface Attempt {
   id: string;
