@@ -73,10 +73,8 @@ export default function TopBar() {
     <header
       className="sticky top-0 z-30 px-4 md:px-6 h-16 flex items-center justify-between gap-4"
       style={{
-        background: 'var(--color-surface-translucent)',
+        background: 'var(--color-surface)',
         borderBottom: '1px solid var(--color-border)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
       }}
     >
       {/* Mobile Logo */}
@@ -84,7 +82,7 @@ export default function TopBar() {
         <div
           className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm"
           style={{
-            background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%)',
+            background: 'var(--color-primary)',
             borderRadius: 'var(--radius-sm)',
           }}
         >

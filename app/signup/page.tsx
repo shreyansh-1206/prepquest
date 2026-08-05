@@ -58,53 +58,41 @@ export default function SignupPage() {
     <div className="min-h-screen flex" style={{ background: 'var(--color-bg)' }}>
       {/* Left panel */}
       <div
-        className="hidden lg:flex flex-col justify-between w-5/12 p-12 relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #8B5CF6 0%, var(--color-primary) 50%, #3B82F6 100%)' }}
+        className="hidden lg:flex flex-col justify-between w-5/12 p-12 relative"
+        style={{ background: 'var(--color-primary)' }}
       >
-        <div className="absolute inset-0 bg-dots-pattern opacity-15 pointer-events-none" />
-        <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full opacity-10" style={{ background: 'white' }} />
-
         <div className="relative">
           <Link href="/" className="flex items-center gap-3">
-            <div className="w-9 h-9 flex items-center justify-center text-white font-bold" style={{ background: 'rgba(255,255,255,0.2)', borderRadius: 'var(--radius-sm)' }}>P</div>
-            <span className="text-lg font-bold text-white">PrepQuest</span>
+            <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm" style={{ background: 'rgba(255,255,255,0.2)', borderRadius: 'var(--radius-sm)' }}>P</div>
+            <span className="text-base font-bold text-white">PrepQuest</span>
           </Link>
         </div>
 
         <div className="relative">
-
-          <h2 className="text-3xl font-bold text-white mb-5" style={{ letterSpacing: '-0.03em', lineHeight: 1.2 }}>
-            Start your journey to placement success.
+          <h2 className="text-2xl font-bold text-white mb-4" style={{ letterSpacing: '-0.02em', lineHeight: 1.25 }}>
+            Start your assessment & practice journey.
           </h2>
           <div className="space-y-3">
             {perks.map((perk, i) => (
-              <motion.div
+              <div
                 key={i}
-                initial={{ opacity: 0, x: -16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 + i * 0.1 }}
                 className="flex items-center gap-3"
               >
-                <span className="text-sm text-white/80">{perk}</span>
-              </motion.div>
+                <span className="text-xs text-white/90 font-medium">{perk}</span>
+              </div>
             ))}
           </div>
         </div>
 
-        <p className="relative text-white/40 text-xs">© 2026 PrepQuest</p>
+        <p className="relative text-white/60 text-xs">© 2026 PrepQuest Platform</p>
       </div>
 
       {/* Right panel — form */}
       <div className="flex-1 flex items-center justify-center p-6 md:p-12 overflow-y-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-sm"
-        >
+        <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="flex items-center gap-2.5 mb-8 lg:hidden">
-            <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm" style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-sm)' }}>P</div>
+            <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm" style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-sm)' }}>P</div>
             <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
           </div>
 
@@ -253,7 +241,7 @@ export default function SignupPage() {
               <span className="font-semibold" style={{ color: 'var(--color-primary)' }}>Sign in</span>
             </Link>
           </p>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

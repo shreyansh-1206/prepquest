@@ -72,72 +72,60 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex" style={{ background: 'var(--color-bg)' }}>
-      {/* Left panel — decorative */}
+      {/* Left panel — clean flat background */}
       <div
-        className="hidden lg:flex flex-col justify-between w-5/12 p-12 relative overflow-hidden"
+        className="hidden lg:flex flex-col justify-between w-5/12 p-12 relative"
         style={{
-          background: 'linear-gradient(135deg, var(--color-primary) 0%, #8B5CF6 60%, #A78BFA 100%)',
+          background: 'var(--color-primary)',
         }}
       >
-        <div className="absolute inset-0 bg-dots-pattern opacity-15 pointer-events-none" />
-        <div className="absolute -bottom-20 -right-20 w-64 h-64 rounded-full opacity-10" style={{ background: 'white' }} />
-        <div className="absolute top-20 -left-10 w-40 h-40 rounded-full opacity-10" style={{ background: 'white' }} />
-
         <div className="relative">
           <Link href="/" className="flex items-center gap-3">
-            <div className="w-9 h-9 flex items-center justify-center text-white font-bold" style={{ background: 'rgba(255,255,255,0.2)', borderRadius: 'var(--radius-sm)', backdropFilter: 'blur(8px)' }}>
+            <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm" style={{ background: 'rgba(255,255,255,0.2)', borderRadius: 'var(--radius-sm)' }}>
               P
             </div>
-            <span className="text-lg font-bold text-white">PrepQuest</span>
+            <span className="text-base font-bold text-white">PrepQuest</span>
           </Link>
         </div>
 
         <div className="relative">
-          <h2 className="text-3xl font-bold text-white mb-4" style={{ letterSpacing: '-0.03em', lineHeight: 1.2 }}>
-            Your placement success <br />starts here.
+          <h2 className="text-2xl font-bold text-white mb-3" style={{ letterSpacing: '-0.02em', lineHeight: 1.25 }}>
+            Assessment Management <br />Platform
           </h2>
-          <p className="text-white/75 text-sm mb-8 leading-relaxed">
-            Join thousands of students mastering verbal ability for top company placements.
+          <p className="text-white/80 text-xs mb-6 leading-relaxed">
+            Secure, proctored testing and combinatorial practice repository for institutional excellence.
           </p>
-          <div className="space-y-4">
+          <div className="space-y-3">
             {highlights.map((item, i) => {
               const Icon = item.icon;
               return (
-                <motion.div
+                <div
                   key={i}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.2 + i * 0.1 }}
                   className="flex items-center gap-3"
                 >
-                  <div className="w-8 h-8 flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 'var(--radius-sm)' }}>
-                    <Icon size={15} className="text-white" />
+                  <div className="w-7 h-7 flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 'var(--radius-sm)' }}>
+                    <Icon size={14} className="text-white" />
                   </div>
-                  <span className="text-sm text-white/80">{item.text}</span>
-                </motion.div>
+                  <span className="text-xs text-white/90 font-medium">{item.text}</span>
+                </div>
               );
             })}
           </div>
         </div>
 
         <div className="relative">
-          <p className="text-white/40 text-xs">© 2026 PrepQuest</p>
+          <p className="text-white/60 text-xs">© 2026 PrepQuest Platform</p>
         </div>
       </div>
 
       {/* Right panel — login form */}
       <div className="flex-1 flex items-center justify-center p-6 md:p-12">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-sm"
-        >
+        <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="flex items-center gap-2.5 mb-8 lg:hidden">
             <div
               className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm"
-              style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-sm)' }}
+              style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-sm)' }}
             >
               P
             </div>
@@ -283,7 +271,7 @@ export default function LoginPage() {
               </Link>
             </p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

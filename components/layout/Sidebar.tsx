@@ -14,7 +14,7 @@ const navSections = [
     label: 'Main Navigation',
     items: [
       { label: 'Dashboard',    href: '/dashboard',          icon: LayoutDashboard },
-      { label: 'Assessments',  href: '/quiz',               icon: Zap, badge: 'Live' },
+      { label: 'Assessments',  href: '/quiz',               icon: Zap },
       { label: 'Practice',     href: '/practice',           icon: BookOpen },
       { label: 'My History',   href: '/dashboard/history',  icon: History },
     ]
@@ -43,52 +43,50 @@ export default function Sidebar() {
       style={{
         background: 'var(--color-surface)',
         borderRight: '1px solid var(--color-border)',
-        boxShadow: 'var(--shadow-1)',
       }}
     >
       {/* Logo */}
-      <div className="p-6 pb-5">
-        <Link href="/dashboard" className="flex items-center gap-3 group">
+      <div className="p-5 border-b" style={{ borderColor: 'var(--color-border)' }}>
+        <Link href="/dashboard" className="flex items-center gap-3">
           <div
-            className="w-9 h-9 flex items-center justify-center text-white font-bold text-base flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
             style={{
-              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%)',
-              borderRadius: 'var(--radius-sm)',
-              boxShadow: 'var(--shadow-primary)',
+              background: 'var(--color-primary)',
+              borderRadius: 'var(--radius-md)',
             }}
           >
             P
           </div>
           <div>
-            <span className="text-base font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
+            <span className="text-sm font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
               PrepQuest
             </span>
-            <p className="text-xs" style={{ color: 'var(--color-text-muted)', marginTop: '1px' }}>Assessment Platform</p>
+            <p className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>Assessment Platform</p>
           </div>
         </Link>
       </div>
 
       {/* User Card */}
-      <div className="mx-4 mb-5 p-3.5" style={{
+      <div className="mx-4 my-4 p-3" style={{
         background: 'var(--color-surface-secondary)',
-        borderRadius: 'var(--radius-lg)',
+        borderRadius: 'var(--radius-md)',
         border: '1px solid var(--color-border)',
       }}>
         <div className="flex items-center gap-3">
           <div
-            className="w-9 h-9 flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
             style={{
-              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
+              background: 'var(--color-primary)',
               borderRadius: 'var(--radius-full)',
             }}
           >
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
+            <p className="text-xs font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
               {profile?.full_name ?? 'User'}
             </p>
-            <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
+            <p className="text-[11px] truncate" style={{ color: 'var(--color-text-muted)' }}>
               {roleDisplay}
             </p>
           </div>
@@ -100,9 +98,9 @@ export default function Sidebar() {
         <div className="px-4 mb-4">
           <Link
             href="/admin"
-            className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold rounded-xl text-white transition-all duration-150 shadow-sm hover:opacity-90"
+            className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold rounded-md text-white transition-colors"
             style={{
-              background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
+              background: 'var(--color-primary)',
             }}
           >
             <Shield size={14} />
@@ -112,12 +110,12 @@ export default function Sidebar() {
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 space-y-6 overflow-y-auto py-2 scrollbar-hide">
+      <nav className="flex-1 px-3 space-y-5 overflow-y-auto py-2 scrollbar-hide">
         {navSections.map((section) => (
           <div key={section.label}>
             <p
-              className="px-3 mb-2 text-xs font-semibold uppercase tracking-wider"
-              style={{ color: 'var(--color-text-muted)', letterSpacing: '0.08em' }}
+              className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider"
+              style={{ color: 'var(--color-text-muted)' }}
             >
               {section.label}
             </p>
@@ -130,7 +128,7 @@ export default function Sidebar() {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-150 group relative',
+                      'flex items-center gap-3 px-3 py-2 rounded-md transition-colors relative',
                       isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
                     )}
                     style={isActive ? {
@@ -140,26 +138,14 @@ export default function Sidebar() {
                   >
                     {isActive && (
                       <div
-                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
+                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-full"
                         style={{ background: 'var(--color-primary)' }}
                       />
                     )}
-                    <Icon size={17} strokeWidth={isActive ? 2.5 : 2} className="flex-shrink-0" />
-                    <span className={cn('text-sm flex-1', isActive ? 'font-semibold' : 'font-medium')}>
+                    <Icon size={16} strokeWidth={isActive ? 2.5 : 2} className="flex-shrink-0" />
+                    <span className={cn('text-xs flex-1', isActive ? 'font-bold' : 'font-medium')}>
                       {item.label}
                     </span>
-                    {item.badge && (
-                      <span
-                        className="text-xs font-semibold px-2 py-0.5"
-                        style={{
-                          background: isActive ? 'rgba(109,93,252,0.15)' : 'var(--color-primary-subtle)',
-                          color: 'var(--color-primary)',
-                          borderRadius: 'var(--radius-full)',
-                        }}
-                      >
-                        {item.badge}
-                      </span>
-                    )}
                   </Link>
                 );
               })}
