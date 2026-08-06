@@ -1,109 +1,107 @@
 @import "tailwindcss";
 
-/* ─── Nexsas Premium SaaS Design System Tokens ──────────────────────────── */
+/* ─── Vibrant Neo-Brutalist Claymorphism Tokens ──────────────────────────── */
 :root {
-  /* Brand & Core Palette */
-  --color-primary: #0F172A;
-  --color-primary-light: #334155;
-  --color-primary-dark: #020617;
-  --color-primary-subtle: rgba(15, 23, 42, 0.05);
-  --color-primary-muted: rgba(15, 23, 42, 0.10);
+  /* Brand Palette — Friendly, Bold, Vibrant (Duolingo / LearnHub style) */
+  --color-primary: #10B981;          /* Emerald Green CTA */
+  --color-primary-dark: #059669;
+  --color-primary-subtle: #D1FAE5;
+  
+  --color-secondary: #7DD3FC;        /* Sky Blue Secondary */
+  --color-secondary-subtle: #E0F2FE;
 
-  /* Accent Volt & Violet (From reference styling) */
-  --color-accent-lime: #84CC16;
-  --color-accent-lime-subtle: rgba(132, 204, 22, 0.15);
-  --color-accent-violet: #8B5CF6;
-  --color-accent-violet-subtle: rgba(139, 92, 246, 0.12);
-  --color-accent-blue: #3B82F6;
+  --color-coral: #FCA5A5;            /* Soft Coral Pink */
+  --color-coral-subtle: #FEE2E2;
 
-  /* Semantic Colors */
-  --color-success: #10B981;
-  --color-success-subtle: rgba(16, 185, 129, 0.10);
-  --color-warning: #F59E0B;
-  --color-warning-subtle: rgba(245, 158, 11, 0.10);
-  --color-danger: #EF4444;
-  --color-danger-subtle: rgba(239, 68, 68, 0.10);
-  --color-info: #3B82F6;
-  --color-info-subtle: rgba(59, 130, 246, 0.10);
+  --color-yellow: #FDE047;           /* Sunshine Yellow */
+  --color-yellow-subtle: #FEF9C3;
 
-  /* Backgrounds & Surfaces */
-  --color-bg: #F8FAFC;
+  --color-mint: #86EFAC;             /* Fresh Mint Green */
+  --color-mint-subtle: #DCFCE7;
+
+  --color-purple: #C084FC;           /* Lilac Purple */
+  --color-purple-subtle: #F3E8FF;
+
+  /* Ink & Stroke (Hard Outlines) */
+  --color-ink: #0F172A;              /* Deep Navy Dark Stroke */
+  --color-border: #0F172A;           /* Default 2.5px hard border */
+  --color-border-subtle: #CBD5E1;
+
+  /* Surfaces & Backgrounds */
+  --color-bg: #FAF8F5;               /* Warm Soft Cream Background (From Reference) */
   --color-surface: #FFFFFF;
   --color-surface-secondary: #F1F5F9;
   --color-surface-tertiary: #E2E8F0;
-  --color-surface-glass: rgba(255, 255, 255, 0.82);
 
   /* Typography */
   --color-text-primary: #0F172A;
-  --color-text-secondary: #475569;
+  --color-text-secondary: #334155;
   --color-text-muted: #64748B;
-  --color-text-placeholder: #94A3B8;
 
-  /* Hairline Borders */
-  --color-border: #E2E8F0;
-  --color-border-subtle: #F1F5F9;
-  --color-border-strong: #CBD5E1;
-
-  /* Elevation & Soft Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
-  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
-  --shadow-pill: 0 8px 24px -4px rgba(15, 23, 42, 0.12);
+  /* Hard Offset Clay Shadows */
+  --shadow-clay-sm: 2px 2px 0px #0F172A;
+  --shadow-clay-md: 4px 4px 0px #0F172A;
+  --shadow-clay-lg: 6px 6px 0px #0F172A;
+  --shadow-clay-hover: 6px 6px 0px #0F172A;
+  --shadow-clay-active: 1px 1px 0px #0F172A;
 
   /* Radius Tokens */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
   --radius-pill: 9999px;
 
   --sidebar-width: 260px;
 }
 
-/* ─── Dark Theme Tokens ─────────────────────────────────────────────────── */
+/* ─── Dark Mode Neo-Brutalist Tokens ─────────────────────────────────────── */
 .dark {
-  --color-primary: #818CF8;
-  --color-primary-light: #A5B4FC;
-  --color-primary-dark: #6366F1;
-  --color-primary-subtle: rgba(129, 140, 248, 0.12);
-  --color-primary-muted: rgba(129, 140, 248, 0.20);
+  --color-primary: #10B981;
+  --color-primary-dark: #059669;
+  --color-primary-subtle: rgba(16, 185, 129, 0.2);
 
-  --color-accent-lime: #A3E635;
-  --color-accent-lime-subtle: rgba(163, 230, 53, 0.18);
-  --color-accent-violet: #C084FC;
+  --color-secondary: #38BDF8;
+  --color-secondary-subtle: rgba(56, 189, 248, 0.2);
 
-  --color-bg: #090D16;
-  --color-surface: #121824;
-  --color-surface-secondary: #0E131D;
-  --color-surface-tertiary: #1E2638;
-  --color-surface-glass: rgba(18, 24, 36, 0.85);
+  --color-coral: #F87171;
+  --color-coral-subtle: rgba(248, 113, 113, 0.2);
+
+  --color-yellow: #FACC15;
+  --color-yellow-subtle: rgba(250, 204, 21, 0.2);
+
+  --color-mint: #4ADE80;
+  --color-mint-subtle: rgba(74, 222, 128, 0.2);
+
+  --color-purple: #A855F7;
+  --color-purple-subtle: rgba(168, 85, 247, 0.2);
+
+  --color-ink: #0F172A;
+  --color-border: #0F172A;
+
+  --color-bg: #0B0F19;               /* Deep Slate Navy */
+  --color-surface: #1E293B;
+  --color-surface-secondary: #0F172A;
+  --color-surface-tertiary: #334155;
 
   --color-text-primary: #F8FAFC;
-  --color-text-secondary: #CBD5E1;
+  --color-text-secondary: #E2E8F0;
   --color-text-muted: #94A3B8;
-  --color-text-placeholder: #64748B;
 
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-subtle: rgba(255, 255, 255, 0.05);
-  --color-border-strong: rgba(255, 255, 255, 0.15);
-
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
-  --shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-clay-sm: 2px 2px 0px #0F172A;
+  --shadow-clay-md: 4px 4px 0px #0F172A;
+  --shadow-clay-lg: 6px 6px 0px #0F172A;
 }
 
 /* ─── Theme Mapping ──────────────────────────────────────────────────────── */
 @theme inline {
   --color-background: var(--color-bg);
   --color-foreground: var(--color-text-primary);
-  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* ─── Base Styles ────────────────────────────────────────────────────────── */
+/* ─── Base Reset & Global Styles ─────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -117,7 +115,7 @@ html {
 body {
   background: var(--color-bg);
   color: var(--color-text-primary);
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   min-height: 100vh;
@@ -125,262 +123,276 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.25;
+  line-height: 1.2;
   color: var(--color-text-primary);
-}
-
-/* Serif Accent Text Class (As seen in Nexsas reference "workflow with Nexsas") */
-.serif-italic {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
 }
 
 .mono-chip {
   font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
 }
 
-/* ─── Glass & Mesh Gradient Backgrounds ──────────────────────────────────── */
-.bg-saas-mesh {
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(132, 204, 22, 0.08) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
-}
+/* ─── Neo-Brutalist Claymorphic Component Classes ─────────────────────────── */
 
-.dark .bg-saas-mesh {
-  background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(163, 230, 53, 0.06) 0%, transparent 60%),
-    radial-gradient(ellipse at 80% 20%, rgba(192, 132, 252, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 50%);
-}
-
-.glass-pill-header {
-  background: var(--color-surface-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-md);
-}
-
-.saas-card {
+/* 1. Clay Cards */
+.clay-card {
   background: var(--color-surface);
+  border: 2.5px solid var(--color-border);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
-  overflow: hidden;
-}
-
-.saas-card-interactive {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
-  cursor: pointer;
-  overflow: hidden;
-}
-
-.saas-card-interactive:hover {
-  border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-.clay-card, .glass-card {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-clay-md);
+  transition: transform 150ms ease, box-shadow 150ms ease;
   overflow: hidden;
 }
 
 .clay-card-interactive {
   background: var(--color-surface);
+  border: 2.5px solid var(--color-border);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 150ms ease;
-  overflow: hidden;
+  box-shadow: var(--shadow-clay-md);
+  transition: transform 150ms ease, box-shadow 150ms ease;
   cursor: pointer;
-}
-.clay-card-interactive:hover {
-  border-color: var(--color-primary);
+  overflow: hidden;
 }
 
-/* ─── Buttons ────────────────────────────────────────────────────────────── */
-.btn-primary, .btn-saas-primary {
+.clay-card-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-clay-lg);
+}
+
+.clay-card-interactive:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-clay-sm);
+}
+
+/* Backward compatibility classes */
+.saas-card {
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-clay-md);
+  overflow: hidden;
+}
+
+.saas-card-interactive {
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-clay-md);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.saas-card-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-clay-lg);
+}
+
+/* 2. Clay Buttons */
+.clay-btn-primary, .btn-saas-primary, .btn-primary {
   display: inline-flex;
-  align-items: center;
+  items-center: center;
   justify-content: center;
-  gap: 8px;
+  gap: 0.5rem;
   background: var(--color-primary);
   color: #FFFFFF;
-  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  border: 2.5px solid var(--color-border);
   border-radius: var(--radius-pill);
-  font-weight: 600;
-  font-size: 13px;
-  padding: 9px 20px;
-  box-shadow: var(--shadow-sm);
-  transition: all 150ms ease;
+  box-shadow: var(--shadow-clay-md);
+  padding: 0.625rem 1.5rem;
   cursor: pointer;
-  white-space: nowrap;
-}
-.btn-primary:hover, .btn-saas-primary:hover {
-  background: var(--color-primary-light);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  user-select: none;
 }
 
-.btn-secondary, .btn-saas-secondary {
+.clay-btn-primary:hover, .btn-saas-primary:hover, .btn-primary:hover {
+  background: var(--color-primary-dark);
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-clay-lg);
+}
+
+.clay-btn-primary:active, .btn-saas-primary:active, .btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-clay-sm);
+}
+
+.clay-btn-secondary, .btn-saas-secondary {
+  display: inline-flex;
+  items-center: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--color-secondary);
+  color: var(--color-ink);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-clay-md);
+  padding: 0.625rem 1.5rem;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  user-select: none;
+}
+
+.clay-btn-secondary:hover, .btn-saas-secondary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-clay-lg);
+}
+
+.clay-btn-secondary:active, .btn-saas-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-clay-sm);
+}
+
+.clay-btn-coral {
+  display: inline-flex;
+  items-center: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--color-coral);
+  color: var(--color-ink);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-clay-md);
+  padding: 0.625rem 1.5rem;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.clay-btn-coral:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-clay-lg);
+}
+
+.clay-btn-yellow, .btn-accent-volt {
+  display: inline-flex;
+  items-center: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--color-yellow);
+  color: var(--color-ink);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-clay-md);
+  padding: 0.625rem 1.5rem;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.clay-btn-yellow:hover, .btn-accent-volt:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-clay-lg);
+}
+
+/* 3. Clay Badges & Pills */
+.clay-badge, .badge {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--color-surface-secondary);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
+  gap: 0.375rem;
+  padding: 0.25rem 0.875rem;
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-pill);
-  font-weight: 600;
-  font-size: 13px;
-  padding: 9px 20px;
-  transition: all 150ms ease;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn-secondary:hover, .btn-saas-secondary:hover {
-  background: var(--color-surface-tertiary);
-  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-clay-sm);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
 }
 
-.btn-ghost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: transparent;
-  color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-weight: 500;
-  font-size: 13px;
-  padding: 8px 18px;
-  transition: all 150ms ease;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn-ghost:hover {
-  background: var(--color-surface-secondary);
-  color: var(--color-text-primary);
+.clay-badge-mint {
+  background: var(--color-mint);
+  color: var(--color-ink);
 }
 
-.btn-danger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: var(--color-danger-subtle);
-  color: var(--color-danger);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-  font-size: 13px;
-  padding: 8px 18px;
-  cursor: pointer;
+.clay-badge-coral {
+  background: var(--color-coral);
+  color: var(--color-ink);
 }
 
-/* Accent Volt Badge Button (e.g. "Purchase" badge in Nexsas reference) */
-.btn-accent-volt {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: var(--color-accent-lime);
-  color: #0F172A;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 12px;
-  padding: 6px 14px;
-  box-shadow: 0 2px 8px rgba(132, 204, 22, 0.3);
-  transition: all 150ms ease;
-  cursor: pointer;
-}
-.btn-accent-volt:hover {
-  filter: brightness(1.05);
-  transform: translateY(-1px);
+.clay-badge-yellow {
+  background: var(--color-yellow);
+  color: var(--color-ink);
 }
 
-/* ─── Inputs ─────────────────────────────────────────────────────────────── */
+.clay-badge-sky {
+  background: var(--color-secondary);
+  color: var(--color-ink);
+}
+
+.clay-badge-purple {
+  background: var(--color-purple);
+  color: var(--color-ink);
+}
+
+/* 4. Clay Inputs */
 .clay-input, .saas-input {
   width: 100%;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: 2.5px solid var(--color-border);
   border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-clay-sm);
+  padding: 0.625rem 1.25rem;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
   color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 400;
-  padding: 10px 16px;
   outline: none;
-  transition: all 150ms ease;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
+
 .clay-input:focus, .saas-input:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-subtle);
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-clay-md);
+  border-color: var(--color-border);
 }
-.clay-input::placeholder, .saas-input::placeholder { color: var(--color-text-placeholder); }
 
-/* ─── Badges & Chips ─────────────────────────────────────────────────────── */
-.badge, .badge-saas-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-}
-.badge-primary { background: var(--color-primary-subtle); color: var(--color-primary); }
-.badge-success { background: var(--color-success-subtle); color: var(--color-success); }
-.badge-warning { background: var(--color-warning-subtle); color: var(--color-warning); }
-.badge-danger  { background: var(--color-danger-subtle);  color: var(--color-danger); }
-.badge-info    { background: var(--color-info-subtle);    color: var(--color-info); }
-.badge-muted   { background: var(--color-surface-secondary); color: var(--color-text-secondary); }
-.badge-volt    { background: var(--color-accent-lime-subtle); color: #4D7C0F; }
-
-/* ─── Progress Bar ───────────────────────────────────────────────────────── */
+/* 5. Clay Progress Bar */
 .progress-track {
-  width: 100%;
   background: var(--color-surface-secondary);
+  border: 2.5px solid var(--color-border);
   border-radius: var(--radius-pill);
   overflow: hidden;
+  box-shadow: var(--shadow-clay-sm);
 }
-.progress-fill {
-  height: 100%;
+
+.progress-bar-fill {
   background: var(--color-primary);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 500ms ease;
+}
+
+/* 6. Floating Header Navbar Container */
+.clay-nav-header, .glass-pill-header {
+  background: var(--color-surface);
+  border: 2.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-clay-md);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-secondary);
+  border: 2px solid var(--color-border);
   border-radius: var(--radius-pill);
 }
 
-/* ─── Nav Active Pill ────────────────────────────────────────────────────── */
-.nav-item-active {
-  background: var(--color-primary-subtle);
-  color: var(--color-primary);
-  border-radius: var(--radius-pill);
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
 }
-
-.gradient-text {
-  color: var(--color-text-primary);
-  font-weight: 700;
-}
-
-/* Utility */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar { display: none; }

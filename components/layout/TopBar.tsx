@@ -95,35 +95,27 @@ export default function TopBar() {
 
       {/* Search Bar — Desktop */}
       <div
-        className="hidden md:flex items-center gap-2.5 flex-1 max-w-md px-4 py-2 transition-all duration-200"
+        className="hidden md:flex items-center gap-2.5 flex-1 max-w-md px-4 py-2 transition-all duration-150"
         style={{
-          background: 'var(--color-surface-secondary)',
+          background: 'var(--color-surface)',
           borderRadius: 'var(--radius-pill)',
-          border: '1px solid var(--color-border)',
+          border: '2.5px solid var(--color-border)',
+          boxShadow: 'var(--shadow-clay-sm)',
         }}
       >
-        <Search size={14} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
+        <Search size={15} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
         <input
           type="text"
-          placeholder="Search quizzes, practice modules..."
-          className="bg-transparent text-xs outline-none flex-1 min-w-0 font-medium"
+          placeholder="Search quizzes, practice bank, topics..."
+          className="bg-transparent text-xs font-bold outline-none flex-1 min-w-0"
           style={{ color: 'var(--color-text-primary)' }}
-          onFocus={e => {
-            e.currentTarget.parentElement!.style.borderColor = 'var(--color-primary)';
-            e.currentTarget.parentElement!.style.boxShadow = '0 0 0 3px var(--color-primary-subtle)';
-            e.currentTarget.parentElement!.style.background = 'var(--color-surface)';
-          }}
-          onBlur={e => {
-            e.currentTarget.parentElement!.style.borderColor = 'var(--color-border)';
-            e.currentTarget.parentElement!.style.boxShadow = 'none';
-            e.currentTarget.parentElement!.style.background = 'var(--color-surface-secondary)';
-          }}
         />
         <kbd
-          className="hidden lg:flex items-center text-xs px-2 py-0.5 mono-chip font-semibold"
+          className="hidden lg:flex items-center text-xs px-2 py-0.5 mono-chip font-black"
           style={{
-            color: 'var(--color-text-muted)',
-            background: 'var(--color-surface-tertiary)',
+            color: 'var(--color-ink)',
+            background: 'var(--color-secondary)',
+            border: '1.5px solid var(--color-border)',
             borderRadius: 'var(--radius-pill)',
             fontSize: '10px',
           }}
