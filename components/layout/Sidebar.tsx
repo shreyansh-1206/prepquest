@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, BookOpen, Zap, User, History, Shield,
+  LayoutDashboard, BookOpen, Zap, User, History, Shield, Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
@@ -15,7 +15,7 @@ const navSections = [
     items: [
       { label: 'Dashboard',    href: '/dashboard',          icon: LayoutDashboard },
       { label: 'Assessments',  href: '/quiz',               icon: Zap },
-      { label: 'Practice',     href: '/practice',           icon: BookOpen },
+      { label: 'Practice Bank',href: '/practice',           icon: BookOpen },
       { label: 'My History',   href: '/dashboard/history',  icon: History },
     ]
   },
@@ -45,23 +45,23 @@ export default function Sidebar() {
         borderRight: '1px solid var(--color-border)',
       }}
     >
-      {/* Logo */}
-      <div className="p-5 border-b" style={{ borderColor: 'var(--color-border)' }}>
+      {/* Logo Container */}
+      <div className="p-5 border-b flex items-center justify-between" style={{ borderColor: 'var(--color-border)' }}>
         <Link href="/dashboard" className="flex items-center gap-3">
           <div
-            className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm"
             style={{
               background: 'var(--color-primary)',
-              borderRadius: 'var(--radius-md)',
+              borderRadius: 'var(--radius-pill)',
             }}
           >
             P
           </div>
           <div>
-            <span className="text-sm font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
+            <span className="text-sm font-bold tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
               PrepQuest
             </span>
-            <p className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>Assessment Platform</p>
+            <p className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>SaaS Assessment</p>
           </div>
         </Link>
       </div>
@@ -74,10 +74,10 @@ export default function Sidebar() {
       }}>
         <div className="flex items-center gap-3">
           <div
-            className="w-8 h-8 flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-sm"
             style={{
               background: 'var(--color-primary)',
-              borderRadius: 'var(--radius-full)',
+              borderRadius: 'var(--radius-pill)',
             }}
           >
             {initials}
@@ -86,9 +86,9 @@ export default function Sidebar() {
             <p className="text-xs font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
               {profile?.full_name ?? 'User'}
             </p>
-            <p className="text-[11px] truncate" style={{ color: 'var(--color-text-muted)' }}>
+            <span className="text-[10px] font-medium mono-chip inline-block" style={{ color: 'var(--color-text-muted)' }}>
               {roleDisplay}
-            </p>
+            </span>
           </div>
         </div>
       </div>
@@ -98,12 +98,9 @@ export default function Sidebar() {
         <div className="px-4 mb-4">
           <Link
             href="/admin"
-            className="flex items-center justify-center gap-2 w-full py-2 px-3 text-xs font-semibold rounded-md text-white transition-colors"
-            style={{
-              background: 'var(--color-primary)',
-            }}
+            className="btn-saas-primary w-full py-2 text-xs font-bold"
           >
-            <Shield size={14} />
+            <Shield size={13} />
             <span>Teacher Console</span>
           </Link>
         </div>
@@ -114,12 +111,12 @@ export default function Sidebar() {
         {navSections.map((section) => (
           <div key={section.label}>
             <p
-              className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider"
+              className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider mono-chip"
               style={{ color: 'var(--color-text-muted)' }}
             >
               {section.label}
             </p>
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {section.items.map((item) => {
                 const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
                 const Icon = item.icon;
@@ -128,22 +125,16 @@ export default function Sidebar() {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-3 px-3 py-2 rounded-md transition-colors relative',
-                      isActive ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)]'
+                      'flex items-center gap-3 px-3.5 py-2 rounded-full transition-all duration-150 relative cursor-pointer',
+                      isActive ? 'font-bold' : 'font-medium hover:bg-[var(--color-surface-secondary)]'
                     )}
-                    style={isActive ? {
-                      background: 'var(--color-primary-subtle)',
-                      color: 'var(--color-primary)',
-                    } : {}}
+                    style={{
+                      background: isActive ? 'var(--color-primary-subtle)' : 'transparent',
+                      color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                    }}
                   >
-                    {isActive && (
-                      <div
-                        className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-full"
-                        style={{ background: 'var(--color-primary)' }}
-                      />
-                    )}
-                    <Icon size={16} strokeWidth={isActive ? 2.5 : 2} className="flex-shrink-0" />
-                    <span className={cn('text-xs flex-1', isActive ? 'font-bold' : 'font-medium')}>
+                    <Icon size={15} strokeWidth={isActive ? 2.5 : 2} className="flex-shrink-0" />
+                    <span className="text-xs flex-1">
                       {item.label}
                     </span>
                   </Link>

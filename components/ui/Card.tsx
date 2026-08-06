@@ -9,10 +9,10 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const shadowMap = {
-  1: 'var(--shadow-1)',
-  2: 'var(--shadow-2)',
-  3: 'var(--shadow-3)',
-  4: 'var(--shadow-4)',
+  1: 'var(--shadow-sm)',
+  2: 'var(--shadow-md)',
+  3: 'var(--shadow-lg)',
+  4: 'var(--shadow-pill)',
 };
 
 const paddingMap = {
@@ -41,7 +41,7 @@ export function Card({
       )}
       style={{
         background: 'var(--color-surface)',
-        borderRadius: 'var(--radius-xl)',
+        borderRadius: 'var(--radius-lg)',
         border: '1px solid var(--color-border)',
         boxShadow: shadowMap[elevation],
         transition: interactive ? 'box-shadow 200ms ease, transform 200ms ease, border-color 200ms ease' : undefined,
@@ -49,8 +49,8 @@ export function Card({
       }}
       onMouseEnter={interactive ? (e) => {
         e.currentTarget.style.boxShadow = shadowMap[Math.min(elevation + 1, 4) as 1|2|3|4];
-        e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.borderColor = 'var(--color-primary)';
+        e.currentTarget.style.transform = 'translateY(-1px)';
+        e.currentTarget.style.borderColor = 'var(--color-border-strong)';
       } : undefined}
       onMouseLeave={interactive ? (e) => {
         e.currentTarget.style.boxShadow = shadowMap[elevation];

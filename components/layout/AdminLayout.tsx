@@ -58,39 +58,35 @@ export default function AdminLayout({ children, role: propRole }: AdminLayoutPro
         style={{
           background: 'var(--color-surface)',
           borderRight: '1px solid var(--color-border)',
-          boxShadow: 'var(--shadow-1)',
         }}
       >
         {/* Logo */}
         <div className="p-6 pb-5">
           <Link href={roleHref} className="flex items-center gap-3">
             <div
-              className="w-9 h-9 flex items-center justify-center text-white text-base"
+              className="w-9 h-9 flex items-center justify-center text-white text-base shadow-sm"
               style={{
-                background: effectiveRole === 'super_admin'
-                  ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
-                  : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
-                borderRadius: 'var(--radius-sm)',
-                boxShadow: 'var(--shadow-primary)',
+                background: 'var(--color-primary)',
+                borderRadius: 'var(--radius-pill)',
               }}
             >
               {effectiveRole === 'super_admin' ? '⚡' : '🛡️'}
             </div>
             <div>
-              <p className="text-sm font-bold" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>PrepQuest</p>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--color-text-muted)' }}>{roleLabel}</p>
+              <p className="text-sm font-bold tracking-tight" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</p>
+              <p className="text-[10px] font-medium mono-chip" style={{ color: 'var(--color-text-muted)' }}>{roleLabel}</p>
             </div>
           </Link>
         </div>
 
         {/* Role Badge */}
-        <div className="px-5 mb-5">
+        <div className="px-5 mb-4">
           <div
-            className="flex items-center gap-2 px-3 py-2"
+            className="flex items-center gap-2 px-3 py-1.5"
             style={{
               background: effectiveRole === 'super_admin' ? 'rgba(245,158,11,0.08)' : 'var(--color-primary-subtle)',
-              borderRadius: 'var(--radius-sm)',
-              border: `1px solid ${effectiveRole === 'super_admin' ? 'rgba(245,158,11,0.2)' : 'rgba(109,93,252,0.15)'}`,
+              borderRadius: 'var(--radius-pill)',
+              border: `1px solid ${effectiveRole === 'super_admin' ? 'rgba(245,158,11,0.2)' : 'var(--color-border)'}`,
             }}
           >
             <div
@@ -98,7 +94,7 @@ export default function AdminLayout({ children, role: propRole }: AdminLayoutPro
               style={{ background: effectiveRole === 'super_admin' ? '#F59E0B' : 'var(--color-primary)' }}
             />
             <span
-              className="text-xs font-semibold"
+              className="text-[11px] font-semibold mono-chip"
               style={{ color: effectiveRole === 'super_admin' ? '#B45309' : 'var(--color-primary)' }}
             >
               {roleLabel} Access
@@ -107,7 +103,7 @@ export default function AdminLayout({ children, role: propRole }: AdminLayoutPro
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto py-2 scrollbar-hide">
+        <nav className="flex-1 px-3 space-y-1 overflow-y-auto py-2 scrollbar-hide">
           {navItems.map(item => {
             const isActive = pathname === item.href || (item.href !== '/admin' && item.href !== '/super-admin' && pathname.startsWith(item.href));
             const Icon = item.icon;
@@ -115,25 +111,16 @@ export default function AdminLayout({ children, role: propRole }: AdminLayoutPro
               <Link key={item.href} href={item.href}>
                 <div
                   className={cn(
-                    'flex items-center gap-3 px-3 py-2.5 transition-all duration-150 cursor-pointer relative',
-                    isActive ? 'text-[var(--color-primary)]' : ''
+                    'flex items-center gap-3 px-3.5 py-2 rounded-full transition-all duration-150 cursor-pointer relative',
+                    isActive ? 'font-bold' : 'font-medium'
                   )}
                   style={{
-                    borderRadius: 'var(--radius-sm)',
                     background: isActive ? 'var(--color-primary-subtle)' : 'transparent',
                     color: isActive ? 'var(--color-primary)' : 'var(--color-text-secondary)',
                   }}
-                  onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = 'var(--color-surface-secondary)'; }}
-                  onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
                 >
-                  {isActive && (
-                    <div
-                      className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
-                      style={{ background: 'var(--color-primary)' }}
-                    />
-                  )}
-                  <Icon size={16} strokeWidth={isActive ? 2.5 : 2} style={{ flexShrink: 0 }} />
-                  <span className={cn('text-sm', isActive ? 'font-semibold' : 'font-medium')}>{item.label}</span>
+                  <Icon size={15} strokeWidth={isActive ? 2.5 : 2} style={{ flexShrink: 0 }} />
+                  <span className="text-xs">{item.label}</span>
                 </div>
               </Link>
             );
@@ -144,17 +131,15 @@ export default function AdminLayout({ children, role: propRole }: AdminLayoutPro
         <div className="p-4 mt-auto" style={{ borderTop: '1px solid var(--color-border)' }}>
           <Link href="/dashboard">
             <div
-              className="flex items-center gap-2 px-3 py-2.5 transition-all duration-150 cursor-pointer"
+              className="flex items-center gap-2 px-3 py-2 transition-all duration-150 cursor-pointer text-xs font-semibold rounded-full"
               style={{
                 background: 'var(--color-surface-secondary)',
-                borderRadius: 'var(--radius-sm)',
                 border: '1px solid var(--color-border)',
+                color: 'var(--color-text-secondary)',
               }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'var(--color-primary-subtle)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'var(--color-surface-secondary)')}
             >
-              <ChevronLeft size={15} style={{ color: 'var(--color-text-secondary)' }} />
-              <span className="text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>Student View</span>
+              <ChevronLeft size={14} />
+              <span>Student View</span>
             </div>
           </Link>
         </div>
@@ -166,31 +151,29 @@ export default function AdminLayout({ children, role: propRole }: AdminLayoutPro
         <header
           className="sticky top-0 z-30 px-6 lg:px-8 h-16 flex items-center justify-between gap-4"
           style={{
-            background: 'rgba(255,255,255,0.92)',
+            background: 'var(--color-surface-glass)',
+            backdropFilter: 'blur(16px)',
+            WebkitBackdropFilter: 'blur(16px)',
             borderBottom: '1px solid var(--color-border)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
           }}
         >
           {/* Mobile logo */}
           <div className="flex items-center gap-3 lg:hidden">
             <div
-              className="w-8 h-8 flex items-center justify-center text-sm"
+              className="w-8 h-8 flex items-center justify-center text-sm shadow-sm"
               style={{
-                background: effectiveRole === 'super_admin'
-                  ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
-                  : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
-                borderRadius: 'var(--radius-sm)',
+                background: 'var(--color-primary)',
+                borderRadius: 'var(--radius-pill)',
               }}
             >
               {effectiveRole === 'super_admin' ? '⚡' : '🛡️'}
             </div>
-            <span className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)' }}>{roleLabel}</span>
+            <span className="font-bold text-sm" style={{ color: 'var(--color-text-primary)' }}>{roleLabel}</span>
           </div>
 
           {/* Date — Desktop */}
-          <div className="hidden lg:flex items-center gap-2 text-sm" style={{ color: 'var(--color-text-muted)' }}>
-            <GraduationCap size={15} />
+          <div className="hidden lg:flex items-center gap-2 text-xs font-medium mono-chip" style={{ color: 'var(--color-text-muted)' }}>
+            <GraduationCap size={14} />
             <span>
               {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
             </span>
@@ -200,36 +183,35 @@ export default function AdminLayout({ children, role: propRole }: AdminLayoutPro
           <div className="flex items-center gap-3">
             <Link href={effectiveRole === 'super_admin' ? '/super-admin/notifications' : '/admin/notifications'}>
               <button
-                className="relative w-9 h-9 flex items-center justify-center transition-all hover:scale-105"
+                className="relative w-9 h-9 flex items-center justify-center transition-all hover:scale-105 cursor-pointer"
                 style={{
                   background: 'var(--color-surface-secondary)',
-                  borderRadius: 'var(--radius-sm)',
+                  borderRadius: 'var(--radius-pill)',
                   border: '1px solid var(--color-border)',
                 }}
               >
-                <Bell size={16} style={{ color: 'var(--color-text-secondary)' }} />
+                <Bell size={15} style={{ color: 'var(--color-text-secondary)' }} />
                 <span
                   className="absolute -top-1 -right-1 w-4 h-4 text-white flex items-center justify-center"
                   style={{
                     background: 'var(--color-danger)',
-                    borderRadius: 'var(--radius-full)',
+                    borderRadius: 'var(--radius-pill)',
                     fontSize: '9px',
                     fontWeight: 700,
-                    border: '2px solid white',
+                    border: '2px solid var(--color-surface)',
                   }}
                 >3</span>
               </button>
             </Link>
             <div
-              className="w-9 h-9 flex items-center justify-center text-sm"
+              className="w-9 h-9 flex items-center justify-center text-sm font-bold shadow-sm"
               style={{
-                background: effectiveRole === 'super_admin'
-                  ? 'linear-gradient(135deg, #F59E0B, #FCD34D)'
-                  : 'linear-gradient(135deg, var(--color-primary), var(--color-accent))',
-                borderRadius: 'var(--radius-full)',
+                background: 'var(--color-primary)',
+                color: '#FFFFFF',
+                borderRadius: 'var(--radius-pill)',
               }}
             >
-              {effectiveRole === 'super_admin' ? '👑' : '🛡️'}
+              {effectiveRole === 'super_admin' ? '⚡' : '🛡️'}
             </div>
           </div>
         </header>

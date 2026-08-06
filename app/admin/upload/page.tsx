@@ -150,10 +150,10 @@ export default function UploadPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-2xl font-bold flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.03em' }}>
-            <Sparkles size={24} style={{ color: 'var(--color-primary)' }} /> AI Extraction Engine
+          <h1 className="text-2xl font-extrabold flex items-center gap-2.5 mb-1 tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
+            <Sparkles size={24} style={{ color: 'var(--color-primary)' }} /> AI Ingestion <span className="serif-italic font-normal">Document Processing</span>
           </h1>
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Upload syllabus documents, lecture transcripts or test papers to automatically extract verbal quizzes</p>
+          <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Upload syllabus documents or question papers to automatically extract MCQs & metadata</p>
         </motion.div>
 
         {/* Upload Area */}
@@ -164,20 +164,20 @@ export default function UploadPage() {
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
             className={cn(
-              'p-12 text-center cursor-pointer transition-all duration-200 border-2 border-dashed flex flex-col items-center justify-center',
-              dragOver ? 'bg-[rgba(109,93,252,0.06)] border-[var(--color-primary)]' : 'bg-[var(--color-surface)] border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]'
+              'p-12 text-center cursor-pointer transition-all duration-200 border-2 border-dashed flex flex-col items-center justify-center saas-card',
+              dragOver ? 'bg-[var(--color-primary-subtle)] border-[var(--color-primary)]' : 'bg-[var(--color-surface)] border-[var(--color-border)] hover:bg-[var(--color-surface-secondary)]'
             )}
-            style={{ borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-2)' }}
+            style={{ borderRadius: 'var(--radius-xl)' }}
           >
             <input ref={fileInputRef} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={handleFileChange} />
-            <div className="w-16 h-16 flex items-center justify-center mb-4 text-white shadow-md"
-              style={{ background: 'linear-gradient(135deg, var(--color-primary), var(--color-accent))', borderRadius: 'var(--radius-xl)' }}>
-              <Upload size={24} />
+            <div className="w-14 h-14 flex items-center justify-center mb-4 text-white shadow-sm"
+              style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-pill)' }}>
+              <Upload size={22} />
             </div>
             <p className="text-sm font-bold mb-1" style={{ color: 'var(--color-text-primary)' }}>Upload assessment file</p>
-            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Supports PDF, DOCX, TXT up to 10MB</p>
+            <p className="text-xs font-medium mono-chip" style={{ color: 'var(--color-text-muted)' }}>Supports PDF, DOCX, TXT up to 10MB</p>
             {error && (
-              <div className="mt-6 flex items-center gap-2.5 p-3.5 text-xs font-semibold" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-lg)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--color-danger)' }}>
+              <div className="mt-6 flex items-center gap-2.5 p-3.5 text-xs font-semibold mono-chip" style={{ background: 'var(--color-danger-subtle)', borderRadius: 'var(--radius-pill)', border: '1px solid rgba(239,68,68,0.2)', color: 'var(--color-danger)' }}>
                 <AlertCircle size={15} /> {error}
               </div>
             )}

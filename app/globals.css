@@ -1,33 +1,37 @@
 @import "tailwindcss";
 
-/* ─── Design Tokens ──────────────────────────────────────────────────────── */
+/* ─── Nexsas Premium SaaS Design System Tokens ──────────────────────────── */
 :root {
-  /* Brand Colors — Single Crisp Accent Color */
-  --color-primary: #2563EB;
-  --color-primary-light: #3B82F6;
-  --color-primary-dark: #1D4ED8;
-  --color-primary-subtle: rgba(37, 99, 235, 0.08);
-  --color-primary-muted: rgba(37, 99, 235, 0.15);
+  /* Brand & Core Palette */
+  --color-primary: #0F172A;
+  --color-primary-light: #334155;
+  --color-primary-dark: #020617;
+  --color-primary-subtle: rgba(15, 23, 42, 0.05);
+  --color-primary-muted: rgba(15, 23, 42, 0.10);
 
-  --color-secondary: #3B82F6;
-  --color-accent: #2563EB;
+  /* Accent Volt & Violet (From reference styling) */
+  --color-accent-lime: #84CC16;
+  --color-accent-lime-subtle: rgba(132, 204, 22, 0.15);
+  --color-accent-violet: #8B5CF6;
+  --color-accent-violet-subtle: rgba(139, 92, 246, 0.12);
+  --color-accent-blue: #3B82F6;
 
   /* Semantic Colors */
-  --color-success: #16A34A;
-  --color-success-subtle: rgba(22, 163, 74, 0.08);
-  --color-warning: #D97706;
-  --color-warning-subtle: rgba(217, 119, 6, 0.08);
-  --color-danger: #DC2626;
-  --color-danger-subtle: rgba(220, 38, 38, 0.08);
-  --color-info: #2563EB;
-  --color-info-subtle: rgba(37, 99, 235, 0.08);
+  --color-success: #10B981;
+  --color-success-subtle: rgba(16, 185, 129, 0.10);
+  --color-warning: #F59E0B;
+  --color-warning-subtle: rgba(245, 158, 11, 0.10);
+  --color-danger: #EF4444;
+  --color-danger-subtle: rgba(239, 68, 68, 0.10);
+  --color-info: #3B82F6;
+  --color-info-subtle: rgba(59, 130, 246, 0.10);
 
-  /* Backgrounds — Clean Flat Colors */
+  /* Backgrounds & Surfaces */
   --color-bg: #F8FAFC;
   --color-surface: #FFFFFF;
   --color-surface-secondary: #F1F5F9;
   --color-surface-tertiary: #E2E8F0;
-  --color-surface-translucent: #FFFFFF;
+  --color-surface-glass: rgba(255, 255, 255, 0.82);
 
   /* Typography */
   --color-text-primary: #0F172A;
@@ -35,95 +39,71 @@
   --color-text-muted: #64748B;
   --color-text-placeholder: #94A3B8;
 
-  /* Borders */
+  /* Hairline Borders */
   --color-border: #E2E8F0;
   --color-border-subtle: #F1F5F9;
   --color-border-strong: #CBD5E1;
 
-  /* Crisp Shadows — No Heavy Blurs */
-  --shadow-1: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-2: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-3: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.04);
-  --shadow-4: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04);
-  --shadow-primary: 0 2px 4px rgba(37, 99, 235, 0.15);
-  --shadow-primary-lg: 0 4px 12px rgba(37, 99, 235, 0.20);
+  /* Elevation & Soft Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  --shadow-pill: 0 8px 24px -4px rgba(15, 23, 42, 0.12);
 
-  /* Clean Border Radius */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 20px;
-  --radius-full: 9999px;
+  /* Radius Tokens */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
 
-  /* Layout Spacing */
-  --sidebar-width: 256px;
-  --sidebar-bg: #FFFFFF;
-  --topbar-height: 64px;
+  --sidebar-width: 260px;
 }
 
 /* ─── Dark Theme Tokens ─────────────────────────────────────────────────── */
 .dark {
-  /* Brand Colors */
-  --color-primary: #3B82F6;
-  --color-primary-light: #60A5FA;
-  --color-primary-dark: #2563EB;
-  --color-primary-subtle: rgba(59, 130, 246, 0.12);
-  --color-primary-muted: rgba(59, 130, 246, 0.20);
+  --color-primary: #818CF8;
+  --color-primary-light: #A5B4FC;
+  --color-primary-dark: #6366F1;
+  --color-primary-subtle: rgba(129, 140, 248, 0.12);
+  --color-primary-muted: rgba(129, 140, 248, 0.20);
 
-  --color-secondary: #60A5FA;
-  --color-accent: #3B82F6;
+  --color-accent-lime: #A3E635;
+  --color-accent-lime-subtle: rgba(163, 230, 53, 0.18);
+  --color-accent-violet: #C084FC;
 
-  /* Semantic Colors */
-  --color-success: #22C55E;
-  --color-success-subtle: rgba(34, 197, 94, 0.12);
-  --color-warning: #F59E0B;
-  --color-warning-subtle: rgba(245, 158, 11, 0.12);
-  --color-danger: #EF4444;
-  --color-danger-subtle: rgba(239, 68, 68, 0.12);
-  --color-info: #3B82F6;
-  --color-info-subtle: rgba(59, 130, 246, 0.12);
+  --color-bg: #090D16;
+  --color-surface: #121824;
+  --color-surface-secondary: #0E131D;
+  --color-surface-tertiary: #1E2638;
+  --color-surface-glass: rgba(18, 24, 36, 0.85);
 
-  /* Backgrounds */
-  --color-bg: #0F172A;
-  --color-surface: #1E293B;
-  --color-surface-secondary: #0F172A;
-  --color-surface-tertiary: #334155;
-  --color-surface-translucent: #1E293B;
-
-  /* Typography */
   --color-text-primary: #F8FAFC;
   --color-text-secondary: #CBD5E1;
   --color-text-muted: #94A3B8;
   --color-text-placeholder: #64748B;
 
-  /* Borders */
-  --color-border: #334155;
-  --color-border-subtle: #1E293B;
-  --color-border-strong: #475569;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
+  --color-border-strong: rgba(255, 255, 255, 0.15);
 
-  /* Shadows */
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-2: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-3: 0 4px 6px rgba(0, 0, 0, 0.4);
-  --shadow-4: 0 10px 15px rgba(0, 0, 0, 0.5);
-  --shadow-primary: 0 2px 4px rgba(59, 130, 246, 0.15);
-  --shadow-primary-lg: 0 4px 12px rgba(59, 130, 246, 0.2);
-
-  /* Sidebar */
-  --sidebar-bg: #0F172A;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-pill: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
 /* ─── Theme Mapping ──────────────────────────────────────────────────────── */
 @theme inline {
   --color-background: var(--color-bg);
   --color-foreground: var(--color-text-primary);
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* ─── Base Reset ─────────────────────────────────────────────────────────── */
+/* ─── Base Styles ────────────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -137,7 +117,7 @@ html {
 body {
   background: var(--color-bg);
   color: var(--color-text-primary);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   min-height: 100vh;
@@ -145,90 +125,137 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1.25;
   color: var(--color-text-primary);
 }
 
-/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+/* Serif Accent Text Class (As seen in Nexsas reference "workflow with Nexsas") */
+.serif-italic {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
 }
-*::-webkit-scrollbar { width: 5px; height: 5px; }
-*::-webkit-scrollbar-track { background: transparent; }
-*::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: var(--radius-full);
-}
-*::-webkit-scrollbar-thumb:hover { background: var(--color-border-strong); }
 
-/* ─── Standard Cards ──────────────────────────────────────────────────────── */
+.mono-chip {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ─── Glass & Mesh Gradient Backgrounds ──────────────────────────────────── */
+.bg-saas-mesh {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(132, 204, 22, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 80%, rgba(59, 130, 246, 0.06) 0%, transparent 50%);
+}
+
+.dark .bg-saas-mesh {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(163, 230, 53, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(192, 132, 252, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 80%, rgba(99, 102, 241, 0.06) 0%, transparent 50%);
+}
+
+.glass-pill-header {
+  background: var(--color-surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+}
+
+.saas-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  overflow: hidden;
+}
+
+.saas-card-interactive {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.saas-card-interactive:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
 .clay-card, .glass-card {
   background: var(--color-surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
-  position: relative;
 }
 
 .clay-card-interactive {
   background: var(--color-surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-sm);
   transition: border-color 150ms ease;
   overflow: hidden;
   cursor: pointer;
 }
-
 .clay-card-interactive:hover {
   border-color: var(--color-primary);
 }
 
 /* ─── Buttons ────────────────────────────────────────────────────────────── */
-.btn-primary {
+.btn-primary, .btn-saas-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   background: var(--color-primary);
-  color: white;
+  color: #FFFFFF;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 13px;
-  padding: 8px 16px;
-  box-shadow: var(--shadow-primary);
-  transition: background-color 150ms ease;
+  padding: 9px 20px;
+  box-shadow: var(--shadow-sm);
+  transition: all 150ms ease;
   cursor: pointer;
   white-space: nowrap;
 }
-.btn-primary:hover {
-  background: var(--color-primary-dark);
+.btn-primary:hover, .btn-saas-primary:hover {
+  background: var(--color-primary-light);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
-.btn-secondary {
+.btn-secondary, .btn-saas-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--color-primary-subtle);
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary-muted);
-  border-radius: var(--radius-md);
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 13px;
-  padding: 8px 16px;
-  transition: background-color 150ms ease;
+  padding: 9px 20px;
+  transition: all 150ms ease;
   cursor: pointer;
   white-space: nowrap;
 }
-.btn-secondary:hover {
-  background: var(--color-primary-muted);
+.btn-secondary:hover, .btn-saas-secondary:hover {
+  background: var(--color-surface-tertiary);
+  border-color: var(--color-border-strong);
 }
 
 .btn-ghost {
@@ -239,11 +266,11 @@ h1, h2, h3, h4, h5, h6 {
   background: transparent;
   color: var(--color-text-secondary);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   font-weight: 500;
   font-size: 13px;
-  padding: 8px 16px;
-  transition: background-color 150ms ease;
+  padding: 8px 18px;
+  transition: all 150ms ease;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -259,41 +286,63 @@ h1, h2, h3, h4, h5, h6 {
   gap: 8px;
   background: var(--color-danger-subtle);
   color: var(--color-danger);
-  border: 1px solid rgba(220, 38, 38, 0.2);
-  border-radius: var(--radius-md);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-pill);
   font-weight: 600;
   font-size: 13px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   cursor: pointer;
 }
 
+/* Accent Volt Badge Button (e.g. "Purchase" badge in Nexsas reference) */
+.btn-accent-volt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--color-accent-lime);
+  color: #0F172A;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 14px;
+  box-shadow: 0 2px 8px rgba(132, 204, 22, 0.3);
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+.btn-accent-volt:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
 /* ─── Inputs ─────────────────────────────────────────────────────────────── */
-.clay-input {
+.clay-input, .saas-input {
   width: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   color: var(--color-text-primary);
   font-size: 13px;
   font-weight: 400;
-  padding: 9px 12px;
+  padding: 10px 16px;
   outline: none;
-  transition: border-color 150ms ease;
+  transition: all 150ms ease;
 }
-.clay-input:focus {
+.clay-input:focus, .saas-input:focus {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
 }
-.clay-input::placeholder { color: var(--color-text-placeholder); }
+.clay-input::placeholder, .saas-input::placeholder { color: var(--color-text-placeholder); }
 
-/* ─── Badges ─────────────────────────────────────────────────────────────── */
-.badge {
+/* ─── Badges & Chips ─────────────────────────────────────────────────────── */
+.badge, .badge-saas-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-size: 11px;
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 .badge-primary { background: var(--color-primary-subtle); color: var(--color-primary); }
@@ -302,34 +351,34 @@ h1, h2, h3, h4, h5, h6 {
 .badge-danger  { background: var(--color-danger-subtle);  color: var(--color-danger); }
 .badge-info    { background: var(--color-info-subtle);    color: var(--color-info); }
 .badge-muted   { background: var(--color-surface-secondary); color: var(--color-text-secondary); }
+.badge-volt    { background: var(--color-accent-lime-subtle); color: #4D7C0F; }
 
 /* ─── Progress Bar ───────────────────────────────────────────────────────── */
 .progress-track {
   width: 100%;
   background: var(--color-surface-secondary);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 .progress-fill {
   height: 100%;
   background: var(--color-primary);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-pill);
 }
 
-/* ─── Sidebar Active State ───────────────────────────────────────────────── */
+/* ─── Nav Active Pill ────────────────────────────────────────────────────── */
 .nav-item-active {
   background: var(--color-primary-subtle);
   color: var(--color-primary);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
 }
 
-/* ─── Clean Text Header ──────────────────────────────────────────────────── */
 .gradient-text {
   color: var(--color-text-primary);
   font-weight: 700;
 }
 
-/* ─── Utility Overrides ──────────────────────────────────────────────────── */
+/* Utility */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

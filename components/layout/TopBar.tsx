@@ -73,42 +73,44 @@ export default function TopBar() {
     <header
       className="sticky top-0 z-30 px-4 md:px-6 h-16 flex items-center justify-between gap-4"
       style={{
-        background: 'var(--color-surface)',
+        background: 'var(--color-surface-glass)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
         borderBottom: '1px solid var(--color-border)',
       }}
     >
       {/* Mobile Logo */}
       <div className="md:hidden flex items-center gap-2.5 flex-shrink-0">
         <div
-          className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm"
+          className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm shadow-sm"
           style={{
             background: 'var(--color-primary)',
-            borderRadius: 'var(--radius-sm)',
+            borderRadius: 'var(--radius-pill)',
           }}
         >
           P
         </div>
-        <span className="font-semibold text-sm" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
+        <span className="font-bold text-sm tracking-tight" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
       </div>
 
       {/* Search Bar — Desktop */}
       <div
-        className="hidden md:flex items-center gap-2.5 flex-1 max-w-sm px-4 py-2.5 transition-all duration-150"
+        className="hidden md:flex items-center gap-2.5 flex-1 max-w-md px-4 py-2 transition-all duration-200"
         style={{
           background: 'var(--color-surface-secondary)',
-          borderRadius: 'var(--radius-md)',
-          border: '1.5px solid var(--color-border)',
+          borderRadius: 'var(--radius-pill)',
+          border: '1px solid var(--color-border)',
         }}
       >
-        <Search size={15} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
+        <Search size={14} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
         <input
           type="text"
-          placeholder="Search quizzes, practice..."
-          className="bg-transparent text-sm outline-none flex-1 min-w-0"
+          placeholder="Search quizzes, practice modules..."
+          className="bg-transparent text-xs outline-none flex-1 min-w-0 font-medium"
           style={{ color: 'var(--color-text-primary)' }}
           onFocus={e => {
             e.currentTarget.parentElement!.style.borderColor = 'var(--color-primary)';
-            e.currentTarget.parentElement!.style.boxShadow = '0 0 0 3px rgba(109,93,252,0.12)';
+            e.currentTarget.parentElement!.style.boxShadow = '0 0 0 3px var(--color-primary-subtle)';
             e.currentTarget.parentElement!.style.background = 'var(--color-surface)';
           }}
           onBlur={e => {
@@ -118,13 +120,12 @@ export default function TopBar() {
           }}
         />
         <kbd
-          className="hidden lg:flex items-center text-xs px-1.5 py-0.5"
+          className="hidden lg:flex items-center text-xs px-2 py-0.5 mono-chip font-semibold"
           style={{
             color: 'var(--color-text-muted)',
-            background: 'var(--color-border)',
-            borderRadius: '5px',
-            fontSize: '11px',
-            fontFamily: 'inherit',
+            background: 'var(--color-surface-tertiary)',
+            borderRadius: 'var(--radius-pill)',
+            fontSize: '10px',
           }}
         >
           ⌘K
@@ -136,12 +137,12 @@ export default function TopBar() {
         {/* Role Badge if Admin/Super Admin */}
         {profile?.role && profile.role !== 'student' && (
           <span
-            className="hidden sm:inline-flex items-center px-2.5 py-1 text-xs font-semibold uppercase tracking-wider"
+            className="hidden sm:inline-flex items-center px-3 py-1 text-[10px] font-bold uppercase tracking-wider mono-chip"
             style={{
               background: 'var(--color-primary-subtle)',
               color: 'var(--color-primary)',
-              borderRadius: 'var(--radius-full)',
-              border: '1px solid rgba(109,93,252,0.2)',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--color-border)',
             }}
           >
             {profile.role.replace('_', ' ')}
@@ -151,38 +152,38 @@ export default function TopBar() {
         {/* Theme Toggle */}
         <button
           onClick={toggleTheme}
-          className="w-9 h-9 flex items-center justify-center transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer"
+          className="w-9 h-9 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
           style={{
             background: 'var(--color-surface-secondary)',
-            borderRadius: 'var(--radius-sm)',
+            borderRadius: 'var(--radius-pill)',
             border: '1px solid var(--color-border)',
           }}
           title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
         >
           {theme === 'light' ? (
-            <Moon size={16} className="text-[var(--color-text-secondary)]" />
+            <Moon size={15} className="text-[var(--color-text-secondary)]" />
           ) : (
-            <Sun size={16} className="text-[var(--color-text-secondary)] animate-pulse" />
+            <Sun size={15} className="text-[var(--color-accent-lime)] animate-pulse" />
           )}
         </button>
 
         {/* Notification Bell */}
         <Link href="/notifications">
           <button
-            className="relative w-9 h-9 flex items-center justify-center transition-all duration-150 hover:scale-105"
+            className="relative w-9 h-9 flex items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer"
             style={{
               background: 'var(--color-surface-secondary)',
-              borderRadius: 'var(--radius-sm)',
+              borderRadius: 'var(--radius-pill)',
               border: '1px solid var(--color-border)',
             }}
           >
-            <Bell size={16} style={{ color: 'var(--color-text-secondary)' }} />
+            <Bell size={15} style={{ color: 'var(--color-text-secondary)' }} />
             {unreadCount > 0 && (
               <span
                 className="absolute -top-1 -right-1 w-4 h-4 text-white flex items-center justify-center"
                 style={{
                   background: 'var(--color-danger)',
-                  borderRadius: 'var(--radius-full)',
+                  borderRadius: 'var(--radius-pill)',
                   fontSize: '9px',
                   fontWeight: 700,
                   border: '2px solid var(--color-surface)',
@@ -198,26 +199,26 @@ export default function TopBar() {
         <div className="relative">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="flex items-center gap-2 pl-2 pr-3 py-1.5 transition-all duration-150 hover:scale-[1.02]"
+            className="flex items-center gap-2.5 pl-2 pr-3 py-1 transition-all duration-200 hover:scale-[1.02] cursor-pointer"
             style={{
               background: 'var(--color-surface-secondary)',
-              borderRadius: 'var(--radius-full)',
+              borderRadius: 'var(--radius-pill)',
               border: '1px solid var(--color-border)',
             }}
           >
             <div
-              className="w-7 h-7 flex items-center justify-center text-white text-xs font-bold"
+              className="w-7 h-7 flex items-center justify-center text-white text-xs font-bold shadow-sm"
               style={{
-                background: 'linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%)',
-                borderRadius: 'var(--radius-full)',
+                background: 'var(--color-primary)',
+                borderRadius: 'var(--radius-pill)',
               }}
             >
               {initials}
             </div>
-            <span className="hidden md:block text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>
+            <span className="hidden md:block text-xs font-semibold" style={{ color: 'var(--color-text-primary)' }}>
               {profile?.full_name?.split(' ')[0] ?? 'Student'}
             </span>
-            <ChevronDown size={14} style={{ color: 'var(--color-text-muted)' }} />
+            <ChevronDown size={13} style={{ color: 'var(--color-text-muted)' }} />
           </button>
 
           <AnimatePresence>

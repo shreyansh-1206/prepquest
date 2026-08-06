@@ -4,9 +4,9 @@ import { UserProvider } from "@/lib/context/UserContext";
 import { GameProvider } from "@/lib/context/GameContext";
 
 export const metadata: Metadata = {
-  title: "PrepQuest — Master Verbal Ability for Placements",
-  description: "Premium gamified verbal ability preparation platform. Practice Reading Comprehension, Sentence Correction, Vocabulary, and Grammar. Earn XP, take mock tests, and land your dream job.",
-  keywords: ["verbal ability", "interview preparation", "placement papers", "TCS", "Amazon", "reading comprehension", "sentence correction", "vocabulary", "grammar", "quiz"],
+  title: "PrepQuest — Premium AI Assessment Management Platform",
+  description: "Enterprise AI assessment management system with proctored testing, document paper ingestion, combinatorial question bank, and live student analytics.",
+  keywords: ["assessment management", "verbal ability", "placement tests", "proctored quizzes", "AI question extraction", "student analytics"],
 };
 
 export default function RootLayout({
@@ -19,7 +19,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
         {/* Inline theme script — runs before React hydrates to prevent flash of wrong theme */}
         <script dangerouslySetInnerHTML={{ __html: `
           (function() {

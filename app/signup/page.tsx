@@ -92,61 +92,62 @@ export default function SignupPage() {
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="flex items-center gap-2.5 mb-8 lg:hidden">
-            <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm" style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-sm)' }}>P</div>
-            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
+            <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm shadow-sm" style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-pill)' }}>P</div>
+            <span className="font-bold tracking-tight" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
           </div>
 
-          <h1 className="text-xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
+          <h1 className="text-2xl font-extrabold mb-1 tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
             Create your account
           </h1>
-          <p className="text-sm mb-4" style={{ color: 'var(--color-text-muted)' }}>
-            Free forever. No credit card required.
+          <p className="text-xs mb-6 font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            Free institutional access for students & educators
           </p>
 
           <div
-            className="flex items-center gap-2 p-2.5 mb-6 text-xs font-semibold rounded-lg"
+            className="flex items-center gap-2 p-3 mb-6 text-xs font-semibold mono-chip"
             style={{
-              background: 'rgba(109, 93, 252, 0.08)',
-              border: '1px solid rgba(109, 93, 252, 0.2)',
+              background: 'var(--color-primary-subtle)',
+              border: '1px solid var(--color-border)',
+              borderRadius: 'var(--radius-pill)',
               color: 'var(--color-primary)',
             }}
           >
-            <span>🎓 Restricted Access: Only official <strong>@kiet.edu</strong> emails allowed.</span>
+            <span>🎓 Restricted: Official <strong>@kiet.edu</strong> emails only.</span>
           </div>
 
           {error && (
-            <div className="flex items-center gap-2.5 p-3.5 mb-6" style={{ background: 'rgba(239,68,68,0.08)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(239,68,68,0.2)' }}>
+            <div className="flex items-center gap-2.5 p-3.5 mb-6" style={{ background: 'var(--color-danger-subtle)', borderRadius: 'var(--radius-pill)', border: '1px solid rgba(239,68,68,0.2)' }}>
               <AlertCircle size={15} style={{ color: 'var(--color-danger)', flexShrink: 0 }} />
-              <span className="text-xs font-medium" style={{ color: 'var(--color-danger)' }}>{error}</span>
+              <span className="text-xs font-semibold" style={{ color: 'var(--color-danger)' }}>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSignup} className="space-y-4">
             {/* Name */}
             <div>
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--color-text-secondary)' }}>Full Name</label>
+              <label className="block text-xs font-bold mb-2 mono-chip" style={{ color: 'var(--color-text-secondary)' }}>Full Name</label>
               <div className="relative">
-                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
-                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" className="clay-input pl-10" />
+                <User size={15} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
+                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Jane Doe" className="saas-input pl-11" />
               </div>
             </div>
 
             {/* Email */}
             <div>
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--color-text-secondary)' }}>Email address</label>
+              <label className="block text-xs font-bold mb-2 mono-chip" style={{ color: 'var(--color-text-secondary)' }}>Email Address</label>
               <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="student@kiet.edu" className="clay-input pl-10" />
+                <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
+                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="student@kiet.edu" className="saas-input pl-11" />
               </div>
             </div>
 
             {/* Password */}
             <div>
-              <label className="block text-xs font-semibold mb-2" style={{ color: 'var(--color-text-secondary)' }}>Password</label>
+              <label className="block text-xs font-bold mb-2 mono-chip" style={{ color: 'var(--color-text-secondary)' }}>Password</label>
               <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
-                <input type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Create a password" className="clay-input pl-10 pr-10" />
-                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }}>
+                <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
+                <input type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••••••" className="saas-input pl-11 pr-11" />
+                <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer" style={{ color: 'var(--color-text-muted)' }}>
                   {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
@@ -161,7 +162,7 @@ export default function SignupPage() {
                       />
                     ))}
                   </div>
-                  <p className="text-xs" style={{ color: strengthColors[strength] }}>{strengthLabels[strength]}</p>
+                  <p className="text-xs font-semibold mono-chip" style={{ color: strengthColors[strength] }}>{strengthLabels[strength]}</p>
                 </div>
               )}
             </div>
@@ -172,22 +173,22 @@ export default function SignupPage() {
                 className="w-5 h-5 flex-shrink-0 flex items-center justify-center mt-0.5 cursor-pointer transition-all duration-150"
                 style={{
                   background: agreed ? 'var(--color-primary)' : 'var(--color-surface)',
-                  borderRadius: 'var(--radius-xs)',
+                  borderRadius: 'var(--radius-pill)',
                   border: `1.5px solid ${agreed ? 'var(--color-primary)' : 'var(--color-border)'}`,
                 }}
                 onClick={() => setAgreed(!agreed)}
               >
-                {agreed && <span className="text-white" style={{ fontSize: '10px' }}>✓</span>}
+                {agreed && <span className="text-white font-bold" style={{ fontSize: '10px' }}>✓</span>}
               </div>
-              <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 I agree to the{' '}
-                <Link href="#"><span style={{ color: 'var(--color-primary)' }}>Terms of Service</span></Link>
+                <Link href="#"><span className="font-bold underline" style={{ color: 'var(--color-primary)' }}>Terms of Service</span></Link>
                 {' '}and{' '}
-                <Link href="#"><span style={{ color: 'var(--color-primary)' }}>Privacy Policy</span></Link>
+                <Link href="#"><span className="font-bold underline" style={{ color: 'var(--color-primary)' }}>Privacy Policy</span></Link>
               </p>
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full py-3 justify-center mt-2" style={{ fontSize: '14px' }}>
+            <button type="submit" disabled={loading} className="btn-saas-primary w-full py-3 justify-center mt-3 text-xs font-bold">
               {loading ? (
                 <span className="flex items-center gap-2">
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -199,20 +200,12 @@ export default function SignupPage() {
             </button>
           </form>
 
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-6">
-            <div className="flex-1 h-px bg-slate-200" />
-            <span className="text-xs text-slate-400 font-medium">or continue with</span>
-            <div className="flex-1 h-px bg-slate-200" />
-          </div>
-
           {/* Social Sign Up */}
-          <div className="grid grid-cols-2 gap-3 mb-6">
+          <div className="grid grid-cols-2 gap-3 my-6">
             <button
               type="button"
               onClick={() => signInWithOAuth('google')}
-              className="flex items-center justify-center gap-2 py-2.5 bg-[var(--color-surface)] hover:bg-[var(--color-surface-secondary)] border text-sm font-semibold transition-all cursor-pointer"
-              style={{ borderColor: 'var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)' }}
+              className="btn-saas-secondary py-2.5 text-xs font-bold"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.83l3.48-3.48C18.21 1.39 15.38 0 12 0 7.35 0 3.37 2.67 1.39 6.57l4.08 3.16C6.44 7.08 8.97 5.04 12 5.04z" />
@@ -225,20 +218,19 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => signInWithOAuth('github')}
-              className="flex items-center justify-center gap-2 py-2.5 bg-[var(--color-surface)] hover:bg-[var(--color-surface-secondary)] border text-sm font-semibold transition-all cursor-pointer"
-              style={{ borderColor: 'var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)' }}
+              className="btn-saas-secondary py-2.5 text-xs font-bold"
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
               </svg>
               GitHub
             </button>
           </div>
 
-          <p className="text-center text-sm mt-6" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="text-center text-xs font-medium mt-6" style={{ color: 'var(--color-text-muted)' }}>
             Already have an account?{' '}
             <Link href="/login">
-              <span className="font-semibold" style={{ color: 'var(--color-primary)' }}>Sign in</span>
+              <span className="font-bold underline" style={{ color: 'var(--color-primary)' }}>Sign in</span>
             </Link>
           </p>
         </div>
