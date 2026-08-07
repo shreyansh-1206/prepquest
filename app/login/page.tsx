@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, Sparkles, BookOpen, Zap, Trophy } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, BookOpen, Zap, Trophy } from 'lucide-react';
 import { useUser } from '@/lib/context/UserContext';
 import { createClient } from '@/lib/supabase/client';
 
@@ -72,27 +71,27 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex" style={{ background: 'var(--color-bg)' }}>
-      {/* Left panel — clean flat background */}
+      {/* Left panel — Focus Red Block Panel */}
       <div
-        className="hidden lg:flex flex-col justify-between w-5/12 p-12 relative"
+        className="hidden lg:flex flex-col justify-between w-5/12 p-12 relative border-r-2 border-[var(--color-border)]"
         style={{
           background: 'var(--color-primary)',
         }}
       >
         <div className="relative">
           <Link href="/" className="flex items-center gap-3">
-            <div className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm" style={{ background: 'rgba(255,255,255,0.2)', borderRadius: 'var(--radius-sm)' }}>
+            <div className="w-8 h-8 flex items-center justify-center text-white font-black text-sm bg-black border border-white">
               P
             </div>
-            <span className="text-base font-bold text-white">PrepQuest</span>
+            <span className="text-base font-black text-white">PrepQuest</span>
           </Link>
         </div>
 
         <div className="relative">
-          <h2 className="text-2xl font-bold text-white mb-3" style={{ letterSpacing: '-0.02em', lineHeight: 1.25 }}>
-            Assessment Management <br />Platform
+          <h2 className="text-3xl font-black text-white mb-3 tracking-tight">
+            Assessment Management <br /><span style={{ color: 'var(--color-secondary)' }}>Platform</span>
           </h2>
-          <p className="text-white/80 text-xs mb-6 leading-relaxed">
+          <p className="text-white/90 text-xs mb-6 leading-relaxed font-medium">
             Secure, proctored testing and combinatorial practice repository for institutional excellence.
           </p>
           <div className="space-y-3">
@@ -103,10 +102,10 @@ export default function LoginPage() {
                   key={i}
                   className="flex items-center gap-3"
                 >
-                  <div className="w-7 h-7 flex items-center justify-center flex-shrink-0" style={{ background: 'rgba(255,255,255,0.15)', borderRadius: 'var(--radius-sm)' }}>
-                    <Icon size={14} className="text-white" />
+                  <div className="w-7 h-7 flex items-center justify-center flex-shrink-0 bg-black border border-white text-white">
+                    <Icon size={14} />
                   </div>
-                  <span className="text-xs text-white/90 font-medium">{item.text}</span>
+                  <span className="text-xs text-white font-bold">{item.text}</span>
                 </div>
               );
             })}
@@ -114,38 +113,35 @@ export default function LoginPage() {
         </div>
 
         <div className="relative">
-          <p className="text-white/60 text-xs">© 2026 PrepQuest Platform</p>
+          <p className="text-white/60 text-xs font-mono">© 2026 PrepQuest Platform</p>
         </div>
       </div>
 
-      {/* Right panel — login form */}
+      {/* Right panel — Focus Form */}
       <div className="flex-1 flex items-center justify-center p-6 md:p-12">
         <div className="w-full max-w-sm">
           {/* Mobile logo */}
           <div className="flex items-center gap-2.5 mb-8 lg:hidden">
             <div
-              className="w-8 h-8 flex items-center justify-center text-white font-bold text-sm shadow-sm"
-              style={{ background: 'var(--color-primary)', borderRadius: 'var(--radius-pill)' }}
+              className="w-8 h-8 flex items-center justify-center text-white font-black text-sm bg-[var(--color-primary)]"
             >
               P
             </div>
-            <span className="font-bold tracking-tight" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
+            <span className="font-black tracking-tight" style={{ color: 'var(--color-text-primary)' }}>PrepQuest</span>
           </div>
 
-          <h1 className="text-2xl font-extrabold mb-1 tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
+          <h1 className="text-2xl font-black mb-1 tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
             Welcome back 👋
           </h1>
-          <p className="text-xs mb-6 font-medium" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="text-xs mb-6 font-medium text-muted">
             Sign in to access your assessment console
           </p>
 
           <div
-            className="flex items-center gap-2 p-3 mb-6 text-xs font-semibold mono-chip"
+            className="flex items-center gap-2 p-3 mb-6 text-xs font-mono font-bold border-2 border-[var(--color-border)]"
             style={{
-              background: 'var(--color-primary-subtle)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-pill)',
-              color: 'var(--color-primary)',
+              background: 'var(--color-secondary)',
+              color: '#111111',
             }}
           >
             <span>🎓 Restricted: Official <strong>@kiet.edu</strong> emails only.</span>
@@ -154,55 +150,53 @@ export default function LoginPage() {
           {/* Error */}
           {error && (
             <div
-              className="flex items-center gap-2.5 p-3.5 mb-6"
+              className="flex items-center gap-2.5 p-3.5 mb-6 border-2 border-[var(--color-border)]"
               style={{
-                background: 'var(--color-danger-subtle)',
-                borderRadius: 'var(--radius-pill)',
-                border: '1px solid rgba(239,68,68,0.2)',
+                background: '#FEF2F2',
+                color: '#991B1B',
               }}
             >
-              <AlertCircle size={15} style={{ color: 'var(--color-danger)', flexShrink: 0 }} />
-              <span className="text-xs font-semibold" style={{ color: 'var(--color-danger)' }}>{error}</span>
+              <AlertCircle size={15} className="flex-shrink-0" />
+              <span className="text-xs font-bold">{error}</span>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             {/* Email */}
             <div>
-              <label className="block text-xs font-bold mb-2 mono-chip" style={{ color: 'var(--color-text-secondary)' }}>
+              <label className="block text-xs font-mono font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-secondary)' }}>
                 Email Address
               </label>
               <div className="relative">
-                <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="student@kiet.edu"
-                  className="saas-input pl-11"
+                  className="saas-input pl-10"
                 />
               </div>
             </div>
 
             {/* Password */}
             <div>
-              <label className="block text-xs font-bold mb-2 mono-chip" style={{ color: 'var(--color-text-secondary)' }}>
+              <label className="block text-xs font-mono font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-secondary)' }}>
                 Password
               </label>
               <div className="relative">
-                <Lock size={15} className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
+                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
                 <input
                   type={showPass ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="saas-input pl-11 pr-11"
+                  className="saas-input pl-10 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass(!showPass)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer"
-                  style={{ color: 'var(--color-text-muted)' }}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer text-muted"
                 >
                   {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
@@ -213,11 +207,11 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-saas-primary w-full py-3 justify-center mt-3 text-xs font-bold"
+              className="btn-saas-primary w-full py-3 justify-center mt-3 text-xs font-black"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white animate-spin" />
                   Signing in...
                 </span>
               ) : (
@@ -231,7 +225,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => signInWithOAuth('google')}
-              className="btn-saas-secondary py-2.5 text-xs font-bold"
+              className="btn-saas-secondary py-2.5 text-xs font-black"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.83l3.48-3.48C18.21 1.39 15.38 0 12 0 7.35 0 3.37 2.67 1.39 6.57l4.08 3.16C6.44 7.08 8.97 5.04 12 5.04z" />
@@ -244,7 +238,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => signInWithOAuth('github')}
-              className="btn-saas-secondary py-2.5 text-xs font-bold"
+              className="btn-saas-secondary py-2.5 text-xs font-black"
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
@@ -255,7 +249,7 @@ export default function LoginPage() {
 
           {/* Footer links */}
           <div className="mt-6 text-center">
-            <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            <p className="text-xs font-medium text-muted">
               Don't have an account?{' '}
               <Link href="/signup">
                 <span className="font-bold underline" style={{ color: 'var(--color-primary)' }}>Sign up free</span>

@@ -14,22 +14,22 @@ interface BadgeProps {
 
 const variantStyles: Record<BadgeVariant, { bg: string; color: string }> = {
   primary: { bg: 'var(--color-primary)', color: '#FFFFFF' },
-  success: { bg: 'var(--color-mint)',    color: 'var(--color-ink)' },
-  warning: { bg: 'var(--color-yellow)',  color: 'var(--color-ink)' },
-  danger:  { bg: 'var(--color-coral)',   color: 'var(--color-ink)' },
-  info:    { bg: 'var(--color-secondary)', color: 'var(--color-ink)' },
+  success: { bg: '#ECFDF5', color: '#065F46' },
+  warning: { bg: 'var(--color-secondary)', color: '#111111' },
+  danger:  { bg: '#FEF2F2', color: '#991B1B' },
+  info:    { bg: 'var(--color-surface-secondary)', color: 'var(--color-text-primary)' },
   muted:   { bg: 'var(--color-surface-secondary)', color: 'var(--color-text-primary)' },
-  purple:  { bg: 'var(--color-purple)',  color: 'var(--color-ink)' },
-  volt:    { bg: 'var(--color-yellow)',  color: 'var(--color-ink)' },
-  mint:    { bg: 'var(--color-mint)',    color: 'var(--color-ink)' },
-  coral:   { bg: 'var(--color-coral)',   color: 'var(--color-ink)' },
-  sky:     { bg: 'var(--color-secondary)', color: 'var(--color-ink)' },
-  yellow:  { bg: 'var(--color-yellow)',  color: 'var(--color-ink)' },
+  purple:  { bg: '#F3E8FF', color: '#6B21A8' },
+  volt:    { bg: 'var(--color-secondary)', color: '#111111' },
+  mint:    { bg: '#ECFDF5', color: '#065F46' },
+  coral:   { bg: '#FEF2F2', color: '#991B1B' },
+  sky:     { bg: 'var(--color-surface-secondary)', color: 'var(--color-text-primary)' },
+  yellow:  { bg: 'var(--color-secondary)', color: '#111111' },
 };
 
 const sizeStyles: Record<BadgeSize, { fontSize: string; padding: string; gap: string }> = {
-  sm: { fontSize: '11px', padding: '3px 10px',  gap: '4px' },
-  md: { fontSize: '12px', padding: '5px 14px',  gap: '6px' },
+  sm: { fontSize: '10px', padding: '2px 8px',  gap: '4px' },
+  md: { fontSize: '11px', padding: '4px 10px', gap: '6px' },
 };
 
 export function Badge({ variant = 'muted', size = 'sm', children, className, icon }: BadgeProps) {
@@ -38,12 +38,12 @@ export function Badge({ variant = 'muted', size = 'sm', children, className, ico
 
   return (
     <span
-      className={cn('inline-flex items-center font-extrabold whitespace-nowrap shadow-[2px_2px_0px_#0F172A]', className)}
+      className={cn('inline-flex items-center font-mono font-extrabold uppercase tracking-wider whitespace-nowrap', className)}
       style={{
         background: bg,
         color,
-        border: '2px solid var(--color-border)',
-        borderRadius: 'var(--radius-pill)',
+        border: '1px solid var(--color-border)',
+        borderRadius: '0px',
         fontSize,
         padding,
         gap,

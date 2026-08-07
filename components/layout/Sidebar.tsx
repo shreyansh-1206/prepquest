@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, BookOpen, Zap, User, History, Shield, Sparkles
+  LayoutDashboard, BookOpen, Zap, User, History, Shield
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useUser } from '@/lib/context/UserContext';
@@ -39,53 +39,53 @@ export default function Sidebar() {
 
   return (
     <aside
-      className="hidden md:flex flex-col w-64 h-screen fixed left-0 top-0 z-40"
+      className="hidden md:flex flex-col w-60 h-screen fixed left-0 top-0 z-40"
       style={{
-        background: 'var(--color-surface)',
-        borderRight: '2.5px solid var(--color-border)',
+        background: '#111111',
+        borderRight: '2px solid #111111',
       }}
     >
       {/* Logo Container */}
-      <div className="p-5 flex items-center justify-between" style={{ borderBottom: '2.5px solid var(--color-border)' }}>
+      <div className="p-5 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
         <Link href="/dashboard" className="flex items-center gap-3">
           <div
-            className="w-9 h-9 flex items-center justify-center text-white font-black text-sm flex-shrink-0 shadow-[2px_2px_0px_#0F172A]"
+            className="w-8 h-8 flex items-center justify-center text-white font-black text-sm flex-shrink-0"
             style={{
               background: 'var(--color-primary)',
-              border: '2px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
+              borderRadius: '0px',
             }}
           >
             P
           </div>
           <div>
-            <span className="text-base font-black tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
+            <span className="text-sm font-black tracking-tight text-white">
               PrepQuest
             </span>
-            <p className="text-[10px] font-extrabold" style={{ color: 'var(--color-text-muted)' }}>AI Assessment</p>
+            <p className="text-[10px] font-mono font-medium text-white/45">AI Assessment</p>
           </div>
         </Link>
       </div>
 
       {/* User Card */}
-      <div className="mx-4 my-4 p-3.5 clay-card">
+      <div className="mx-3 my-4 p-3" style={{
+        background: 'rgba(255,255,255,0.06)',
+        border: '1px solid rgba(255,255,255,0.1)',
+      }}>
         <div className="flex items-center gap-3">
           <div
-            className="w-8 h-8 flex items-center justify-center text-white text-xs font-black flex-shrink-0 shadow-[2px_2px_0px_#0F172A]"
+            className="w-8 h-8 flex items-center justify-center text-white text-xs font-black flex-shrink-0"
             style={{
-              background: 'var(--color-secondary)',
-              color: 'var(--color-ink)',
-              border: '2px solid var(--color-border)',
-              borderRadius: 'var(--radius-pill)',
+              background: 'var(--color-primary)',
+              borderRadius: '0px',
             }}
           >
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold truncate" style={{ color: 'var(--color-text-primary)' }}>
+            <p className="text-xs font-bold text-white truncate">
               {profile?.full_name ?? 'User'}
             </p>
-            <span className="text-[10px] font-black mono-chip inline-block" style={{ color: 'var(--color-text-muted)' }}>
+            <span className="text-[10px] font-mono font-medium text-white/50 inline-block">
               {roleDisplay}
             </span>
           </div>
@@ -94,10 +94,10 @@ export default function Sidebar() {
 
       {/* Admin Panel Quick Link */}
       {profile?.role && ['admin', 'super_admin'].includes(profile.role) && (
-        <div className="px-4 mb-4">
+        <div className="px-3 mb-4">
           <Link
             href="/admin"
-            className="clay-btn-primary w-full py-2 text-xs font-black"
+            className="w-full py-2 px-3 flex items-center justify-center gap-2 text-xs font-black uppercase tracking-wider text-black bg-[var(--color-secondary)] border border-black"
           >
             <Shield size={14} />
             <span>Teacher Console</span>
@@ -106,16 +106,15 @@ export default function Sidebar() {
       )}
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 space-y-5 overflow-y-auto py-2 scrollbar-hide">
+      <nav className="flex-1 px-2 space-y-4 overflow-y-auto py-2 scrollbar-hide">
         {navSections.map((section) => (
           <div key={section.label}>
             <p
-              className="px-3 mb-2 text-[10px] font-black uppercase tracking-wider mono-chip"
-              style={{ color: 'var(--color-text-muted)' }}
+              className="px-3 mb-1.5 text-[9px] font-mono font-bold uppercase tracking-widest text-white/30"
             >
               {section.label}
             </p>
-            <div className="space-y-1.5">
+            <div className="space-y-0.5">
               {section.items.map((item) => {
                 const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
                 const Icon = item.icon;
@@ -124,16 +123,15 @@ export default function Sidebar() {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all duration-120 relative cursor-pointer font-black text-xs',
-                      isActive ? 'shadow-[2px_2px_0px_#0F172A]' : 'hover:translate-x-1'
+                      'flex items-center gap-2.5 px-3 py-2 transition-all duration-100 relative cursor-pointer font-bold text-xs',
+                      isActive ? 'text-white' : 'text-white/60 hover:text-white hover:bg-white/5'
                     )}
                     style={{
                       background: isActive ? 'var(--color-primary)' : 'transparent',
-                      color: isActive ? '#FFFFFF' : 'var(--color-text-primary)',
-                      border: isActive ? '2px solid var(--color-border)' : '2px solid transparent',
+                      borderLeft: isActive ? '3px solid var(--color-secondary)' : '3px solid transparent',
                     }}
                   >
-                    <Icon size={16} strokeWidth={2.5} className="flex-shrink-0" />
+                    <Icon size={15} strokeWidth={2.5} className="flex-shrink-0" />
                     <span className="flex-1">
                       {item.label}
                     </span>
