@@ -270,7 +270,7 @@ h1, h2, h3, h4, h5, h6 {
   border-color: #111111;
 }
 
-/* 4. Inputs */
+/* 4. Inputs & Icon Overrides */
 .saas-input, .clay-input {
   width: 100%;
   background: var(--color-surface-secondary);
@@ -287,6 +287,26 @@ h1, h2, h3, h4, h5, h6 {
 .saas-input:focus, .clay-input:focus {
   border-color: var(--color-primary);
   background: var(--color-surface);
+}
+
+/* Force padding overrides when icon utility classes are used alongside .saas-input */
+.saas-input.pl-9, .clay-input.pl-9 {
+  padding-left: 2.25rem !important;
+}
+.saas-input.pl-10, .clay-input.pl-10 {
+  padding-left: 2.5rem !important;
+}
+.saas-input.pl-11, .clay-input.pl-11 {
+  padding-left: 2.75rem !important;
+}
+.saas-input.pr-9, .clay-input.pr-9 {
+  padding-right: 2.25rem !important;
+}
+.saas-input.pr-10, .clay-input.pr-10 {
+  padding-right: 2.5rem !important;
+}
+.saas-input.pr-11, .clay-input.pr-11 {
+  padding-right: 2.75rem !important;
 }
 
 /* 5. Progress Bar */

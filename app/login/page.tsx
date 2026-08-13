@@ -197,13 +197,14 @@ export default function LoginPage() {
                 Email Address
               </label>
               <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="student@kiet.edu"
-                  className="saas-input pl-10"
+                  className="saas-input"
+                  style={{ paddingLeft: '2.75rem' }}
                 />
               </div>
             </div>
@@ -214,13 +215,14 @@ export default function LoginPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                 <input
                   type={showPass ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="saas-input pl-10 pr-10"
+                  className="saas-input"
+                  style={{ paddingLeft: '2.75rem', paddingRight: '2.75rem' }}
                 />
                 <button
                   type="button"

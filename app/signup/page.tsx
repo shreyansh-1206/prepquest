@@ -12,7 +12,7 @@ const strengthColors = ['', '#E8453C', '#F5C42E', '#E8453C', '#059669'];
 
 const perks = [
   '🎯 Company-specific verbal question banks',
-  '⚡ Gamified quizzes with XP & coins',
+  '⚡ Gamified quizzes with XP & rewards',
   '🏆 Weekly leaderboards & badges',
 ];
 
@@ -130,8 +130,8 @@ export default function SignupPage() {
             <div>
               <label className="block text-xs font-mono font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-secondary)' }}>Full Name</label>
               <div className="relative">
-                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Jane Doe" className="saas-input pl-10" />
+                <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Jane Doe" className="saas-input" style={{ paddingLeft: '2.75rem' }} />
               </div>
             </div>
 
@@ -139,8 +139,8 @@ export default function SignupPage() {
             <div>
               <label className="block text-xs font-mono font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-secondary)' }}>Email Address</label>
               <div className="relative">
-                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="student@kiet.edu" className="saas-input pl-10" />
+                <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+                <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="student@kiet.edu" className="saas-input" style={{ paddingLeft: '2.75rem' }} />
               </div>
             </div>
 
@@ -148,8 +148,8 @@ export default function SignupPage() {
             <div>
               <label className="block text-xs font-mono font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--color-text-secondary)' }}>Password</label>
               <div className="relative">
-                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-                <input type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••••••" className="saas-input pl-10 pr-10" />
+                <Lock size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+                <input type={showPass ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••••••" className="saas-input" style={{ paddingLeft: '2.75rem', paddingRight: '2.75rem' }} />
                 <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3.5 top-1/2 -translate-y-1/2 cursor-pointer text-muted">
                   {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
