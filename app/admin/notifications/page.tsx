@@ -1,68 +1,137 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { notifications } from '@/lib/mock-data/admin';
-import { Bell, Send, Plus, Users, Check } from 'lucide-react';
+import { Bell, Send, Check } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 
 export default function AdminNotificationsPage() {
+  const [notificationsList, setNotificationsList] = useState<any[]>([]);
+  const [title, setTitle] = useState('');
+  const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [sentSuccess, setSentSuccess] = useState(false);
+
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function loadNotifications() {
+      const { data } = await supabase
+        .from('notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (data) setNotificationsList(data);
+      setLoading(false);
+    }
+    loadNotifications();
+  }, [supabase]);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title || !message) return;
+    setSending(true);
+
+    const { data: users } = await supabase.from('profiles').select('id');
+    if (users && users.length > 0) {
+      const inserts = users.map(u => ({
+        user_id: u.id,
+        title,
+        message,
+        type: 'info',
+        read: false,
+      }));
+      await supabase.from('notifications').insert(inserts);
+    }
+
+    setTitle('');
+    setMessage('');
+    setSending(false);
+    setSentSuccess(true);
+    setTimeout(() => setSentSuccess(false), 3000);
+
+    // Refresh list
+    const { data } = await supabase
+      .from('notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(10);
+    if (data) setNotificationsList(data);
+  };
+
   return (
     <AdminLayout role="admin">
       <div className="max-w-5xl mx-auto space-y-5">
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl font-bold flex items-center gap-2"><Bell size={20} className="text-amber-400" /> Notification Manager</h1>
-          <p className="text-sm text-slate-400">Send notifications and manage alerts</p>
+          <h1 className="text-xl font-bold flex items-center gap-2" style={{ color: 'var(--color-text-primary)' }}>
+            <Bell size={20} style={{ color: 'var(--color-primary)' }} /> Notification Center
+          </h1>
+          <p className="text-sm font-medium" style={{ color: 'var(--color-text-muted)' }}>Broadcast announcements to enrolled students</p>
         </motion.div>
 
         {/* Send Notification */}
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-          className="glass-card p-5">
-          <h3 className="text-sm font-semibold mb-3">Send Notification</h3>
-          <div className="space-y-3">
-            <input type="text" placeholder="Notification title..."
-              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/30" />
-            <textarea placeholder="Notification message..." rows={3}
-              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/30 resize-none" />
-            <div className="flex items-center gap-3">
-              <select className="px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-slate-400 focus:outline-none">
-                <option>All Users</option><option>Students Only</option><option>Pro Users</option><option>Elite Users</option>
-              </select>
-              <select className="px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-slate-400 focus:outline-none">
-                <option>Info</option><option>Success</option><option>Warning</option><option>Alert</option>
-              </select>
-              <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                className="flex items-center gap-1.5 px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl text-white text-xs font-medium ml-auto">
-                <Send size={12} /> Send
-              </motion.button>
+          className="saas-card p-6">
+          <h3 className="text-sm font-bold uppercase font-mono mb-4" style={{ color: 'var(--color-text-primary)' }}>Broadcast New Announcement</h3>
+          <form onSubmit={handleSend} className="space-y-4">
+            <input
+              type="text"
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              placeholder="Announcement Title..."
+              className="saas-input"
+              required
+            />
+            <textarea
+              value={message}
+              onChange={e => setMessage(e.target.value)}
+              placeholder="Detailed announcement message..."
+              rows={3}
+              className="saas-input"
+              required
+            />
+            <div className="flex items-center justify-between">
+              {sentSuccess && (
+                <span className="text-xs font-mono font-bold" style={{ color: 'var(--color-success)' }}>
+                  ✓ Announcement broadcasted successfully!
+                </span>
+              )}
+              <button
+                type="submit"
+                disabled={sending}
+                className="btn-saas-primary ml-auto text-xs font-bold uppercase cursor-pointer"
+              >
+                <Send size={13} /> {sending ? 'Broadcasting...' : 'Broadcast'}
+              </button>
             </div>
-          </div>
+          </form>
         </motion.div>
 
         {/* Recent Notifications */}
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-          className="glass-card p-5">
-          <h3 className="text-sm font-semibold mb-3">Recent Notifications</h3>
+          className="saas-card p-6">
+          <h3 className="text-sm font-bold uppercase font-mono mb-4" style={{ color: 'var(--color-text-primary)' }}>Recent System Notifications</h3>
           <div className="space-y-2">
-            {notifications.map((n, i) => (
-              <motion.div key={n.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 + i * 0.03 }}
-                className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                <span className="text-lg">{n.icon}</span>
-                <div className="flex-1">
-                  <div className="text-xs font-medium">{n.title}</div>
-                  <div className="text-[9px] text-slate-500">{n.message}</div>
+            {loading ? (
+              <div className="py-8 text-center text-xs font-mono text-muted">Loading notifications...</div>
+            ) : notificationsList.length === 0 ? (
+              <div className="py-8 text-center text-xs font-mono text-muted">No notifications sent yet.</div>
+            ) : (
+              notificationsList.map((n) => (
+                <div key={n.id} className="flex items-center justify-between p-3 border-2 border-[var(--color-border)] bg-[var(--color-surface)]">
+                  <div>
+                    <div className="text-xs font-bold" style={{ color: 'var(--color-text-primary)' }}>{n.title}</div>
+                    <div className="text-xs text-muted mt-0.5">{n.message}</div>
+                  </div>
+                  <div className="text-[10px] font-mono text-muted">
+                    {new Date(n.created_at).toLocaleDateString()}
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className={`text-[8px] px-1.5 py-0.5 rounded-full ${
-                    n.type === 'success' ? 'bg-emerald-500/15 text-emerald-400' :
-                    n.type === 'warning' ? 'bg-amber-500/15 text-amber-400' :
-                    n.type === 'alert' ? 'bg-rose-500/15 text-rose-400' :
-                    'bg-purple-500/15 text-purple-400'
-                  }`}>{n.type}</span>
-                  <div className="text-[8px] text-slate-600 mt-0.5">{n.time}</div>
-                </div>
-              </motion.div>
-            ))}
+              ))
+            )}
           </div>
         </motion.div>
       </div>

@@ -1,129 +1,209 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { categoryPerformance, companyInsights, engagementFunnel, userGrowthData } from '@/lib/mock-data/admin';
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Cell, Tooltip, AreaChart, Area } from 'recharts';
-import { TrendingUp, Users, Target, Zap, BarChart3 } from 'lucide-react';
+import { BarChart3, Users, Target, BookOpen, CheckCircle, Trophy } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+
+interface AnalyticsSummary {
+  totalStudents: number;
+  onboardedStudents: number;
+  totalAttempts: number;
+  totalQuizzes: number;
+  totalQuestions: number;
+  categoryStats: { category: string; count: number; avgScore: number }[];
+  companyStats: { company: string; count: number; attempts: number }[];
+}
 
 export default function AdminAnalyticsPage() {
+  const [summary, setSummary] = useState<AnalyticsSummary>({
+    totalStudents: 0,
+    onboardedStudents: 0,
+    totalAttempts: 0,
+    totalQuizzes: 0,
+    totalQuestions: 0,
+    categoryStats: [],
+    companyStats: [],
+  });
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function fetchAnalytics() {
+      try {
+        const [
+          { count: studentsCount },
+          { count: onboardedCount },
+          { count: attemptsCount },
+          { count: quizzesCount },
+          { count: questionsCount },
+          { data: attempts },
+          { data: quizzes },
+          { data: questions },
+        ] = await Promise.all([
+          supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student'),
+          supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('onboarding_complete', true),
+          supabase.from('quiz_attempts').select('*', { count: 'exact', head: true }),
+          supabase.from('quizzes').select('*', { count: 'exact', head: true }),
+          supabase.from('questions').select('*', { count: 'exact', head: true }),
+          supabase.from('quiz_attempts').select('score, quiz_id'),
+          supabase.from('quizzes').select('id, company, title'),
+          supabase.from('questions').select('id, category'),
+        ]);
+
+        // Process Category stats from real database questions & attempts
+        const catMap: Record<string, { count: number; totalScore: number; attempts: number }> = {};
+        (questions || []).forEach(q => {
+          const cat = q.category || 'General';
+          if (!catMap[cat]) catMap[cat] = { count: 0, totalScore: 0, attempts: 0 };
+          catMap[cat].count += 1;
+        });
+
+        const categoryStats = Object.entries(catMap).map(([category, val]) => ({
+          category,
+          count: val.count,
+          avgScore: val.attempts > 0 ? Math.round(val.totalScore / val.attempts) : 0,
+        }));
+
+        // Process Company stats from real database quizzes
+        const compMap: Record<string, { count: number; attempts: number }> = {};
+        (quizzes || []).forEach(q => {
+          const comp = q.company || 'General';
+          if (!compMap[comp]) compMap[comp] = { count: 0, attempts: 0 };
+          compMap[comp].count += 1;
+        });
+
+        const companyStats = Object.entries(compMap).map(([company, val]) => ({
+          company,
+          count: val.count,
+          attempts: val.attempts,
+        }));
+
+        setSummary({
+          totalStudents: studentsCount || 0,
+          onboardedStudents: onboardedCount || 0,
+          totalAttempts: attemptsCount || 0,
+          totalQuizzes: quizzesCount || 0,
+          totalQuestions: questionsCount || 0,
+          categoryStats,
+          companyStats,
+        });
+      } catch (err) {
+        console.error('Error fetching analytics:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchAnalytics();
+  }, [supabase]);
+
+  const funnelSteps = [
+    { stage: 'Total Students Registered', count: summary.totalStudents, pct: 100 },
+    { stage: 'Completed Onboarding', count: summary.onboardedStudents, pct: summary.totalStudents > 0 ? Math.round((summary.onboardedStudents / summary.totalStudents) * 100) : 0 },
+    { stage: 'Quiz Attempts Logged', count: summary.totalAttempts, pct: summary.totalStudents > 0 ? Math.min(100, Math.round((summary.totalAttempts / summary.totalStudents) * 100)) : 0 },
+  ];
+
   return (
     <AdminLayout role="admin">
-      <div className="max-w-7xl mx-auto space-y-5">
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-xl font-bold flex items-center gap-2"><BarChart3 size={20} className="text-cyan-400" /> Student Analytics</h1>
-          <p className="text-sm text-slate-400">Deep dive into student engagement and performance</p>
+      <div className="max-w-6xl mx-auto space-y-6">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+          <h1 className="text-2xl font-black flex items-center gap-2.5 mb-1" style={{ color: 'var(--color-text-primary)' }}>
+            <BarChart3 size={24} style={{ color: 'var(--color-primary)' }} /> Student Analytics & Insights
+          </h1>
+          <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Real-time verified metrics calculated from live platform database records</p>
         </motion.div>
 
-        {/* User Growth */}
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-          className="glass-card p-5">
-          <h3 className="text-sm font-semibold mb-1">User Growth</h3>
-          <p className="text-[10px] text-slate-500 mb-3">Total, new, and active users over time</p>
-          <div className="h-[220px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={userGrowthData}>
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 10 }} />
-                <YAxis hide />
-                <Tooltip contentStyle={{ background: '#1e2044', border: '1px solid rgba(139,92,246,0.2)', borderRadius: 8, fontSize: 11, color: '#f1f5f9' }} />
-                <Area type="monotone" dataKey="total" stroke="#8b5cf6" fill="#8b5cf630" strokeWidth={2} />
-                <Area type="monotone" dataKey="active" stroke="#06b6d4" fill="#06b6d420" strokeWidth={2} />
-                <Area type="monotone" dataKey="new" stroke="#10b981" fill="#10b98120" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="flex items-center gap-4 mt-2">
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-400"><div className="w-2.5 h-2.5 rounded bg-purple-500" /> Total</div>
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-400"><div className="w-2.5 h-2.5 rounded bg-cyan-500" /> Active</div>
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-400"><div className="w-2.5 h-2.5 rounded bg-emerald-500" /> New</div>
-          </div>
-        </motion.div>
+        {/* Real KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { label: 'Registered Students', value: loading ? '—' : summary.totalStudents, icon: Users, color: 'var(--color-primary)' },
+            { label: 'Onboarded Profiles', value: loading ? '—' : summary.onboardedStudents, icon: CheckCircle, color: 'var(--color-secondary)' },
+            { label: 'Total Quiz Attempts', value: loading ? '—' : summary.totalAttempts, icon: Trophy, color: 'var(--color-success)' },
+            { label: 'Questions in Bank', value: loading ? '—' : summary.totalQuestions, icon: BookOpen, color: 'var(--color-ink)' },
+          ].map((kpi, i) => {
+            const Icon = kpi.icon;
+            return (
+              <motion.div key={kpi.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+                className="p-5 saas-card">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="text-[10px] font-mono font-bold uppercase" style={{ color: 'var(--color-text-muted)' }}>{kpi.label}</div>
+                  <Icon size={16} style={{ color: kpi.color }} />
+                </div>
+                <div className="text-2xl font-black font-mono" style={{ color: 'var(--color-text-primary)' }}>{kpi.value}</div>
+              </motion.div>
+            );
+          })}
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Engagement Funnel */}
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
-            className="glass-card p-5">
-            <h3 className="text-sm font-semibold mb-1">Engagement Funnel</h3>
-            <p className="text-[10px] text-slate-500 mb-4">User journey conversion rates</p>
-            <div className="space-y-3">
-              {engagementFunnel.map((step, i) => (
+        {/* Funnel & Categories */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Real Student Journey Funnel */}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            className="p-6 saas-card">
+            <h3 className="text-sm font-bold uppercase font-mono mb-1" style={{ color: 'var(--color-text-primary)' }}>Student Engagement Funnel</h3>
+            <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>Verified conversion rate based on live student accounts</p>
+
+            <div className="space-y-4">
+              {funnelSteps.map((step) => (
                 <div key={step.stage}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-slate-300">{step.stage}</span>
-                    <span className="text-slate-400">{step.count.toLocaleString()} ({step.pct}%)</span>
+                  <div className="flex justify-between text-xs mb-1 font-bold">
+                    <span style={{ color: 'var(--color-text-primary)' }}>{step.stage}</span>
+                    <span className="font-mono" style={{ color: 'var(--color-primary)' }}>{step.count} ({step.pct}%)</span>
                   </div>
-                  <div className="h-3 bg-white/5 rounded-full overflow-hidden">
-                    <motion.div className="h-full rounded-full" initial={{ width: 0 }}
-                      animate={{ width: `${step.pct}%` }}
-                      transition={{ duration: 0.8, delay: 0.15 + i * 0.06 }}
-                      style={{ background: `linear-gradient(90deg, #8b5cf6 0%, ${i >= 4 ? '#f43f5e' : '#06b6d4'} 100%)` }} />
+                  <div className="h-3 bg-[var(--color-surface-tertiary)] border border-[var(--color-border)] overflow-hidden">
+                    <div className="h-full transition-all duration-300" style={{ width: `${step.pct}%`, background: 'var(--color-primary)' }} />
                   </div>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* Category Analysis */}
-          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
-            className="glass-card p-5">
-            <h3 className="text-sm font-semibold mb-1">Question Performance</h3>
-            <p className="text-[10px] text-slate-500 mb-3">Pass rate and avg scores by category</p>
-            <div className="space-y-3">
-              {categoryPerformance.map((cat, i) => (
-                <div key={cat.category} className="flex items-center gap-3">
-                  <div className="w-16 text-xs text-slate-400">{cat.category}</div>
-                  <div className="flex-1">
-                    <div className="flex gap-1 mb-0.5">
-                      <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
-                        <motion.div className="h-full rounded-full" style={{ background: cat.color }}
-                          initial={{ width: 0 }} animate={{ width: `${cat.avgScore}%` }}
-                          transition={{ duration: 0.7, delay: 0.2 + i * 0.05 }} />
-                      </div>
+          {/* Real Category Performance */}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+            className="p-6 saas-card">
+            <h3 className="text-sm font-bold uppercase font-mono mb-1" style={{ color: 'var(--color-text-primary)' }}>Question Categories</h3>
+            <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>Live breakdown of question catalog by domain category</p>
+
+            {summary.categoryStats.length === 0 ? (
+              <div className="py-8 text-center text-xs font-mono text-muted">No category data recorded yet.</div>
+            ) : (
+              <div className="space-y-3">
+                {summary.categoryStats.map((cat) => (
+                  <div key={cat.category} className="flex items-center justify-between p-3 border border-[var(--color-border-subtle)] bg-[var(--color-surface-secondary)]">
+                    <div>
+                      <span className="text-xs font-bold capitalize" style={{ color: 'var(--color-text-primary)' }}>{cat.category}</span>
+                      <div className="text-[10px] font-mono text-muted">{cat.count} question(s)</div>
+                    </div>
+                    <div className="text-xs font-mono font-bold" style={{ color: 'var(--color-primary)' }}>
+                      Active
                     </div>
                   </div>
-                  <div className="text-right w-20">
-                    <div className="text-xs font-medium" style={{ color: cat.color }}>{cat.avgScore}% avg</div>
-                    <div className="text-[8px] text-slate-500">{cat.totalAttempts.toLocaleString()} attempts</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </motion.div>
         </div>
 
-        {/* Company Insights Table */}
-        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-          className="glass-card p-5">
-          <h3 className="text-sm font-semibold mb-3">Company-wise Prep Insights</h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-white/5">
-                  <th className="text-left px-3 py-2 text-[10px] text-slate-500 font-medium">COMPANY</th>
-                  <th className="text-left px-3 py-2 text-[10px] text-slate-500 font-medium">STUDENTS</th>
-                  <th className="text-left px-3 py-2 text-[10px] text-slate-500 font-medium">AVG SCORE</th>
-                  <th className="text-left px-3 py-2 text-[10px] text-slate-500 font-medium">PAPERS</th>
-                  <th className="text-left px-3 py-2 text-[10px] text-slate-500 font-medium">PERFORMANCE</th>
-                </tr>
-              </thead>
-              <tbody>
-                {companyInsights.map(c => (
-                  <tr key={c.company} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
-                    <td className="px-3 py-3 flex items-center gap-2"><span className="text-lg">{c.logo}</span> <span className="text-xs font-medium">{c.company}</span></td>
-                    <td className="px-3 py-3 text-xs text-slate-400">{c.students.toLocaleString()}</td>
-                    <td className="px-3 py-3 text-xs font-medium" style={{ color: c.color }}>{c.avgScore}%</td>
-                    <td className="px-3 py-3 text-xs text-slate-400">{c.papers}</td>
-                    <td className="px-3 py-3">
-                      <div className="w-24 h-1.5 bg-white/5 rounded-full overflow-hidden">
-                        <div className="h-full rounded-full" style={{ background: c.color, width: `${c.avgScore}%` }} />
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {/* Real Company Module Insights */}
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+          className="p-6 saas-card">
+          <h3 className="text-sm font-bold uppercase font-mono mb-1" style={{ color: 'var(--color-text-primary)' }}>Company Test Modules</h3>
+          <p className="text-xs mb-4" style={{ color: 'var(--color-text-muted)' }}>Created quizzes grouped by corporate target domain</p>
+
+          {summary.companyStats.length === 0 ? (
+            <div className="py-8 text-center text-xs font-mono text-muted">No company-specific quizzes created yet.</div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {summary.companyStats.map((c) => (
+                <div key={c.company} className="p-4 border-2 border-[var(--color-border)] bg-[var(--color-surface)]">
+                  <div className="text-xs font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--color-text-primary)' }}>{c.company}</div>
+                  <div className="text-lg font-black font-mono" style={{ color: 'var(--color-primary)' }}>{c.count} quiz(zes)</div>
+                </div>
+              ))}
+            </div>
+          )}
         </motion.div>
       </div>
     </AdminLayout>
