@@ -45,7 +45,7 @@ function OnboardingContent() {
   const searchParams = useSearchParams();
   const isReconfigure = searchParams.get('reconfigure') === 'true';
   const stepParam = searchParams.get('step');
-  const { completeOnboarding, onboardingComplete, profile } = useUser();
+  const { completeOnboarding, onboardingComplete, profile, user, isLoading } = useUser();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
@@ -53,6 +53,12 @@ function OnboardingContent() {
   const [dailyGoal, setDailyGoal] = useState(30);
   const [saving, setSaving] = useState(false);
   const totalSteps = 5;
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isLoading, router]);
 
   useEffect(() => {
     if (stepParam) { const p = parseInt(stepParam, 10); if (!isNaN(p) && p >= 0 && p <= 4) setStep(p); }
@@ -132,7 +138,7 @@ function OnboardingContent() {
                 <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>Welcome to PrepQuest!</h2>
                 <p className="text-sm mb-7" style={{ color: 'var(--color-text-muted)' }}>Let's set up your personalized preparation plan in just a few steps.</p>
                 <div className="grid grid-cols-3 gap-3">
-                  {[{ icon: '📚', label: 'Smart Practice' }, { icon: '🎮', label: 'Gamified' }, { icon: '📊', label: 'Progress Tracking' }].map(item => (
+                  {[{ icon: '📚', label: 'Smart Practice' }, { icon: '⚡', label: 'Practice Quizzes' }, { icon: '📊', label: 'Progress Tracking' }].map(item => (
                     <div key={item.label} className="p-4" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}>
                       <div className="text-2xl mb-1.5">{item.icon}</div>
                       <div className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>{item.label}</div>

@@ -27,6 +27,8 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+
   const strength = password.length === 0 ? 0 : password.length < 6 ? 1 : password.length < 10 ? 2 : /[A-Z]/.test(password) && /[0-9]/.test(password) ? 4 : 3;
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -55,9 +57,37 @@ export default function SignupPage() {
       return;
     }
 
-    // Direct navigation upon signup
-    window.location.href = '/onboarding';
+    if (data.session) {
+      window.location.href = '/onboarding';
+    } else {
+      setSubmittedEmail(email.toLowerCase().trim());
+      setLoading(false);
+    }
   };
+
+  if (submittedEmail) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--color-bg)' }}>
+        <div className="saas-card max-w-md w-full p-8 text-center space-y-5">
+          <div className="w-16 h-16 bg-[var(--color-primary-subtle)] rounded-full flex items-center justify-center mx-auto text-3xl">
+            📧
+          </div>
+          <h2 className="text-2xl font-black tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
+            Check your email!
+          </h2>
+          <p className="text-xs text-muted leading-relaxed font-medium">
+            We've sent a verification link to <strong className="text-[var(--color-text-primary)]">{submittedEmail}</strong>. Please check your inbox and click the confirmation link to activate your account.
+          </p>
+          <div className="p-3 bg-[var(--color-surface-secondary)] border-2 border-[var(--color-border)] text-xs font-mono font-bold text-left">
+            🎓 Restricted: Only confirmed <strong>@kiet.edu</strong> email accounts can sign in.
+          </div>
+          <Link href="/login" className="btn-saas-primary w-full py-3.5 block text-xs font-bold uppercase tracking-wider">
+            Go to Sign In
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex" style={{ background: 'var(--color-bg)' }}>
