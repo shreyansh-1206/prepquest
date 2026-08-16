@@ -1,6 +1,6 @@
 'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import type { AnswerRecord } from '@/lib/supabase/types';
 
@@ -92,4 +92,116 @@ export async function seedQuestionsFromMockData() {
   if (qError) return { error: qError.message };
 
   return { error: null };
+}
+
+export async function getQuizAnalyticsDetails(quizId: string) {
+  const serviceClient = await createServiceClient();
+  
+  // 1. Fetch Quiz
+  const { data: quiz } = await serviceClient
+    .from('quizzes')
+    .select('*, quiz_questions(count)')
+    .eq('id', quizId)
+    .maybeSingle();
+
+  // 2. Fetch Attempts
+  const { data: rawAttempts } = await serviceClient
+    .from('quiz_attempts')
+    .select('*')
+    .eq('quiz_id', quizId)
+    .order('score', { ascending: false })
+    .order('time_taken', { ascending: true });
+
+  if (!rawAttempts || rawAttempts.length === 0) {
+    return { quiz, attempts: [] };
+  }
+
+  // 3. Collect unique student_ids
+  const studentIds = Array.from(new Set(rawAttempts.map((a: any) => a.student_id).filter(Boolean)));
+  
+  // 4. Query profiles via service client
+  const { data: profs } = await serviceClient
+    .from('profiles')
+    .select('id, full_name, email, roll_no')
+    .in('id', studentIds);
+
+  const profileMap = new Map<string, any>();
+  if (profs) {
+    profs.forEach((p: any) => profileMap.set(p.id, p));
+  }
+
+  // 5. Inspect missing/incomplete profiles and resolve against auth.users
+  for (const sId of studentIds) {
+    const existing = profileMap.get(sId);
+    if (!existing || !existing.full_name || !existing.email) {
+      try {
+        const { data: userData } = await serviceClient.auth.admin.getUserById(sId);
+        if (userData?.user) {
+          const u = userData.user;
+          const userEmail = u.email || '';
+          let userFullName = u.user_metadata?.full_name || u.user_metadata?.name || '';
+          
+          if (!userFullName && userEmail) {
+            const handle = userEmail.split('@')[0];
+            userFullName = handle.split('.').map((part: string) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+          }
+
+          if (!userFullName) userFullName = `User (${sId.slice(0, 8)})`;
+
+          const profileObj = {
+            id: sId,
+            full_name: userFullName,
+            email: userEmail,
+            roll_no: existing?.roll_no || '—',
+          };
+          
+          profileMap.set(sId, profileObj);
+
+          // Auto-create / repair profile record in public.profiles
+          await serviceClient.from('profiles').upsert({
+            id: sId,
+            email: userEmail,
+            full_name: userFullName,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'id' });
+        }
+      } catch (err) {
+        console.error('Error fetching user by ID from auth.users:', err);
+      }
+    }
+  }
+
+  // 6. Merge attempts with rich profile data
+  const mergedAttempts = rawAttempts.map((a: any) => {
+    const prof = profileMap.get(a.student_id);
+    let name = prof?.full_name?.trim();
+    let email = prof?.email?.trim();
+
+    if (!name && email) {
+      const handle = email.split('@')[0];
+      name = handle.split('.').map((part: string) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+    }
+
+    if (!name) {
+      name = a.student_id ? `User (${a.student_id.slice(0, 8)})` : 'Student';
+    }
+
+    return {
+      id: a.id,
+      student_id: a.student_id,
+      score: a.score,
+      xp_earned: a.xp_earned || 0,
+      time_taken: a.time_taken || 0,
+      completed_at: a.completed_at,
+      violation_count: a.violation_count || 0,
+      profiles: {
+        id: a.student_id,
+        full_name: name,
+        email: email || '—',
+        roll_no: prof?.roll_no || '—',
+      },
+    };
+  });
+
+  return { quiz, attempts: mergedAttempts };
 }

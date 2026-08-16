@@ -11,6 +11,7 @@ import {
   FileSpreadsheet, Award
 } from 'lucide-react';
 import Link from 'next/link';
+import { getQuizAnalyticsDetails } from '@/lib/actions/quiz';
 
 type Attempt = {
   id: string;
@@ -24,7 +25,7 @@ type Attempt = {
     id: string;
     full_name: string;
     email: string;
-    roll_no?: string;
+    roll_no: string;
   };
 };
 
@@ -43,77 +44,16 @@ export default function QuizAnalyticsPage() {
       if (!id) return;
       setLoading(true);
 
-      const { data: quizRes } = await supabase
-        .from('quizzes')
-        .select('*, quiz_questions(count)')
-        .eq('id', id)
-        .maybeSingle();
-
-      if (quizRes) setQuiz(quizRes);
-
-      // Fetch attempts directly without requiring inner joins
-      const { data: rawAttempts } = await supabase
-        .from('quiz_attempts')
-        .select('*')
-        .eq('quiz_id', id)
-        .order('score', { ascending: false })
-        .order('time_taken', { ascending: true });
-
-      if (rawAttempts && rawAttempts.length > 0) {
-        const studentIds = Array.from(new Set(rawAttempts.map((a: any) => a.student_id).filter(Boolean)));
-        const profileMap = new Map<string, any>();
-
-        if (studentIds.length > 0) {
-          const { data: profs } = await supabase
-            .from('profiles')
-            .select('id, full_name, email, roll_no')
-            .in('id', studentIds);
-
-          if (profs) {
-            profs.forEach((p: any) => profileMap.set(p.id, p));
-          }
-        }
-
-        const merged: Attempt[] = rawAttempts.map((a: any) => {
-          const prof = profileMap.get(a.student_id);
-          
-          let name = prof?.full_name?.trim();
-          let email = prof?.email?.trim();
-
-          if (!name && email) {
-            const handle = email.split('@')[0];
-            name = handle.split('.').map((part: string) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
-          }
-
-          if (!name) {
-            name = a.student_id ? `User (${a.student_id.slice(0, 8)})` : 'Student';
-          }
-
-          return {
-            id: a.id,
-            student_id: a.student_id,
-            score: a.score,
-            xp_earned: a.xp_earned || 0,
-            time_taken: a.time_taken || 0,
-            completed_at: a.completed_at,
-            violation_count: a.violation_count || 0,
-            profiles: {
-              id: a.student_id,
-              full_name: name,
-              email: email || '—',
-              roll_no: prof?.roll_no || '—',
-            },
-          };
-        });
-
-        setAttempts(merged);
-      } else {
-        setAttempts([]);
+      try {
+        const res = await getQuizAnalyticsDetails(id as string);
+        if (res.quiz) setQuiz(res.quiz);
+        if (res.attempts) setAttempts(res.attempts as unknown as Attempt[]);
+      } catch (err) {
+        console.error('Error fetching quiz analytics details:', err);
+      } finally {
+        setLoading(false);
       }
-
-      setLoading(false);
     }
-    fetchData();
   }, [id]);
 
   const filtered = attempts.filter(a =>
