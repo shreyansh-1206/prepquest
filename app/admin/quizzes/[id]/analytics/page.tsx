@@ -54,6 +54,7 @@ export default function QuizAnalyticsPage() {
         setLoading(false);
       }
     }
+    fetchData();
   }, [id]);
 
   const filtered = attempts.filter(a =>
