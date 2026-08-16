@@ -12,7 +12,7 @@ const strengthColors = ['', '#E8453C', '#F5C42E', '#E8453C', '#059669'];
 
 const perks = [
   '🎯 Company-specific verbal question banks',
-  '⚡ Gamified quizzes with XP & rewards',
+  '⚡ Interactive quizzes with XP & rewards',
   '🏆 Weekly leaderboards & badges',
 ];
 

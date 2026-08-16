@@ -1,6 +1,6 @@
 export const APP_NAME = 'PrepQuest';
 export const APP_TAGLINE = 'Master Verbal Ability for Placements';
-export const APP_DESCRIPTION = 'Premium gamified verbal ability preparation platform to help you land your dream job.';
+export const APP_DESCRIPTION = 'Premium verbal ability preparation and quiz platform to help you land your dream job.';
 
 export const NAV_ITEMS = [
   { label: 'Dashboard', href: '/dashboard', icon: 'LayoutDashboard' },

@@ -1,6 +1,6 @@
 # PrepQuest
 
-PrepQuest is a gamified interview and placement preparation platform built with [Next.js](https://nextjs.org).
+PrepQuest is a placement preparation and assessment quiz platform built with [Next.js](https://nextjs.org).
 
 ## Getting Started
 

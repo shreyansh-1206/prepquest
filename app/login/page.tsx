@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client';
 
 const highlights = [
   { icon: BookOpen, text: 'Company-specific practice questions' },
-  { icon: Zap, text: 'Gamified quizzes with XP & rewards' },
+  { icon: Zap, text: 'Interactive quizzes with XP & rewards' },
   { icon: Trophy, text: 'Leaderboards & achievement badges' },
 ];
 
