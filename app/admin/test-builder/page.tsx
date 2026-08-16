@@ -185,29 +185,29 @@ function TestBuilderContent() {
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Branch Target</label>
                 <select value={branch} onChange={e => setBranch(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
-                  {['CSE', 'ECE', 'IT', 'ME', 'CE', 'All Branches'].map(b => <option key={b} value={b}>{b}</option>)}
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white border rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
+                  {['CSE', 'ECE', 'IT', 'ME', 'CE', 'All Branches'].map(b => <option key={b} value={b} className="bg-white text-slate-900 font-semibold">{b}</option>)}
                 </select>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Semester</label>
                 <select value={semester} onChange={e => setSemester(+e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map(s => <option key={s} value={s}>Sem {s}</option>)}
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white border rounded cursor-pointer" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}>
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map(s => <option key={s} value={s} className="bg-white text-slate-900 font-semibold">Sem {s}</option>)}
                 </select>
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Section</label>
                 <input value={section} onChange={e => setSection(e.target.value)} placeholder="e.g. A"
-                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white border rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold" style={{ color: 'var(--color-text-muted)' }}>Faculty Name</label>
                 <input value={facultyName} onChange={e => setFacultyName(e.target.value)} placeholder="Faculty In-charge"
-                  className="w-full px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
+                  className="w-full px-3 py-2 text-xs font-semibold bg-white border rounded" style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }} />
               </div>
             </div>
 

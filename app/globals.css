@@ -289,6 +289,16 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--color-surface);
 }
 
+select {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+select option {
+  background-color: #FFFFFF !important;
+  color: #111111 !important;
+}
+
 /* Force padding overrides when icon utility classes are used alongside .saas-input */
 .saas-input.pl-9, .clay-input.pl-9 {
   padding-left: 2.25rem !important;
