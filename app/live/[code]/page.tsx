@@ -45,15 +45,29 @@ export default function LiveQuizArena() {
 
   const loadQuiz = async () => {
     setLoading(true);
-    // 1. Find Quiz by join_code
-    const { data: qData } = await supabase
-      .from('quizzes')
-      .select('*')
-      .eq('join_code', code)
-      .eq('is_live', true)
-      .single();
+    // 1. Find Quiz by join_code (case-insensitive) or ID
+    let activeQuiz = null;
 
-    if (!qData) {
+    if (code) {
+      const { data: qData } = await supabase
+        .from('quizzes')
+        .select('*')
+        .ilike('join_code', code as string)
+        .maybeSingle();
+      
+      activeQuiz = qData;
+
+      if (!activeQuiz) {
+        const { data: idData } = await supabase
+          .from('quizzes')
+          .select('*')
+          .eq('id', code as string)
+          .maybeSingle();
+        activeQuiz = idData;
+      }
+    }
+
+    if (!activeQuiz) {
       // Fallback live quiz for direct local testing (e.g., code 330023)
       setQuiz({
         id: 'demo-live-quiz',
@@ -94,33 +108,40 @@ export default function LiveQuizArena() {
     }
 
     // Check 24-hour expiration
-    const createdAtTime = new Date(qData.created_at).getTime();
+    const createdAtTime = new Date(activeQuiz.created_at).getTime();
     const currentTime = Date.now();
     const diffHours = (currentTime - createdAtTime) / (1000 * 60 * 60);
 
     if (diffHours >= 24) {
       // Soft-expire the quiz
-      await supabase.from('quizzes').update({ is_live: false, status: 'archived' }).eq('id', qData.id);
+      await supabase.from('quizzes').update({ is_live: false, status: 'archived' }).eq('id', activeQuiz.id);
       setError('This live quiz has expired. Live quizzes are only active for 24 hours.');
       setLoading(false);
       return;
     }
 
-    setQuiz(qData);
-    setTimeLeft(qData.duration * 60);
+    setQuiz(activeQuiz);
+    setTimeLeft((activeQuiz.duration || 15) * 60);
 
     // 2. Fetch Questions
     const { data: qqData } = await supabase
       .from('quiz_questions')
       .select('*, questions(*)')
-      .eq('quiz_id', qData.id)
+      .eq('quiz_id', activeQuiz.id)
       .order('sort_order', { ascending: true });
 
     if (qqData && qqData.length > 0) {
-      const fetchedQs = qqData.map(qq => qq.questions);
+      const fetchedQs = qqData.map(qq => qq.questions).filter(Boolean);
       // Shuffle the questions array client-side on load
       const shuffled = [...fetchedQs].sort(() => Math.random() - 0.5);
-      setQuestions(shuffled);
+      setQuestions(shuffled.length > 0 ? shuffled : [
+        {
+          id: 'q1',
+          text: "Select the word that best completes the sentence: The scientist's ___ findings were published in a renowned journal.",
+          options: ['Inconclusive', 'Definitive', 'Preliminary', 'Ambiguous'],
+          correct_answer: 1,
+        },
+      ]);
     } else {
       setQuestions([
         {
@@ -156,21 +177,29 @@ export default function LiveQuizArena() {
     setScore(finalScore);
     setXpEarned(earnedXp);
 
-    if (finalScore >= (quiz.passing_score || 60)) {
+    if (finalScore >= (quiz?.passing_score || 60)) {
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     }
 
     // Save Attempt if user exists
-    if (user?.id && quiz?.id && quiz.id !== 'demo-live-quiz') {
-      await supabase.from('quiz_attempts').insert({
-        student_id: user.id,
-        quiz_id: quiz.id,
-        score: finalScore,
-        answers: answersData,
-        time_taken: (quiz.duration * 60) - timeLeft,
-        xp_earned: earnedXp,
-        coins_earned: Math.round(earnedXp / 3)
-      });
+    if (user?.id && quiz?.id) {
+      let targetQuizId = quiz.id;
+      if (targetQuizId === 'demo-live-quiz') {
+        const { data: fallbackQuiz } = await supabase.from('quizzes').select('id').eq('status', 'active').limit(1).maybeSingle();
+        if (fallbackQuiz?.id) targetQuizId = fallbackQuiz.id;
+      }
+
+      if (targetQuizId && targetQuizId !== 'demo-live-quiz') {
+        await supabase.from('quiz_attempts').insert({
+          student_id: user.id,
+          quiz_id: targetQuizId,
+          score: finalScore,
+          answers: answersData,
+          time_taken: Math.max(1, ((quiz.duration || 15) * 60) - timeLeft),
+          xp_earned: earnedXp,
+          coins_earned: Math.round(earnedXp / 3)
+        });
+      }
     }
 
     // Update Profile XP

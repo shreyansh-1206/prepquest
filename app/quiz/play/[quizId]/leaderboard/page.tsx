@@ -33,23 +33,52 @@ export default function StudentLeaderboardPage() {
     async function fetchData() {
       if (!quizId) return;
 
-      const [quizRes, attemptsRes] = await Promise.all([
-        supabase.from('quizzes').select('*').eq('id', quizId).single(),
-        supabase.from('quiz_attempts')
-          .select('*, profiles(full_name, avatar_url)')
-          .eq('quiz_id', quizId)
-          .order('score', { ascending: false })
-          .order('time_taken', { ascending: true })
-          .limit(20)
-      ]);
+      const { data: quizData } = await supabase.from('quizzes').select('*').eq('id', quizId).maybeSingle();
+      if (quizData) setQuiz(quizData);
 
-      if (quizRes.data) setQuiz(quizRes.data);
-      if (attemptsRes.data) setAttempts(attemptsRes.data as unknown as Attempt[]);
+      const { data: rawAttempts } = await supabase.from('quiz_attempts')
+        .select('*')
+        .eq('quiz_id', quizId)
+        .order('score', { ascending: false })
+        .order('time_taken', { ascending: true })
+        .limit(20);
+
+      if (rawAttempts && rawAttempts.length > 0) {
+        const studentIds = Array.from(new Set(rawAttempts.map((a: any) => a.student_id).filter(Boolean)));
+        const profileMap = new Map<string, any>();
+
+        if (studentIds.length > 0) {
+          const { data: profs } = await supabase
+            .from('profiles')
+            .select('id, full_name, avatar_url')
+            .in('id', studentIds);
+
+          if (profs) {
+            profs.forEach((p: any) => profileMap.set(p.id, p));
+          }
+        }
+
+        const merged: Attempt[] = rawAttempts.map((a: any) => ({
+          id: a.id,
+          score: a.score,
+          time_taken: a.time_taken || 0,
+          created_at: a.completed_at || a.created_at,
+          profiles: profileMap.get(a.student_id) || {
+            full_name: 'Candidate',
+            avatar_url: null
+          }
+        }));
+
+        setAttempts(merged);
+      } else {
+        setAttempts([]);
+      }
+
       setLoading(false);
     }
 
     fetchData();
-  }, [quizId, supabase]);
+  }, [quizId]);
 
   if (loading) {
     return (

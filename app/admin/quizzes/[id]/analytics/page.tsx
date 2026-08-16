@@ -41,17 +41,60 @@ export default function QuizAnalyticsPage() {
   useEffect(() => {
     async function fetchData() {
       if (!id) return;
-      const [quizRes, attemptsRes] = await Promise.all([
-        supabase.from('quizzes').select('*, quiz_questions(count)').eq('id', id).single(),
-        supabase
-          .from('quiz_attempts')
-          .select('id, student_id, score, xp_earned, time_taken, completed_at, violation_count, profiles(id, full_name, email, roll_no)')
-          .eq('quiz_id', id)
-          .order('score', { ascending: false })
-          .order('time_taken', { ascending: true }),
-      ]);
-      if (quizRes.data) setQuiz(quizRes.data);
-      if (attemptsRes.data) setAttempts(attemptsRes.data as unknown as Attempt[]);
+      setLoading(true);
+
+      const { data: quizRes } = await supabase
+        .from('quizzes')
+        .select('*, quiz_questions(count)')
+        .eq('id', id)
+        .maybeSingle();
+
+      if (quizRes) setQuiz(quizRes);
+
+      // Fetch attempts directly without requiring inner joins
+      const { data: rawAttempts } = await supabase
+        .from('quiz_attempts')
+        .select('*')
+        .eq('quiz_id', id)
+        .order('score', { ascending: false })
+        .order('time_taken', { ascending: true });
+
+      if (rawAttempts && rawAttempts.length > 0) {
+        const studentIds = Array.from(new Set(rawAttempts.map((a: any) => a.student_id).filter(Boolean)));
+        const profileMap = new Map<string, any>();
+
+        if (studentIds.length > 0) {
+          const { data: profs } = await supabase
+            .from('profiles')
+            .select('id, full_name, email, roll_no')
+            .in('id', studentIds);
+
+          if (profs) {
+            profs.forEach((p: any) => profileMap.set(p.id, p));
+          }
+        }
+
+        const merged: Attempt[] = rawAttempts.map((a: any) => ({
+          id: a.id,
+          student_id: a.student_id,
+          score: a.score,
+          xp_earned: a.xp_earned || 0,
+          time_taken: a.time_taken || 0,
+          completed_at: a.completed_at,
+          violation_count: a.violation_count || 0,
+          profiles: profileMap.get(a.student_id) || {
+            id: a.student_id,
+            full_name: 'Registered User',
+            email: 'candidate@kiet.edu',
+            roll_no: '—',
+          },
+        }));
+
+        setAttempts(merged);
+      } else {
+        setAttempts([]);
+      }
+
       setLoading(false);
     }
     fetchData();
