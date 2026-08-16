@@ -28,7 +28,7 @@ export default function SuperAdminAnalyticsPage() {
           { data: quizzes },
           { data: questions },
         ] = await Promise.all([
-          supabase.from('profiles').select('created_at, onboarding_complete', { count: 'exact' }),
+          supabase.from('profiles').select('created_at, onboarding_complete', { count: 'exact' }).eq('onboarding_complete', true),
           supabase.from('quiz_attempts').select('score, quiz_id', { count: 'exact' }),
           supabase.from('quizzes').select('id, company, category'),
           supabase.from('questions').select('id, category'),

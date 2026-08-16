@@ -17,7 +17,7 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     async function loadData() {
       const [{ count: usersCount }, { count: quizzesCount }, { count: questionsCount }, { data: questions }, { data: attempts }] = await Promise.all([
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student'),
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('onboarding_complete', true),
         supabase.from('quizzes').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('questions').select('*', { count: 'exact', head: true }),
         supabase.from('questions').select('id, text, category, difficulty, status').order('created_at', { ascending: false }).limit(5),

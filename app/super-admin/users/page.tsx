@@ -40,6 +40,7 @@ export default function SuperAdminUsersPage() {
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
+      .eq('onboarding_complete', true)
       .order('created_at', { ascending: false });
 
     if (data) setUsers(data as UserProfile[]);

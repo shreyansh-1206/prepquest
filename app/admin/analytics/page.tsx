@@ -42,7 +42,7 @@ export default function AdminAnalyticsPage() {
           { data: quizzes },
           { data: questions },
         ] = await Promise.all([
-          supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student'),
+          supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('onboarding_complete', true),
           supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student').eq('onboarding_complete', true),
           supabase.from('quiz_attempts').select('*', { count: 'exact', head: true }),
           supabase.from('quizzes').select('*', { count: 'exact', head: true }),

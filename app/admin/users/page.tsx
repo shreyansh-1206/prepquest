@@ -54,11 +54,12 @@ export default function AdminUsersPage() {
 
   async function fetchStudents() {
     setLoading(true);
-    // Fetch all student profiles
+    // Fetch all confirmed student profiles
     const { data: profiles } = await supabase
       .from('profiles')
       .select('*')
       .eq('role', 'student')
+      .eq('onboarding_complete', true)
       .order('created_at', { ascending: false });
 
     if (!profiles) { setLoading(false); return; }
