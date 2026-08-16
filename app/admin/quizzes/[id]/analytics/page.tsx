@@ -74,21 +74,37 @@ export default function QuizAnalyticsPage() {
           }
         }
 
-        const merged: Attempt[] = rawAttempts.map((a: any) => ({
-          id: a.id,
-          student_id: a.student_id,
-          score: a.score,
-          xp_earned: a.xp_earned || 0,
-          time_taken: a.time_taken || 0,
-          completed_at: a.completed_at,
-          violation_count: a.violation_count || 0,
-          profiles: profileMap.get(a.student_id) || {
-            id: a.student_id,
-            full_name: 'Registered User',
-            email: 'candidate@kiet.edu',
-            roll_no: '—',
-          },
-        }));
+        const merged: Attempt[] = rawAttempts.map((a: any) => {
+          const prof = profileMap.get(a.student_id);
+          
+          let name = prof?.full_name?.trim();
+          let email = prof?.email?.trim();
+
+          if (!name && email) {
+            const handle = email.split('@')[0];
+            name = handle.split('.').map((part: string) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+          }
+
+          if (!name) {
+            name = a.student_id ? `User (${a.student_id.slice(0, 8)})` : 'Student';
+          }
+
+          return {
+            id: a.id,
+            student_id: a.student_id,
+            score: a.score,
+            xp_earned: a.xp_earned || 0,
+            time_taken: a.time_taken || 0,
+            completed_at: a.completed_at,
+            violation_count: a.violation_count || 0,
+            profiles: {
+              id: a.student_id,
+              full_name: name,
+              email: email || '—',
+              roll_no: prof?.roll_no || '—',
+            },
+          };
+        });
 
         setAttempts(merged);
       } else {
