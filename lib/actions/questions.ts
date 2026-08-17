@@ -145,7 +145,7 @@ export async function createQuiz(data: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not authenticated', data: null };
 
-  const { questionIds, ...quizData } = data;
+  const { questionIds, auto_submit, shuffle_questions, shuffle_options, ...quizData } = data;
   const cleanJoinCode = quizData.join_code || Math.floor(100000 + Math.random() * 900000).toString();
 
   const { data: quiz, error } = await supabase.from('quizzes').insert({
@@ -210,7 +210,7 @@ export async function updateQuiz(id: string, data: Partial<{
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not authenticated' };
 
-  const { questionIds, ...quizData } = data;
+  const { questionIds, auto_submit, shuffle_questions, shuffle_options, ...quizData } = data;
 
   // 1. Update Quiz Metadata
   const { error: quizError } = await supabase
