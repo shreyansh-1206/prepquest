@@ -51,14 +51,21 @@ function TestBuilderContent() {
       const allQuestions = (qs ?? []) as Question[];
       setQuestions(allQuestions);
 
-      // Handle ?preselect=id1,id2,... from "Create Assessment Now" on AI upload page
-      const preselectParam = searchParams.get('preselect');
-      if (preselectParam) {
-        const preselectIds = preselectParam.split(',').filter(Boolean);
-        const preselected = allQuestions.filter(q => preselectIds.includes(q.id));
-        if (preselected.length > 0) {
-          setSelectedQs(preselected);
-          return; // Skip editId loading if we're pre-populating
+      // Check sessionStorage for preselect IDs from "Create Assessment Now" on AI upload page
+      const storedPreselect = typeof window !== 'undefined' ? sessionStorage.getItem('testbuilder_preselect') : null;
+      if (storedPreselect) {
+        sessionStorage.removeItem('testbuilder_preselect'); // clear immediately to avoid stale state on revisit
+        try {
+          const preselectIds: string[] = JSON.parse(storedPreselect);
+          if (preselectIds.length > 0) {
+            const preselected = allQuestions.filter(q => preselectIds.includes(q.id));
+            if (preselected.length > 0) {
+              setSelectedQs(preselected);
+              return; // Skip editId loading — we're pre-populating from AI extraction
+            }
+          }
+        } catch {
+          // Ignore malformed sessionStorage data
         }
       }
 
@@ -96,7 +103,7 @@ function TestBuilderContent() {
       }
     }
     load();
-  }, [editId, searchParams]);
+  }, [editId]);
 
   const filtered = questions.filter(q => {
     const matchSearch = q.text.toLowerCase().includes(search.toLowerCase()) || q.company?.toLowerCase().includes(search.toLowerCase()) || q.domain?.toLowerCase().includes(search.toLowerCase());
