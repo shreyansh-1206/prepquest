@@ -189,6 +189,7 @@ export async function POST(req: NextRequest) {
         contents: geminiContents,
         generationConfig: {
           temperature: 0.1,   // Very low — we want deterministic extraction
+          maxOutputTokens: 16384, // Ample token limit for 50+ question extraction
           responseMimeType: 'text/plain',
         },
       }),
