@@ -63,17 +63,10 @@ function TestBuilderContent() {
         try {
           const preselectIds: string[] = JSON.parse(storedPreselect);
           if (preselectIds.length > 0) {
-            const preselected = allQuestions.filter(q => preselectIds.includes(q.id));
-            // Deduplicate by text so duplicate DB rows don't show twice
-            const uniqueMap = new Map<string, Question>();
-            preselected.forEach(q => {
-              if (!uniqueMap.has(q.text)) {
-                uniqueMap.set(q.text, q);
-              }
-            });
-            const uniquePreselected = Array.from(uniqueMap.values());
-            if (uniquePreselected.length > 0) {
-              setSelectedQs(uniquePreselected);
+            const uniqueIds = Array.from(new Set(preselectIds));
+            const preselected = allQuestions.filter(q => uniqueIds.includes(q.id));
+            if (preselected.length > 0) {
+              setSelectedQs(preselected);
               return; // Skip editId loading — we're pre-populating from AI extraction
             }
           }

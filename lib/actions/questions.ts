@@ -94,17 +94,22 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
     if (texts.length > 0) {
       const { data: existing } = await supabase
         .from('questions')
-        .select('id, text')
-        .in('text', texts);
+        .select('id, text, created_at')
+        .in('text', texts)
+        .order('created_at', { ascending: false });
 
-      // Ensure 1 ID per distinct question text to avoid duplicates inflating the count
-      const textToIdMap = new Map<string, string>();
-      (existing ?? []).forEach((q: { id: string; text: string }) => {
-        if (!textToIdMap.has(q.text)) {
-          textToIdMap.set(q.text, q.id);
+      // Match each item in questionsToInsert to 1 distinct question ID
+      const ids: string[] = [];
+      const usedIds = new Set<string>();
+
+      for (const qToIns of questionsToInsert) {
+        const match = (existing ?? []).find(e => e.text === qToIns.text && !usedIds.has(e.id));
+        if (match) {
+          ids.push(match.id);
+          usedIds.add(match.id);
         }
-      });
-      questionIds = Array.from(textToIdMap.values());
+      }
+      questionIds = ids;
     }
   }
 
