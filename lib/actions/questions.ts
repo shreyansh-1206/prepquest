@@ -62,11 +62,11 @@ export async function deleteQuestion(id: string) {
 export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: 'Not authenticated' };
+  if (!user) return { error: 'Not authenticated', questionIds: [] as string[] };
 
   // Get the extracted question data
   const { data: extracted } = await supabase.from('extracted_questions').select('*').in('id', extractedIds);
-  if (!extracted || extracted.length === 0) return { error: 'No questions found' };
+  if (!extracted || extracted.length === 0) return { error: 'No questions found', questionIds: [] as string[] };
 
   // Insert into questions table
   const questionsToInsert = extracted.map(eq => ({
@@ -81,8 +81,10 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
     created_by: user.id,
   }));
 
-  const { error: insertError } = await supabase.from('questions').insert(questionsToInsert);
-  if (insertError) return { error: insertError.message };
+  const { data: insertedQs, error: insertError } = await supabase.from('questions').insert(questionsToInsert).select('id');
+  if (insertError) return { error: insertError.message, questionIds: [] as string[] };
+
+  const questionIds: string[] = (insertedQs ?? []).map((q: { id: string }) => q.id);
 
   // Mark extracted questions as approved
   await supabase.from('extracted_questions').update({
@@ -94,7 +96,7 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
   revalidatePath('/admin/questions');
   revalidatePath('/admin/upload');
   revalidatePath('/practice');
-  return { error: null };
+  return { error: null, questionIds };
 }
 
 export async function createQuiz(data: {

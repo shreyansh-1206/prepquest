@@ -237,8 +237,19 @@ export default function UploadPage() {
                   Save {selected.size} to Question Library
                 </button>
                 <button onClick={async () => {
-                  await handleApprove();
-                  router.push('/admin/test-builder');
+                  setSaving(true);
+                  const result = await bulkApproveExtractedQuestions(Array.from(selected));
+                  setSaving(false);
+                  if (result.error) {
+                    setError(result.error);
+                    return;
+                  }
+                  // Pass the newly inserted question IDs to test-builder via URL
+                  const qIds = result.questionIds ?? [];
+                  const url = qIds.length > 0
+                    ? `/admin/test-builder?preselect=${qIds.join(',')}`
+                    : '/admin/test-builder';
+                  router.push(url);
                 }} disabled={saving || selected.size === 0} className="px-4 py-2 text-xs font-semibold text-white transition-all cursor-pointer shadow-sm hover:opacity-90"
                   style={{ background: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', borderRadius: 'var(--radius-md)' }}>
                   Create Assessment Now

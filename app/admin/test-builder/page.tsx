@@ -48,7 +48,19 @@ function TestBuilderContent() {
   useEffect(() => {
     async function load() {
       const { data: qs } = await supabase.from('questions').select('*').eq('status', 'active').order('created_at', { ascending: false });
-      setQuestions((qs ?? []) as Question[]);
+      const allQuestions = (qs ?? []) as Question[];
+      setQuestions(allQuestions);
+
+      // Handle ?preselect=id1,id2,... from "Create Assessment Now" on AI upload page
+      const preselectParam = searchParams.get('preselect');
+      if (preselectParam) {
+        const preselectIds = preselectParam.split(',').filter(Boolean);
+        const preselected = allQuestions.filter(q => preselectIds.includes(q.id));
+        if (preselected.length > 0) {
+          setSelectedQs(preselected);
+          return; // Skip editId loading if we're pre-populating
+        }
+      }
 
       if (editId) {
         const { data: quiz } = await supabase
@@ -84,7 +96,7 @@ function TestBuilderContent() {
       }
     }
     load();
-  }, [editId]);
+  }, [editId, searchParams]);
 
   const filtered = questions.filter(q => {
     const matchSearch = q.text.toLowerCase().includes(search.toLowerCase()) || q.company?.toLowerCase().includes(search.toLowerCase()) || q.domain?.toLowerCase().includes(search.toLowerCase());
