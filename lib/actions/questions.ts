@@ -145,21 +145,32 @@ export async function createQuiz(data: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not authenticated', data: null };
 
-  const { questionIds, auto_submit, shuffle_questions, shuffle_options, ...quizData } = data;
-  const cleanJoinCode = quizData.join_code || Math.floor(100000 + Math.random() * 900000).toString();
+  const cleanJoinCode = data.join_code || Math.floor(100000 + Math.random() * 900000).toString();
 
-  const { data: quiz, error } = await supabase.from('quizzes').insert({
-    ...quizData,
+  const insertPayload = {
+    title: data.title,
+    description: data.description ?? '',
+    category: data.category ? data.category.toLowerCase() : 'mixed',
+    company: data.company ? data.company.toLowerCase() : 'general',
+    difficulty: data.difficulty ?? 'medium',
+    duration: data.duration ?? 15,
+    passing_score: data.passing_score ?? 60,
+    xp_reward: data.xp_reward ?? 100,
+    coin_reward: data.coin_reward ?? 40,
+    status: 'active' as const,
     join_code: cleanJoinCode,
-    company: quizData.company ? quizData.company.toLowerCase() : 'general',
-    category: quizData.category ? quizData.category.toLowerCase() : 'mixed',
-    status: 'active',
+    class_id: data.class_id ?? null,
+    scheduled_at: data.scheduled_at ?? null,
+    deadline: data.deadline ?? null,
     created_by: user.id,
-  }).select().single();
+  };
+
+  const { data: quiz, error } = await supabase.from('quizzes').insert(insertPayload).select().single();
 
   if (error) return { error: error.message, data: null };
 
   // Link questions
+  const questionIds = data.questionIds || [];
   if (questionIds.length > 0) {
     const links = questionIds.map((qId, idx) => ({
       quiz_id: quiz.id,
@@ -204,19 +215,33 @@ export async function updateQuiz(id: string, data: Partial<{
   shuffle_questions?: boolean;
   shuffle_options?: boolean;
   join_code?: string;
+  class_id?: string | null;
+  scheduled_at?: string | null;
+  deadline?: string | null;
   questionIds: string[];
 }>) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: 'Not authenticated' };
 
-  const { questionIds, auto_submit, shuffle_questions, shuffle_options, ...quizData } = data;
+  const questionIds = data.questionIds;
+  const updatePayload: Record<string, any> = {};
+
+  if (data.title !== undefined) updatePayload.title = data.title;
+  if (data.description !== undefined) updatePayload.description = data.description;
+  if (data.duration !== undefined) updatePayload.duration = data.duration;
+  if (data.passing_score !== undefined) updatePayload.passing_score = data.passing_score;
+  if (data.status !== undefined) updatePayload.status = data.status;
+  if (data.join_code !== undefined) updatePayload.join_code = data.join_code;
+  if (data.class_id !== undefined) updatePayload.class_id = data.class_id;
+  if (data.scheduled_at !== undefined) updatePayload.scheduled_at = data.scheduled_at;
+  if (data.deadline !== undefined) updatePayload.deadline = data.deadline;
 
   // 1. Update Quiz Metadata
   const { error: quizError } = await supabase
     .from('quizzes')
     .update({
-      ...quizData,
+      ...updatePayload,
       updated_at: new Date().toISOString(),
     })
     .eq('id', id);
