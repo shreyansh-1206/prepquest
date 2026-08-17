@@ -68,7 +68,7 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
   const { data: extracted } = await supabase.from('extracted_questions').select('*').in('id', extractedIds);
   if (!extracted || extracted.length === 0) return { error: 'No questions found', questionIds: [] as string[] };
 
-  // Insert into questions table
+  // Build questions to insert
   const questionsToInsert = extracted.map(eq => ({
     ...eq.question_data,
     company: eq.question_data.company ? eq.question_data.company.toLowerCase() : 'general',
@@ -81,10 +81,24 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
     created_by: user.id,
   }));
 
-  const { data: insertedQs, error: insertError } = await supabase.from('questions').insert(questionsToInsert).select('id');
-  if (insertError) return { error: insertError.message, questionIds: [] as string[] };
+  // Attempt insert — ignore errors (questions may already exist from a prior "Save" click)
+  const { data: insertedQs } = await supabase.from('questions').insert(questionsToInsert).select('id');
 
-  const questionIds: string[] = (insertedQs ?? []).map((q: { id: string }) => q.id);
+  // Resolve question IDs: use insert result if available,
+  // otherwise fall back to a text-based lookup for already-existing questions
+  let questionIds: string[] = (insertedQs ?? []).map((q: { id: string }) => q.id);
+
+  if (questionIds.length === 0) {
+    // Fallback: find questions matching the extracted texts (handles re-saves)
+    const texts: string[] = questionsToInsert.map(q => q.text).filter(Boolean);
+    if (texts.length > 0) {
+      const { data: existing } = await supabase
+        .from('questions')
+        .select('id')
+        .in('text', texts);
+      questionIds = (existing ?? []).map((q: { id: string }) => q.id);
+    }
+  }
 
   // Mark extracted questions as approved
   await supabase.from('extracted_questions').update({
