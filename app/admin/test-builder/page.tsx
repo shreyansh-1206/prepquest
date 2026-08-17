@@ -56,7 +56,45 @@ function TestBuilderContent() {
         setJoinCode(Math.floor(100000 + Math.random() * 900000).toString());
       }
 
-      // Check sessionStorage for preselect IDs from "Create Assessment Now" on AI upload page
+      // 1. Check for raw extracted question objects from AI Upload (direct transfer)
+      const storedObjects = typeof window !== 'undefined' ? sessionStorage.getItem('testbuilder_extracted_objects') : null;
+      if (storedObjects) {
+        sessionStorage.removeItem('testbuilder_extracted_objects');
+        try {
+          const rawObjs: any[] = JSON.parse(storedObjects);
+          if (rawObjs.length > 0) {
+            const mappedQuestions: Question[] = rawObjs.map((raw, idx) => {
+              const existingDbQ = allQuestions.find(q => q.text === raw.text);
+              if (existingDbQ) return existingDbQ;
+              return {
+                id: `temp_${Date.now()}_${idx}`,
+                text: raw.text,
+                options: raw.options || [],
+                correct_answer: raw.correct_answer ?? 0,
+                explanation: raw.explanation ?? '',
+                difficulty: raw.difficulty ?? 'medium',
+                company: raw.company ?? 'general',
+                category: raw.category ?? 'verbal',
+                domain: raw.domain ?? 'Quantitative Aptitude',
+                subject: raw.subject ?? 'General',
+                topic: raw.topic ?? 'General',
+                source: 'AI Document Upload',
+                status: 'active',
+                created_at: new Date().toISOString(),
+              } as Question;
+            });
+
+            if (mappedQuestions.length > 0) {
+              setSelectedQs(mappedQuestions);
+              return; // Skip editId loading — we're pre-populating directly from AI extraction
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load raw extracted questions:', err);
+        }
+      }
+
+      // 2. Check sessionStorage for preselect IDs (fallback)
       const storedPreselect = typeof window !== 'undefined' ? sessionStorage.getItem('testbuilder_preselect') : null;
       if (storedPreselect) {
         sessionStorage.removeItem('testbuilder_preselect'); // clear immediately to avoid stale state on revisit
@@ -67,7 +105,7 @@ function TestBuilderContent() {
             const preselected = allQuestions.filter(q => uniqueIds.includes(q.id));
             if (preselected.length > 0) {
               setSelectedQs(preselected);
-              return; // Skip editId loading — we're pre-populating from AI extraction
+              return; // Skip editId loading
             }
           }
         } catch {
@@ -124,6 +162,36 @@ function TestBuilderContent() {
     if (selectedQs.length === 0) { setError('Please add at least one question from the Question Library.'); return; }
     setSaving(true); setError(null);
 
+    // Resolve any temporary questions (from AI extraction direct transfer) by inserting them into DB now
+    const { data: { user } } = await supabase.auth.getUser();
+    const finalQuestionIds: string[] = [];
+
+    for (const q of selectedQs) {
+      if (q.id.startsWith('temp_')) {
+        const { data: inserted } = await supabase.from('questions').insert({
+          text: q.text,
+          options: q.options,
+          correct_answer: q.correct_answer ?? 0,
+          explanation: q.explanation ?? '',
+          difficulty: q.difficulty ?? 'medium',
+          company: q.company ? q.company.toLowerCase() : 'general',
+          category: q.category ? q.category.toLowerCase() : 'verbal',
+          domain: q.domain ?? 'Quantitative Aptitude',
+          subject: q.subject ?? 'General',
+          topic: q.topic ?? 'General',
+          source: 'AI Document Upload',
+          status: 'active',
+          created_by: user?.id,
+        }).select('id').single();
+
+        if (inserted?.id) {
+          finalQuestionIds.push(inserted.id);
+        }
+      } else {
+        finalQuestionIds.push(q.id);
+      }
+    }
+
     const catCount = selectedQs.reduce((acc, q) => { acc[q.category] = (acc[q.category] ?? 0) + 1; return acc; }, {} as Record<string, number>);
     const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'General';
     const compCount = selectedQs.reduce((acc, q) => { acc[q.company] = (acc[q.company] ?? 0) + 1; return acc; }, {} as Record<string, number>);
@@ -147,7 +215,7 @@ function TestBuilderContent() {
       shuffle_questions: shuffleQuestions,
       shuffle_options: shuffleOptions,
       join_code: joinCode,
-      questionIds: selectedQs.map(q => q.id),
+      questionIds: finalQuestionIds,
     };
 
     let result;
