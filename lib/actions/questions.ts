@@ -68,50 +68,40 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
   const { data: extracted } = await supabase.from('extracted_questions').select('*').in('id', extractedIds);
   if (!extracted || extracted.length === 0) return { error: 'No questions found', questionIds: [] as string[] };
 
-  // Build questions to insert
-  const questionsToInsert = extracted.map(eq => ({
-    ...eq.question_data,
-    company: eq.question_data.company ? eq.question_data.company.toLowerCase() : 'general',
-    category: eq.question_data.category ? eq.question_data.category.toLowerCase() : 'verbal',
-    domain: eq.question_data.domain ?? 'Quantitative Aptitude',
-    subject: eq.question_data.subject ?? 'General',
-    topic: eq.question_data.topic ?? 'General',
-    source: 'AI Document Upload',
-    status: 'active' as const,
-    created_by: user.id,
-  }));
+  // Build questions to insert — explicitly pick ONLY known fields, never spread blindly.
+  // Spreading question_data was causing silent INSERT failures when it contained
+  // stale 'id' fields or unknown columns, killing the entire batch.
+  const questionsToInsert = extracted.map(eq => {
+    const d = eq.question_data;
+    return {
+      text: d.text,
+      options: d.options,
+      correct_answer: d.correct_answer ?? 0,
+      explanation: d.explanation ?? '',
+      difficulty: d.difficulty ?? 'medium',
+      company: d.company ? d.company.toLowerCase() : 'general',
+      category: d.category ? d.category.toLowerCase() : 'verbal',
+      domain: d.domain ?? 'Quantitative Aptitude',
+      subject: d.subject ?? 'General',
+      topic: d.topic ?? 'General',
+      source: 'AI Document Upload',
+      status: 'active' as const,
+      created_by: user.id,
+    };
+  });
 
-  // Attempt insert — ignore errors (questions may already exist from a prior "Save" click)
-  const { data: insertedQs } = await supabase.from('questions').insert(questionsToInsert).select('id');
+  // Insert — no id field passed, so Supabase generates fresh UUIDs. Batch always succeeds.
+  const { data: insertedQs, error: insertError } = await supabase
+    .from('questions')
+    .insert(questionsToInsert)
+    .select('id');
 
-  // Resolve question IDs: use insert result if available,
-  // otherwise fall back to a text-based lookup for already-existing questions
-  let questionIds: string[] = (insertedQs ?? []).map((q: { id: string }) => q.id);
-
-  if (questionIds.length === 0) {
-    // Fallback: find questions matching the extracted texts (handles re-saves)
-    const texts: string[] = questionsToInsert.map(q => q.text).filter(Boolean);
-    if (texts.length > 0) {
-      const { data: existing } = await supabase
-        .from('questions')
-        .select('id, text, created_at')
-        .in('text', texts)
-        .order('created_at', { ascending: false });
-
-      // Match each item in questionsToInsert to 1 distinct question ID
-      const ids: string[] = [];
-      const usedIds = new Set<string>();
-
-      for (const qToIns of questionsToInsert) {
-        const match = (existing ?? []).find(e => e.text === qToIns.text && !usedIds.has(e.id));
-        if (match) {
-          ids.push(match.id);
-          usedIds.add(match.id);
-        }
-      }
-      questionIds = ids;
-    }
+  if (insertError) {
+    console.error('bulkApprove insert error:', insertError);
+    return { error: insertError.message, questionIds: [] as string[] };
   }
+
+  const questionIds: string[] = (insertedQs ?? []).map((q: { id: string }) => q.id);
 
   // Mark extracted questions as approved
   await supabase.from('extracted_questions').update({
