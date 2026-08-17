@@ -29,6 +29,9 @@ Rules:
 - If company cannot be determined, use "general".
 - Include questions with 2, 3, or 4 options — pad with empty strings if fewer than 4 options.
 - Do NOT merge separate questions into one.
+- Do NOT create duplicate questions or extract the same question multiple times.
+- Do NOT extract section headings, page numbers, instructions, or reading passage titles as individual questions.
+- Ensure the extracted question count matches 1-to-1 with the actual numbered questions in the document.
 - Preserve exact question text and option text including any code snippets or mathematical expressions.
 - Return ONLY the JSON array — no markdown code fences, no commentary, no extra text.
 `;

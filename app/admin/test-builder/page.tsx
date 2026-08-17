@@ -51,6 +51,11 @@ function TestBuilderContent() {
       const allQuestions = (qs ?? []) as Question[];
       setQuestions(allQuestions);
 
+      // Generate a clean 6-digit join code without hyphens for new quizzes
+      if (!editId) {
+        setJoinCode(Math.floor(100000 + Math.random() * 900000).toString());
+      }
+
       // Check sessionStorage for preselect IDs from "Create Assessment Now" on AI upload page
       const storedPreselect = typeof window !== 'undefined' ? sessionStorage.getItem('testbuilder_preselect') : null;
       if (storedPreselect) {
@@ -59,8 +64,16 @@ function TestBuilderContent() {
           const preselectIds: string[] = JSON.parse(storedPreselect);
           if (preselectIds.length > 0) {
             const preselected = allQuestions.filter(q => preselectIds.includes(q.id));
-            if (preselected.length > 0) {
-              setSelectedQs(preselected);
+            // Deduplicate by text so duplicate DB rows don't show twice
+            const uniqueMap = new Map<string, Question>();
+            preselected.forEach(q => {
+              if (!uniqueMap.has(q.text)) {
+                uniqueMap.set(q.text, q);
+              }
+            });
+            const uniquePreselected = Array.from(uniqueMap.values());
+            if (uniquePreselected.length > 0) {
+              setSelectedQs(uniquePreselected);
               return; // Skip editId loading — we're pre-populating from AI extraction
             }
           }
@@ -82,7 +95,7 @@ function TestBuilderContent() {
           setDuration(quiz.duration || 15);
           setPassingScore(quiz.passing_score || 60);
           setStatus(quiz.status || 'active');
-          setJoinCode(quiz.join_code || quiz.id.split('-')[0].substring(0, 6).toUpperCase());
+          setJoinCode(quiz.join_code || Math.floor(100000 + Math.random() * 900000).toString());
           
           if (quiz.branch) setBranch(quiz.branch);
           if (quiz.semester) setSemester(quiz.semester);
@@ -140,6 +153,7 @@ function TestBuilderContent() {
       auto_submit: autoSubmit,
       shuffle_questions: shuffleQuestions,
       shuffle_options: shuffleOptions,
+      join_code: joinCode,
       questionIds: selectedQs.map(q => q.id),
     };
 
@@ -295,7 +309,7 @@ function TestBuilderContent() {
 
           <div className="p-3 text-center space-y-1" style={{ background: 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--color-border)' }}>
             <span className="text-[10px] uppercase font-bold tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Classroom Join Code</span>
-            <div className="text-xl font-bold tracking-widest font-mono" style={{ color: 'var(--color-primary)' }}>{joinCode || 'GEN-6X'}</div>
+            <div className="text-xl font-bold tracking-widest font-mono" style={{ color: 'var(--color-primary)' }}>{joinCode || '839201'}</div>
           </div>
         </div>
 

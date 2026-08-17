@@ -94,9 +94,17 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
     if (texts.length > 0) {
       const { data: existing } = await supabase
         .from('questions')
-        .select('id')
+        .select('id, text')
         .in('text', texts);
-      questionIds = (existing ?? []).map((q: { id: string }) => q.id);
+
+      // Ensure 1 ID per distinct question text to avoid duplicates inflating the count
+      const textToIdMap = new Map<string, string>();
+      (existing ?? []).forEach((q: { id: string; text: string }) => {
+        if (!textToIdMap.has(q.text)) {
+          textToIdMap.set(q.text, q.id);
+        }
+      });
+      questionIds = Array.from(textToIdMap.values());
     }
   }
 
@@ -133,6 +141,7 @@ export async function createQuiz(data: {
   shuffle_questions?: boolean;
   shuffle_options?: boolean;
   class_id?: string | null;
+  join_code?: string;
   scheduled_at?: string | null;
   deadline?: string | null;
   questionIds: string[];
@@ -142,9 +151,11 @@ export async function createQuiz(data: {
   if (!user) return { error: 'Not authenticated', data: null };
 
   const { questionIds, ...quizData } = data;
+  const cleanJoinCode = quizData.join_code || Math.floor(100000 + Math.random() * 900000).toString();
 
   const { data: quiz, error } = await supabase.from('quizzes').insert({
     ...quizData,
+    join_code: cleanJoinCode,
     company: quizData.company ? quizData.company.toLowerCase() : 'general',
     category: quizData.category ? quizData.category.toLowerCase() : 'mixed',
     status: 'active',
@@ -197,6 +208,7 @@ export async function updateQuiz(id: string, data: Partial<{
   auto_submit?: boolean;
   shuffle_questions?: boolean;
   shuffle_options?: boolean;
+  join_code?: string;
   questionIds: string[];
 }>) {
   const supabase = await createClient();
