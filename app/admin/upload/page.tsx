@@ -241,31 +241,22 @@ export default function UploadPage() {
                 </button>
                 <button onClick={async () => {
                   setSaving(true);
-                  // 1. Prepare raw extracted question objects for direct transfer to Test Builder
-                  const selectedExtracted = extractedQuestions
-                    .filter(eq => selected.has(eq.id))
-                    .map(eq => ({
-                      temp_id: eq.id,
-                      text: eq.question_data.text,
-                      options: eq.question_data.options,
-                      correct_answer: eq.question_data.correct_answer ?? 0,
-                      explanation: eq.question_data.explanation ?? '',
-                      difficulty: eq.question_data.difficulty ?? 'medium',
-                      company: eq.question_data.company ? eq.question_data.company.toLowerCase() : 'general',
-                      category: eq.question_data.category ? eq.question_data.category.toLowerCase() : 'verbal',
-                      domain: eq.question_data.domain ?? 'Quantitative Aptitude',
-                      subject: eq.question_data.subject ?? 'General',
-                      topic: eq.question_data.topic ?? 'General',
-                    }));
-
-                  if (typeof window !== 'undefined') {
-                    sessionStorage.setItem('testbuilder_extracted_objects', JSON.stringify(selectedExtracted));
+                  setError(null);
+                  // 1. Approve and save all selected extracted questions to DB in one clean batch
+                  const result = await bulkApproveExtractedQuestions(Array.from(selected));
+                  setSaving(false);
+                  
+                  if (result.error) {
+                    setError(result.error);
+                    return;
                   }
 
-                  // 2. Also trigger database approval in background
-                  bulkApproveExtractedQuestions(Array.from(selected)).catch(console.error);
-
-                  setSaving(false);
+                  const qIds = result.questionIds ?? [];
+                  if (qIds.length > 0) {
+                    sessionStorage.setItem('testbuilder_preselect', JSON.stringify(qIds));
+                  } else {
+                    sessionStorage.removeItem('testbuilder_preselect');
+                  }
                   router.push('/admin/test-builder');
                 }} disabled={saving || selected.size === 0} className="px-4 py-2 text-xs font-semibold text-white transition-all cursor-pointer shadow-sm hover:opacity-90 flex items-center gap-1.5"
                   style={{ background: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', borderRadius: 'var(--radius-md)' }}>

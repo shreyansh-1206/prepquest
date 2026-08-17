@@ -86,7 +86,7 @@ function TestBuilderContent() {
 
             if (mappedQuestions.length > 0) {
               setSelectedQs(mappedQuestions);
-              return; // Skip editId loading — we're pre-populating directly from AI extraction
+              return; // Skip editId loading — pre-populating directly from AI extraction
             }
           }
         } catch (err) {
@@ -94,7 +94,7 @@ function TestBuilderContent() {
         }
       }
 
-      // 2. Check sessionStorage for preselect IDs (fallback)
+      // 2. Check sessionStorage for preselect IDs from AI extraction
       const storedPreselect = typeof window !== 'undefined' ? sessionStorage.getItem('testbuilder_preselect') : null;
       if (storedPreselect) {
         sessionStorage.removeItem('testbuilder_preselect'); // clear immediately to avoid stale state on revisit
@@ -102,14 +102,15 @@ function TestBuilderContent() {
           const preselectIds: string[] = JSON.parse(storedPreselect);
           if (preselectIds.length > 0) {
             const uniqueIds = Array.from(new Set(preselectIds));
-            const preselected = allQuestions.filter(q => uniqueIds.includes(q.id));
-            if (preselected.length > 0) {
-              setSelectedQs(preselected);
-              return; // Skip editId loading
+            // Fetch these exact preselected questions directly from Supabase
+            const { data: preselectedData } = await supabase.from('questions').select('*').in('id', uniqueIds);
+            if (preselectedData && preselectedData.length > 0) {
+              setSelectedQs(preselectedData as Question[]);
+              return; // Skip editId loading — pre-populated cleanly
             }
           }
-        } catch {
-          // Ignore malformed sessionStorage data
+        } catch (err) {
+          console.error('Error loading preselected question IDs:', err);
         }
       }
 
@@ -162,35 +163,48 @@ function TestBuilderContent() {
     if (selectedQs.length === 0) { setError('Please add at least one question from the Question Library.'); return; }
     setSaving(true); setError(null);
 
-    // Resolve any temporary questions (from AI extraction direct transfer) by inserting them into DB now
+    // Resolve any temporary questions (from AI extraction direct transfer) in ONE SINGLE BATCH INSERT
     const { data: { user } } = await supabase.auth.getUser();
-    const finalQuestionIds: string[] = [];
+    
+    const tempQs = selectedQs.filter(q => q.id.startsWith('temp_'));
+    const existingIds = selectedQs.filter(q => !q.id.startsWith('temp_')).map(q => q.id);
 
-    for (const q of selectedQs) {
-      if (q.id.startsWith('temp_')) {
-        const { data: inserted } = await supabase.from('questions').insert({
-          text: q.text,
-          options: q.options,
-          correct_answer: q.correct_answer ?? 0,
-          explanation: q.explanation ?? '',
-          difficulty: q.difficulty ?? 'medium',
-          company: q.company ? q.company.toLowerCase() : 'general',
-          category: q.category ? q.category.toLowerCase() : 'verbal',
-          domain: q.domain ?? 'Quantitative Aptitude',
-          subject: q.subject ?? 'General',
-          topic: q.topic ?? 'General',
-          source: 'AI Document Upload',
-          status: 'active',
-          created_by: user?.id,
-        }).select('id').single();
+    let newlyInsertedIds: string[] = [];
 
-        if (inserted?.id) {
-          finalQuestionIds.push(inserted.id);
-        }
-      } else {
-        finalQuestionIds.push(q.id);
+    if (tempQs.length > 0) {
+      const batchToInsert = tempQs.map(q => ({
+        text: q.text,
+        options: q.options,
+        correct_answer: q.correct_answer ?? 0,
+        explanation: q.explanation ?? '',
+        difficulty: q.difficulty ?? 'medium',
+        company: q.company ? q.company.toLowerCase() : 'general',
+        category: q.category ? q.category.toLowerCase() : 'verbal',
+        domain: q.domain ?? 'Quantitative Aptitude',
+        subject: q.subject ?? 'General',
+        topic: q.topic ?? 'General',
+        source: 'AI Document Upload',
+        status: 'active' as const,
+        created_by: user?.id,
+      }));
+
+      const { data: inserted, error: batchErr } = await supabase
+        .from('questions')
+        .insert(batchToInsert)
+        .select('id');
+
+      if (batchErr) {
+        setError(`Failed to save questions: ${batchErr.message}`);
+        setSaving(false);
+        return;
+      }
+
+      if (inserted) {
+        newlyInsertedIds = inserted.map(q => q.id);
       }
     }
+
+    const finalQuestionIds = [...existingIds, ...newlyInsertedIds];
 
     const catCount = selectedQs.reduce((acc, q) => { acc[q.category] = (acc[q.category] ?? 0) + 1; return acc; }, {} as Record<string, number>);
     const category = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'General';
