@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? '');
 
 const EXTRACTION_PROMPT = `You are an expert at extracting multiple-choice questions from educational assessment documents.
 
-Extract ALL multiple-choice questions from the following text. For each question, return a JSON array with this exact structure:
+Look through the ENTIRE document carefully — every page, every section, every question. 
+Extract ALL multiple-choice questions. Do NOT stop early or skip questions.
+
+For each question, return a JSON array with this exact structure:
 [
   {
-    "text": "The question text",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "correct_answer": 0,  // index of correct option (0-based)
+    "text": "The full question text, exactly as written",
+    "options": ["Option A text", "Option B text", "Option C text", "Option D text"],
+    "correct_answer": 0,
     "explanation": "Brief step-by-step solution breakdown",
     "difficulty": "easy" | "medium" | "hard",
     "domain": "Quantitative Aptitude" | "Logical Reasoning" | "Verbal Ability" | "Reading Comprehension" | "Grammar" | "Programming" | "DSA" | "Operating Systems" | "DBMS" | "Computer Networks" | "OOP" | "SQL" | "System Design",
@@ -22,17 +22,100 @@ Extract ALL multiple-choice questions from the following text. For each question
   }
 ]
 
-If you cannot determine the correct answer, use 0 as a placeholder.
-If you cannot determine difficulty, default to "medium".
-If you cannot determine domain, select the closest fit from the list above.
-Return ONLY the JSON array, no markdown wrappers or extra text.
-IMPORTANT: Ensure proper spacing between words in the question text and options. Do not squash words together.
-
-Document content:
+Rules:
+- correct_answer is the 0-based index of the correct option. If not indicated, use 0 as a placeholder.
+- If difficulty is not stated, default to "medium".
+- If domain is unclear, pick the closest match from the list.
+- If company cannot be determined, use "general".
+- Include questions with 2, 3, or 4 options — pad with empty strings if fewer than 4 options.
+- Do NOT merge separate questions into one.
+- Preserve exact question text and option text including any code snippets or mathematical expressions.
+- Return ONLY the JSON array — no markdown code fences, no commentary, no extra text.
 `;
 
-export async function POST(req: NextRequest) {
+/** Upload a file to Gemini File API and return its URI + name for cleanup */
+async function uploadToGeminiFileAPI(
+  buffer: Buffer,
+  mimeType: string,
+  displayName: string,
+  apiKey: string
+): Promise<{ fileUri: string; fileName: string }> {
+  const uploadUrl = `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${apiKey}`;
+
+  // Resumable upload: initiate
+  const initRes = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'X-Goog-Upload-Protocol': 'resumable',
+      'X-Goog-Upload-Command': 'start',
+      'X-Goog-Upload-Header-Content-Length': buffer.length.toString(),
+      'X-Goog-Upload-Header-Content-Type': mimeType,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ file: { display_name: displayName } }),
+  });
+
+  if (!initRes.ok) {
+    const txt = await initRes.text();
+    throw new Error(`Gemini File API init failed: ${initRes.status} ${txt}`);
+  }
+
+  const uploadSessionUrl = initRes.headers.get('x-goog-upload-url');
+  if (!uploadSessionUrl) throw new Error('No upload session URL returned from Gemini File API');
+
+  // Upload the actual bytes
+  const uploadRes = await fetch(uploadSessionUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Length': buffer.length.toString(),
+      'X-Goog-Upload-Offset': '0',
+      'X-Goog-Upload-Command': 'upload, finalize',
+    },
+    body: new Uint8Array(buffer),
+  });
+
+  if (!uploadRes.ok) {
+    const txt = await uploadRes.text();
+    throw new Error(`Gemini File API upload failed: ${uploadRes.status} ${txt}`);
+  }
+
+  const fileData = await uploadRes.json();
+  const fileUri: string = fileData.file?.uri;
+  const fileName: string = fileData.file?.name;
+
+  if (!fileUri) throw new Error('Gemini File API did not return a file URI');
+
+  return { fileUri, fileName };
+}
+
+/** Delete uploaded file from Gemini File API after use */
+async function deleteGeminiFile(fileName: string, apiKey: string) {
   try {
+    await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${apiKey}`, {
+      method: 'DELETE',
+    });
+  } catch (e) {
+    // Non-critical — files auto-expire after 48h anyway
+    console.warn('Could not delete Gemini file:', e);
+  }
+}
+
+/** For DOCX / plain-text files: fall back to sending extracted text as a text part */
+async function extractTextFallback(buffer: Buffer, fileName: string): Promise<string> {
+  if (fileName.endsWith('.docx')) {
+    const mammoth = await import('mammoth');
+    const result = await mammoth.extractRawText({ buffer });
+    return result.value;
+  }
+  return buffer.toString('utf-8');
+}
+
+export async function POST(req: NextRequest) {
+  const apiKey = process.env.GEMINI_API_KEY ?? '';
+  if (!apiKey) return NextResponse.json({ error: 'GEMINI_API_KEY not configured' }, { status: 500 });
+
+  try {
+    // Auth check
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -52,88 +135,79 @@ export async function POST(req: NextRequest) {
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    let textContent = '';
 
-    let responseText = '';
+    const isPDF = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 
-    if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-      if (typeof global.DOMMatrix === 'undefined') {
-        (global as any).DOMMatrix = class DOMMatrix {
-          a=1; b=0; c=0; d=1; e=0; f=0;
-          constructor() {}
-        };
-      }
-      try {
-        const PDFParser = require('pdf2json');
-        
-        textContent = await new Promise<string>((resolve, reject) => {
-          const pdfParser = new PDFParser(null, 1);
-          
-          pdfParser.on('pdfParser_dataError', (errData: any) => {
-            console.error('pdf2json error:', errData.parserError);
-            reject(errData.parserError);
-          });
-          
-          pdfParser.on('pdfParser_dataReady', () => {
-            resolve(pdfParser.getRawTextContent());
-          });
-          
-          pdfParser.parseBuffer(buffer);
-        });
+    let geminiContents: object[];
+    let uploadedFileName: string | null = null;
 
-      } catch (pdfError: any) {
-        console.error('PDF extraction error:', pdfError);
-        return NextResponse.json({ error: `PDF extraction failed: ${pdfError.message}` }, { status: 500 });
-      }
+    if (isPDF) {
+      // ── Strategy: Gemini Native PDF Vision ──────────────────────────────────
+      // Upload the raw PDF bytes to Gemini File API, then reference the URI in
+      // generateContent. Gemini reads the document visually — no text extraction,
+      // no truncation, no word-merging issues.
+      console.log(`[extract-questions] Uploading PDF (${buffer.length} bytes) to Gemini File API...`);
+
+      const { fileUri, fileName } = await uploadToGeminiFileAPI(
+        buffer,
+        'application/pdf',
+        file.name,
+        apiKey
+      );
+      uploadedFileName = fileName;
+
+      console.log(`[extract-questions] PDF uploaded → fileUri: ${fileUri}`);
+
+      geminiContents = [{
+        parts: [
+          { text: EXTRACTION_PROMPT },
+          { fileData: { mimeType: 'application/pdf', fileUri } },
+        ],
+      }];
     } else {
-      if (file.name.endsWith('.docx')) {
-        const mammoth = await import('mammoth');
-        const result = await mammoth.extractRawText({ buffer });
-        textContent = result.value;
-      } else {
-        textContent = buffer.toString('utf-8');
+      // ── Fallback: DOCX / plain-text via text part ────────────────────────────
+      const textContent = await extractTextFallback(buffer, file.name);
+      if (!textContent || textContent.trim().length < 50) {
+        return NextResponse.json({ error: 'Could not extract text from file. Please ensure it contains readable text.' }, { status: 400 });
       }
+
+      geminiContents = [{
+        parts: [{ text: EXTRACTION_PROMPT + '\n\nDocument content:\n' + textContent }],
+      }];
     }
 
-    if (!textContent || textContent.trim().length < 50) {
-      return NextResponse.json({ error: 'Could not extract text from file. Please ensure it contains readable text.' }, { status: 400 });
-    }
-
-    // Truncate if too long for API
-    const truncated = textContent.slice(0, 15000);
-
-    // Call Gemini using native fetch
-    const apiKey = process.env.GEMINI_API_KEY ?? '';
+    // ── Call Gemini generateContent ─────────────────────────────────────────
     const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-    
+
     const geminiResponse = await fetch(geminiUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{
-          parts: [{ text: EXTRACTION_PROMPT + truncated }]
-        }],
+        contents: geminiContents,
         generationConfig: {
-          temperature: 0.2,
-        }
-      })
+          temperature: 0.1,   // Very low — we want deterministic extraction
+          responseMimeType: 'text/plain',
+        },
+      }),
     });
+
+    // Clean up uploaded file asap (fire-and-forget)
+    if (uploadedFileName) {
+      deleteGeminiFile(uploadedFileName, apiKey);
+    }
 
     if (!geminiResponse.ok) {
       const errText = await geminiResponse.text();
       console.error('Gemini API Error:', geminiResponse.status, errText);
-      throw new Error(`Gemini API Error: ${geminiResponse.statusText}`);
+      throw new Error(`Gemini API Error ${geminiResponse.status}: ${errText.slice(0, 300)}`);
     }
 
     const result = await geminiResponse.json();
-    responseText = result.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const responseText: string = result.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
 
-    // Parse JSON from response
+    // ── Parse the returned JSON array ───────────────────────────────────────
     let extractedQuestions: object[] = [];
     try {
-      // Extract JSON array from response (Gemini sometimes adds markdown fences)
       const jsonMatch = responseText.match(/\[[\s\S]*\]/);
       if (jsonMatch) {
         extractedQuestions = JSON.parse(jsonMatch[0]);
@@ -141,15 +215,20 @@ export async function POST(req: NextRequest) {
         throw new Error('No JSON array found in response');
       }
     } catch (parseError) {
-      console.error('Failed to parse Gemini response:', responseText);
-      return NextResponse.json({ error: 'AI could not extract questions from this document. Please try a different file.' }, { status: 422 });
+      console.error('Failed to parse Gemini response:', responseText.slice(0, 500));
+      return NextResponse.json(
+        { error: 'AI could not extract questions from this document. Please try a different file.' },
+        { status: 422 }
+      );
     }
 
-    if (extractedQuestions.length === 0) {
+    if (!Array.isArray(extractedQuestions) || extractedQuestions.length === 0) {
       return NextResponse.json({ error: 'No questions found in document.' }, { status: 422 });
     }
 
-    // Save extracted questions to DB for review
+    console.log(`[extract-questions] Extracted ${extractedQuestions.length} questions from "${file.name}"`);
+
+    // ── Persist to DB for admin review ──────────────────────────────────────
     const toInsert = extractedQuestions.map(q => ({
       file_id: fileId,
       question_data: q,
@@ -159,7 +238,6 @@ export async function POST(req: NextRequest) {
     const { data: saved, error: dbError } = await supabase.from('extracted_questions').insert(toInsert).select();
     if (dbError) return NextResponse.json({ error: dbError.message }, { status: 500 });
 
-    // Update file status to done
     await supabase.from('uploaded_files').update({ status: 'done' }).eq('id', fileId);
 
     return NextResponse.json({ questions: saved, count: saved?.length ?? 0 });
