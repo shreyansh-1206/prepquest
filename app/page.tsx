@@ -65,16 +65,19 @@ export default function LandingPage() {
 
           {/* 2 Options ONLY in the navbar: Login & Get Started */}
           <div className="flex items-center gap-3">
-            <Link href="/login">
-              <button className="px-4 py-2 text-xs font-bold uppercase tracking-wider hover:underline cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                Login
-              </button>
+            <Link
+              href="/login"
+              className="px-4 py-2 text-xs font-bold uppercase tracking-wider hover:underline cursor-pointer flex items-center justify-center"
+              style={{ color: 'var(--color-text-primary)' }}
+            >
+              Login
             </Link>
-            <Link href="/signup">
-              <button className="btn-accent-volt py-2 px-4 text-xs font-black flex items-center gap-1">
-                <span>Get Started</span>
-                <ChevronRight size={13} />
-              </button>
+            <Link
+              href="/signup"
+              className="btn-accent-volt py-2 px-4 text-xs font-black flex items-center gap-1 cursor-pointer"
+            >
+              <span>Get Started</span>
+              <ChevronRight size={13} />
             </Link>
           </div>
         </nav>
@@ -96,16 +99,18 @@ export default function LandingPage() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4">
-          <Link href="/signup">
-            <button className="btn-saas-secondary px-7 py-3.5 text-xs font-black gap-2 flex items-center">
-              <span>Get Started</span>
-              <ArrowRight size={14} />
-            </button>
+          <Link
+            href="/signup"
+            className="btn-saas-secondary px-7 py-3.5 text-xs font-black gap-2 flex items-center cursor-pointer"
+          >
+            <span>Get Started</span>
+            <ArrowRight size={14} />
           </Link>
-          <Link href="/login">
-            <button className="px-7 py-3.5 text-xs font-black bg-black text-white border-2 border-white uppercase tracking-wider hover:bg-neutral-900 cursor-pointer">
-              Login
-            </button>
+          <Link
+            href="/login"
+            className="px-7 py-3.5 text-xs font-black bg-black text-white border-2 border-white uppercase tracking-wider hover:bg-neutral-900 cursor-pointer flex items-center justify-center"
+          >
+            Login
           </Link>
         </div>
       </section>

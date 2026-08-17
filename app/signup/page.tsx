@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Mail, Lock, Eye, EyeOff, User, ArrowRight, AlertCircle } from 'lucide-react';
@@ -18,7 +18,7 @@ const perks = [
 
 export default function SignupPage() {
   const router = useRouter();
-  const { signInWithOAuth } = useUser();
+  const { signInWithOAuth, isAuthenticated, isLoading } = useUser();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,6 +28,34 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAuthenticated && !isLoading) {
+      handleInitialRedirect();
+    }
+  }, [isAuthenticated, isLoading]);
+
+  const handleInitialRedirect = async () => {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, onboarding_complete')
+        .eq('id', user.id)
+        .single();
+
+      if (profile) {
+        if (!profile.onboarding_complete) window.location.href = '/onboarding';
+        else if (profile.role === 'super_admin') window.location.href = '/super-admin';
+        else if (profile.role === 'admin') window.location.href = '/admin';
+        else window.location.href = '/dashboard';
+      } else {
+        window.location.href = '/dashboard';
+      }
+    }
+  };
 
   const strength = password.length === 0 ? 0 : password.length < 6 ? 1 : password.length < 10 ? 2 : /[A-Z]/.test(password) && /[0-9]/.test(password) ? 4 : 3;
 
