@@ -241,23 +241,35 @@ export default function UploadPage() {
                   Save {selected.size} to Question Library
                 </button>
                 <button onClick={async () => {
-                  // Use all pending questions if none explicitly selected
-                  const idsToUse = selected.size > 0
-                    ? Array.from(selected)
-                    : extractedQuestions.filter(q => q.status === 'pending').map(q => q.id);
-                  if (idsToUse.length === 0) { setError('No questions selected.'); return; }
                   setCreatingAssessment(true);
                   setError(null);
-                  const result = await bulkApproveExtractedQuestions(idsToUse);
-                  if (result.error) {
-                    setError(result.error);
+
+                  // 1. Get the extracted items to use (selected or all)
+                  const targetItems = selected.size > 0
+                    ? extractedQuestions.filter(q => selected.has(q.id))
+                    : extractedQuestions;
+
+                  if (targetItems.length === 0) {
+                    setError('No questions available to create assessment.');
                     setCreatingAssessment(false);
                     return;
                   }
-                  const qIds = result.questionIds ?? [];
-                  if (qIds.length > 0) {
-                    sessionStorage.setItem('testbuilder_preselect', JSON.stringify(qIds));
+
+                  // 2. Always store raw question objects as instant fallback for test builder
+                  const rawDataObjects = targetItems.map(q => q.question_data);
+                  sessionStorage.setItem('testbuilder_extracted_objects', JSON.stringify(rawDataObjects));
+
+                  // 3. Approve and insert questions in DB (if still pending)
+                  const pendingIds = targetItems.filter(q => q.status === 'pending').map(q => q.id);
+                  if (pendingIds.length > 0) {
+                    const result = await bulkApproveExtractedQuestions(pendingIds);
+                    if (result.error) {
+                      console.warn('DB approve notice:', result.error);
+                    } else if (result.questionIds && result.questionIds.length > 0) {
+                      sessionStorage.setItem('testbuilder_preselect', JSON.stringify(result.questionIds));
+                    }
                   }
+
                   router.push('/admin/test-builder');
                 }} disabled={creatingAssessment || saving} className="px-4 py-2 text-xs font-semibold text-white transition-all cursor-pointer shadow-sm hover:opacity-90 flex items-center gap-1.5"
                   style={{ background: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', borderRadius: 'var(--radius-md)', opacity: (creatingAssessment || saving) ? 0.7 : 1 }}>

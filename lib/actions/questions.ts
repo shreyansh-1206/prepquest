@@ -18,11 +18,7 @@ export async function createQuestion(data: Partial<QuestionInsert>) {
     explanation: data.explanation ?? '',
     difficulty: data.difficulty ?? 'medium',
     category: data.category ? data.category.toLowerCase() : 'verbal',
-    domain: data.domain ?? 'Quantitative Aptitude',
-    subject: data.subject ?? 'General',
-    topic: data.topic ?? 'General',
     company: data.company ? data.company.toLowerCase() : 'general',
-    source: data.source ?? 'Manual Creation',
     status: data.status ?? 'active',
     tags: data.tags ?? [],
     created_by: user.id,
@@ -68,9 +64,7 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
   const { data: extracted } = await supabase.from('extracted_questions').select('*').in('id', extractedIds);
   if (!extracted || extracted.length === 0) return { error: 'No questions found', questionIds: [] as string[] };
 
-  // Build questions to insert — explicitly pick ONLY known fields, never spread blindly.
-  // Spreading question_data was causing silent INSERT failures when it contained
-  // stale 'id' fields or unknown columns, killing the entire batch.
+  // Build questions to insert — explicitly pick ONLY valid DB columns.
   const questionsToInsert = extracted.map(eq => {
     const d = eq.question_data;
     return {
@@ -81,10 +75,6 @@ export async function bulkApproveExtractedQuestions(extractedIds: string[]) {
       difficulty: d.difficulty ?? 'medium',
       company: d.company ? d.company.toLowerCase() : 'general',
       category: d.category ? d.category.toLowerCase() : 'verbal',
-      domain: d.domain ?? 'Quantitative Aptitude',
-      subject: d.subject ?? 'General',
-      topic: d.topic ?? 'General',
-      source: 'AI Document Upload',
       status: 'active' as const,
       created_by: user.id,
     };
