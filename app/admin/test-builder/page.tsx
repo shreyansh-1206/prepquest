@@ -97,16 +97,25 @@ function TestBuilderContent() {
       // 2. Check sessionStorage for preselect IDs from AI extraction
       const storedPreselect = typeof window !== 'undefined' ? sessionStorage.getItem('testbuilder_preselect') : null;
       if (storedPreselect) {
-        sessionStorage.removeItem('testbuilder_preselect'); // clear immediately to avoid stale state on revisit
+        sessionStorage.removeItem('testbuilder_preselect');
         try {
           const preselectIds: string[] = JSON.parse(storedPreselect);
           if (preselectIds.length > 0) {
             const uniqueIds = Array.from(new Set(preselectIds));
-            // Fetch these exact preselected questions directly from Supabase
+            // Small delay to allow newly inserted rows to propagate after the server action
+            await new Promise(r => setTimeout(r, 600));
             const { data: preselectedData } = await supabase.from('questions').select('*').in('id', uniqueIds);
-            if (preselectedData && preselectedData.length > 0) {
-              setSelectedQs(preselectedData as Question[]);
-              return; // Skip editId loading — pre-populated cleanly
+            // Retry once if rows not yet visible (replication lag)
+            const rows = preselectedData && preselectedData.length > 0
+              ? preselectedData
+              : await (async () => {
+                  await new Promise(r => setTimeout(r, 1000));
+                  const { data: retry } = await supabase.from('questions').select('*').in('id', uniqueIds);
+                  return retry;
+                })();
+            if (rows && rows.length > 0) {
+              setSelectedQs(rows as Question[]);
+              return;
             }
           }
         } catch (err) {

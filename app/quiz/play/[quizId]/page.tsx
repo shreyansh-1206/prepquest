@@ -3,13 +3,15 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Clock, Star, Coins, Zap, Trophy, RotateCcw, Home, Play, CheckCircle2, XCircle } from 'lucide-react';
+import { ArrowLeft, Clock, Star, Coins, Zap, Trophy, RotateCcw, Home, Play, CheckCircle2, XCircle, Flag, SendHorizonal, ChevronLeft, ChevronRight, RotateCcw as RestoreIcon } from 'lucide-react';
 import { useUser } from '@/lib/context/UserContext';
 import { createClient } from '@/lib/supabase/client';
 import { submitQuizAttempt } from '@/lib/actions/quiz';
 import type { Quiz, Question, AnswerRecord } from '@/lib/supabase/types';
 import Link from 'next/link';
 import { ProctoringGuard } from '@/components/proctoring/ProctoringGuard';
+import { QuizNavigatorPalette } from '@/components/quiz/QuizNavigatorPalette';
+import { saveDraft, loadDraft, clearDraft } from '@/lib/hooks/useQuizDraft';
 
 export default function QuizPlayPage() {
   const params = useParams();
@@ -22,6 +24,11 @@ export default function QuizPlayPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentQ, setCurrentQ] = useState(0);
+  // Non-adaptive free-nav state
+  const [selectedAnswers, setSelectedAnswers] = useState<(number|null)[]>([]);
+  const [markedForReview, setMarkedForReview] = useState<Set<number>>(new Set());
+  const [showRestorePrompt, setShowRestorePrompt] = useState(false);
+  // Adaptive compat
   const [selected, setSelected] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
   const [score, setScore] = useState(0);
@@ -62,6 +69,8 @@ export default function QuizPlayPage() {
         }
       }
       setQuestions(loadedQuestions);
+      const blank = new Array(loadedQuestions.length).fill(null);
+      setSelectedAnswers(blank);
       if (dbQuiz?.category === 'adaptive_quiz' && loadedQuestions.length > 0) {
         let startIdx = loadedQuestions.findIndex(q => q.difficulty === 'medium');
         if (startIdx === -1) startIdx = 0;
@@ -70,21 +79,57 @@ export default function QuizPlayPage() {
       } else {
         setCurrentQ(0);
         setUsedIndices(new Set([0]));
+        if (dbQuiz?.category !== 'adaptive_quiz') {
+          const d = loadDraft(quizId, loadedQuestions.length);
+          if (d) setShowRestorePrompt(true);
+        }
       }
       setLoading(false);
     }
     load();
   }, [quizId]);
 
+  // Auto-save draft (non-adaptive only)
   useEffect(() => {
-    if (!started || done || answered || loading) return;
+    if (!started || isAdaptive || done || questions.length === 0) return;
+    saveDraft({ quizId, selectedAnswers, markedForReview: Array.from(markedForReview), timeLeft, ts: Date.now() });
+  }, [selectedAnswers, markedForReview, timeLeft, started, isAdaptive, done]);
+
+  const handleRestoreDraft = () => {
+    const d = loadDraft(quizId, questions.length);
+    if (d) { setSelectedAnswers(d.selectedAnswers); setMarkedForReview(new Set(d.markedForReview)); if (timerMode === 'overall') setTimeLeft(d.timeLeft); }
+    setShowRestorePrompt(false);
+  };
+  const handleDismissDraft = () => { clearDraft(quizId); setShowRestorePrompt(false); };
+  const handleSelectAnswer = (qi: number, oi: number) => {
+    if (done || submitting) return;
+    setSelectedAnswers(p => { const n = [...p]; n[qi] = oi; return n; });
+    setMarkedForReview(p => { const n = new Set(p); n.delete(qi); return n; });
+  };
+  const toggleMark = (qi: number) => setMarkedForReview(p => { const n = new Set(p); if (n.has(qi)) n.delete(qi); else n.add(qi); return n; });
+  const handleSubmitAll = async (force = false) => {
+    const unanswered = selectedAnswers.filter(a => a === null).length;
+    if (!force && unanswered > 0 && !window.confirm(`${unanswered} question(s) unanswered. Submit anyway?`)) return;
+    setSubmitting(true);
+    const fa: AnswerRecord[] = questions.map((q, i) => ({ question_id: q.id, selected: selectedAnswers[i] ?? -1, correct: q.correct_answer, is_correct: selectedAnswers[i] === q.correct_answer }));
+    answersRef.current = fa;
+    setScore(fa.filter(a => a.is_correct).length);
+    await submitQuizAttempt({ quizId, answers: fa, timeTaken: Math.floor((Date.now() - startTimeRef.current) / 1000) });
+    clearDraft(quizId);
+    addXP(xpEarned); addCoins(coinsEarned); await refreshProfile();
+    setDone(true); setSubmitting(false);
+  };
+
+  useEffect(() => {
+    if (!started || done || loading) return;
+    if (isAdaptive && answered) return;
     if (timeLeft <= 0) {
-      timerMode === 'overall' ? nextQuestion(true) : handleAnswer(-1);
+      if (isAdaptive) handleAnswer(-1); else handleSubmitAll(true);
       return;
     }
     const t = setTimeout(() => setTimeLeft(tl => tl - 1), 1000);
     return () => clearTimeout(t);
-  }, [timeLeft, done, answered, loading, started, timerMode]);
+  }, [timeLeft, done, answered, loading, started, timerMode, isAdaptive]);
 
   const startGame = async () => {
     try {
@@ -161,6 +206,8 @@ export default function QuizPlayPage() {
     setDone(false); setScore(0); setXpEarned(0); setCoinsEarned(0); setStreak(0);
     setSelected(null); setAnswered(false); setTimeLeft(30);
     setConsecutiveWrong(0); setQuestionsAnsweredCount(0);
+    setSelectedAnswers(new Array(questions.length).fill(null));
+    setMarkedForReview(new Set());
     answersRef.current = []; startTimeRef.current = Date.now();
     if (isAdaptive && questions.length > 0) {
       let startIdx = questions.findIndex(q => q.difficulty === 'medium');
@@ -193,7 +240,18 @@ export default function QuizPlayPage() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
         style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-2xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-3)', padding: '32px' }}>
         <h1 className="text-xl font-bold mb-1" style={{ color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>{quiz.title}</h1>
-        <p className="text-sm mb-8 capitalize" style={{ color: 'var(--color-text-muted)' }}>{questions.length} questions · {quiz.category}</p>
+        <p className="text-sm mb-5 capitalize" style={{ color: 'var(--color-text-muted)' }}>{questions.length} questions · {quiz.category}</p>
+        {showRestorePrompt && (
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="mb-5 p-4 rounded-xl border space-y-3"
+            style={{ background: 'rgba(109,93,252,0.06)', borderColor: 'rgba(109,93,252,0.25)' }}>
+            <p className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--color-primary)' }}><RestoreIcon size={14} /> Resume previous session?</p>
+            <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Unsaved answers found from your last attempt.</p>
+            <div className="flex gap-2">
+              <button onClick={handleRestoreDraft} className="btn-primary px-4 py-1.5 text-xs flex-1 justify-center">Restore Answers</button>
+              <button onClick={handleDismissDraft} className="btn-ghost px-4 py-1.5 text-xs flex-1 justify-center">Start Fresh</button>
+            </div>
+          </motion.div>
+        )}
         <div className="space-y-6 mb-8">
           <div>
             <label className="block text-xs font-semibold mb-3" style={{ color: 'var(--color-text-secondary)' }}>Timer Mode</label>
@@ -279,13 +337,72 @@ export default function QuizPlayPage() {
   const totalQsCount = isAdaptive ? Math.min(10, questions.length) : questions.length;
   const currentQNum = isAdaptive ? questionsAnsweredCount + (answered ? 0 : 1) : currentQ + 1;
   const timerDanger = timeLeft < (timerMode === 'overall' ? 30 : 10);
+  const answeredCount = selectedAnswers.filter(a => a !== null).length;
 
+  /* Non-adaptive: free navigation + palette */
+  if (!isAdaptive) {
+    const curSel = selectedAnswers[currentQ];
+    return (
+      <ProctoringGuard isActive={started && !done} maxWarnings={1} onDisqualify={() => handleSubmitAll(true)}>
+        <div className="max-w-5xl mx-auto pt-4 flex flex-col lg:flex-row gap-6 pb-20">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between mb-4">
+              <button onClick={() => { if (window.confirm('Exit? Progress is auto-saved.')) router.push('/quiz'); }} className="flex items-center gap-1.5 text-sm cursor-pointer" style={{ color: 'var(--color-text-muted)' }}><ArrowLeft size={15} /> Exit</button>
+              <div className="flex items-center gap-2 px-3 py-2" style={{ background: timerDanger ? 'rgba(239,68,68,0.1)' : 'var(--color-surface)', borderRadius: 'var(--radius-md)', border: `1.5px solid ${timerDanger ? 'rgba(239,68,68,0.3)' : 'var(--color-border)'}` }}>
+                <Clock size={14} style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-muted)' }} />
+                <span className="text-sm font-bold font-mono" style={{ color: timerDanger ? 'var(--color-danger)' : 'var(--color-text-primary)' }}>{formatTime(timeLeft)}</span>
+              </div>
+              <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{answeredCount}/{totalQsCount} answered</span>
+            </div>
+            <div className="mb-5 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-secondary)' }}>
+              <motion.div className="h-full rounded-full" style={{ background: 'linear-gradient(90deg, var(--color-primary), var(--color-accent))' }} animate={{ width: `${(answeredCount / totalQsCount) * 100}%` }} />
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.div key={currentQ} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.18 }}>
+                <div className="p-6 mb-4" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold px-2.5 py-1 capitalize" style={{ background: q.difficulty === 'easy' ? 'rgba(34,197,94,0.08)' : q.difficulty === 'medium' ? 'rgba(245,158,11,0.08)' : 'rgba(239,68,68,0.08)', color: q.difficulty === 'easy' ? 'var(--color-success)' : q.difficulty === 'medium' ? '#B45309' : 'var(--color-danger)', borderRadius: 'var(--radius-full)' }}>{q.difficulty}</span>
+                      <span className="text-xs font-semibold" style={{ color: 'var(--color-text-muted)' }}>Q{currentQ + 1}</span>
+                    </div>
+                    <button onClick={() => toggleMark(currentQ)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer" style={{ background: markedForReview.has(currentQ) ? 'rgba(245,158,11,0.1)' : 'var(--color-surface-secondary)', borderRadius: 'var(--radius-md)', border: `1px solid ${markedForReview.has(currentQ) ? 'rgba(245,158,11,0.4)' : 'var(--color-border)'}`, color: markedForReview.has(currentQ) ? '#B45309' : 'var(--color-text-muted)' }}>
+                      <Flag size={12} /> {markedForReview.has(currentQ) ? 'Marked' : 'Mark for Review'}
+                    </button>
+                  </div>
+                  <h2 className="text-base font-semibold leading-relaxed mb-5" style={{ color: 'var(--color-text-primary)' }}>{q.text}</h2>
+                  <div className="space-y-2.5">
+                    {q.options.map((opt, oi) => {
+                      const isSel = curSel === oi;
+                      return (
+                        <button key={oi} onClick={() => handleSelectAnswer(currentQ, oi)}
+                          className="w-full text-left p-3.5 flex items-center gap-3 transition-all duration-150"
+                          style={{ background: isSel ? 'var(--color-primary-subtle)' : 'var(--color-surface-secondary)', borderRadius: 'var(--radius-lg)', border: `1.5px solid ${isSel ? 'var(--color-primary)' : 'var(--color-border)'}`, color: isSel ? 'var(--color-primary)' : 'var(--color-text-primary)' }}>
+                          <span className="w-6 h-6 flex-shrink-0 flex items-center justify-center text-xs font-bold text-white" style={{ background: isSel ? 'var(--color-primary)' : 'var(--color-border)', borderRadius: 'var(--radius-full)' }}>{String.fromCharCode(65 + oi)}</span>
+                          <span className="flex-1 text-sm font-medium">{opt}</span>
+                          {isSel && <CheckCircle2 size={15} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className="flex gap-3">
+                  <button onClick={() => setCurrentQ(i => Math.max(0, i - 1))} disabled={currentQ === 0} className="btn-ghost flex-1 justify-center gap-2 disabled:opacity-40"><ChevronLeft size={15} /> Previous</button>
+                  {currentQ < questions.length - 1
+                    ? <button onClick={() => setCurrentQ(i => i + 1)} className="btn-primary flex-1 justify-center gap-2">Next <ChevronRight size={15} /></button>
+                    : <button onClick={() => handleSubmitAll()} disabled={submitting} className="btn-primary flex-1 justify-center gap-2">{submitting ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <><SendHorizonal size={15} /> Submit All</>}</button>}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <QuizNavigatorPalette questions={questions} selectedAnswers={selectedAnswers} markedForReview={markedForReview} currentQ={currentQ} submitting={submitting} onJump={setCurrentQ} onToggleMark={toggleMark} onSubmit={() => handleSubmitAll()} />
+        </div>
+      </ProctoringGuard>
+    );
+  }
+
+  /* ── Adaptive: legacy sequential flow ── */
   return (
-    <ProctoringGuard
-      isActive={started && !done}
-      maxWarnings={1}
-      onDisqualify={() => nextQuestion(true)}
-    >
+    <ProctoringGuard isActive={started && !done} maxWarnings={1} onDisqualify={() => nextQuestion(true)}>
       <div className="max-w-2xl mx-auto pt-4 relative">
         {/* XP Popup */}
         <AnimatePresence>

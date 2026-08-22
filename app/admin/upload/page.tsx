@@ -44,6 +44,7 @@ export default function UploadPage() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [creatingAssessment, setCreatingAssessment] = useState(false);
   const [currentFile, setCurrentFile] = useState<string | null>(null);
 
   const processFile = useCallback(async (file: File) => {
@@ -240,28 +241,28 @@ export default function UploadPage() {
                   Save {selected.size} to Question Library
                 </button>
                 <button onClick={async () => {
-                  setSaving(true);
+                  // Use all pending questions if none explicitly selected
+                  const idsToUse = selected.size > 0
+                    ? Array.from(selected)
+                    : extractedQuestions.filter(q => q.status === 'pending').map(q => q.id);
+                  if (idsToUse.length === 0) { setError('No questions selected.'); return; }
+                  setCreatingAssessment(true);
                   setError(null);
-                  // 1. Approve and save all selected extracted questions to DB in one clean batch
-                  const result = await bulkApproveExtractedQuestions(Array.from(selected));
-                  setSaving(false);
-                  
+                  const result = await bulkApproveExtractedQuestions(idsToUse);
                   if (result.error) {
                     setError(result.error);
+                    setCreatingAssessment(false);
                     return;
                   }
-
                   const qIds = result.questionIds ?? [];
                   if (qIds.length > 0) {
                     sessionStorage.setItem('testbuilder_preselect', JSON.stringify(qIds));
-                  } else {
-                    sessionStorage.removeItem('testbuilder_preselect');
                   }
                   router.push('/admin/test-builder');
-                }} disabled={saving || selected.size === 0} className="px-4 py-2 text-xs font-semibold text-white transition-all cursor-pointer shadow-sm hover:opacity-90 flex items-center gap-1.5"
-                  style={{ background: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', borderRadius: 'var(--radius-md)' }}>
-                  {saving && <Loader2 className="animate-spin" size={14} />}
-                  Create Assessment Now
+                }} disabled={creatingAssessment || saving} className="px-4 py-2 text-xs font-semibold text-white transition-all cursor-pointer shadow-sm hover:opacity-90 flex items-center gap-1.5"
+                  style={{ background: 'linear-gradient(135deg, #22C55E 0%, #16A34A 100%)', borderRadius: 'var(--radius-md)', opacity: (creatingAssessment || saving) ? 0.7 : 1 }}>
+                  {creatingAssessment ? <Loader2 className="animate-spin" size={14} /> : null}
+                  {creatingAssessment ? 'Saving & redirecting…' : 'Create Assessment Now'}
                 </button>
                 <button onClick={() => { setUploadState('idle'); setExtractedQuestions([]); }}
                   className="px-3 py-2 text-xs font-semibold transition-colors"
