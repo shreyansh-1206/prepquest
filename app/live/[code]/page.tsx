@@ -267,132 +267,149 @@ export default function LiveQuizArena() {
           <div className="flex-1 flex flex-col relative z-10 min-h-screen">
 
             {/* ── Fixed Top Bar ── */}
-            <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-[#080915]/80 backdrop-blur-md sticky top-0 z-20">
-              <div className="flex items-center gap-4">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                  Q {currentIndex + 1} <span className="text-slate-600">/ {questions.length}</span>
-                </span>
-                <div className="hidden sm:block w-36 h-1 bg-white/10 rounded-full overflow-hidden">
-                  <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-400"
-                    animate={{ width: `${(answeredCount / questions.length) * 100}%` }}
-                    transition={{ type: 'spring', stiffness: 120 }}
-                  />
+            <div className="flex items-center justify-between px-6 py-3 border-b border-white/10 bg-[#080915]/90 backdrop-blur-md sticky top-0 z-20">
+              <div className="flex items-center gap-4 max-w-7xl mx-auto w-full justify-between">
+                <div className="flex items-center gap-4">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                    Q {currentIndex + 1} <span className="text-slate-600">/ {questions.length}</span>
+                  </span>
+                  <div className="hidden sm:block w-36 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <motion.div
+                      className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-400"
+                      animate={{ width: `${(answeredCount / questions.length) * 100}%` }}
+                      transition={{ type: 'spring', stiffness: 120 }}
+                    />
+                  </div>
+                  <span className="text-xs text-slate-400 font-medium">{answeredCount} of {questions.length} answered</span>
                 </div>
-                <span className="text-xs text-slate-500">{answeredCount}/{questions.length} answered</span>
-              </div>
-              <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-mono font-bold text-sm border transition-all ${
-                timeLeft < 60
-                  ? 'bg-rose-500/20 border-rose-500/40 text-rose-400 animate-pulse'
-                  : timeLeft < 300
-                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                  : 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400'
-              }`}>
-                <Clock size={14} /> {formatTime(timeLeft)}
+
+                <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full font-mono font-bold text-sm border transition-all ${
+                  timeLeft < 60
+                    ? 'bg-rose-500/20 border-rose-500/40 text-rose-400 animate-pulse'
+                    : timeLeft < 300
+                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                    : 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400'
+                }`}>
+                  <Clock size={14} /> {formatTime(timeLeft)}
+                </div>
               </div>
             </div>
 
-            {/* ── Main Content: Question + Navigator ── */}
-            <div className="flex flex-1">
+            {/* ── Main Content: Centered Layout ── */}
+            <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col lg:flex-row gap-6 p-4 md:p-8">
 
               {/* Question Area */}
-              <div className="flex-1 flex flex-col px-6 md:px-12 py-8 max-w-4xl">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2">
-                    <span className="w-8 h-8 flex items-center justify-center rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 text-xs font-bold">
-                      {currentIndex + 1}
-                    </span>
-                    <span className="text-xs text-slate-500 font-medium capitalize">{questions[currentIndex]?.difficulty ?? 'medium'}</span>
+              <div className="flex-1 flex flex-col justify-between bg-slate-900/40 border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-md">
+                <div>
+                  {/* Header Row */}
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-2">
+                      <span className="w-8 h-8 flex items-center justify-center rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 text-xs font-bold">
+                        {currentIndex + 1}
+                      </span>
+                      <span className="text-xs text-slate-400 font-medium capitalize bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
+                        {questions[currentIndex]?.difficulty ?? 'Medium'}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => toggleMark(currentIndex)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
+                        markedForReview.has(currentIndex)
+                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-sm shadow-amber-500/20'
+                          : 'bg-white/5 border-white/10 text-slate-400 hover:text-amber-400 hover:border-amber-500/30'
+                      }`}>
+                      <Flag size={12} />
+                      {markedForReview.has(currentIndex) ? 'Marked for Review' : 'Mark for Review'}
+                    </button>
                   </div>
-                  <button
-                    onClick={() => toggleMark(currentIndex)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full border transition-all ${
-                      markedForReview.has(currentIndex)
-                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-400'
-                        : 'bg-white/5 border-white/10 text-slate-500 hover:text-amber-400 hover:border-amber-500/30'
-                    }`}>
-                    <Flag size={11} />
-                    {markedForReview.has(currentIndex) ? 'Marked' : 'Mark for Review'}
-                  </button>
+
+                  {/* Question Text */}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentIndex}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <p className="text-xl md:text-2xl font-semibold leading-relaxed text-white mb-8">
+                        {currentQ?.text}
+                      </p>
+
+                      {/* Options */}
+                      <div className="space-y-3">
+                        {currentQ?.options?.map((opt: string, i: number) => {
+                          const isSelected = selectedAnswers[currentQ.id] === i;
+                          return (
+                            <button
+                              key={i}
+                              onClick={() => handleSelect(currentQ.id, i, currentIndex)}
+                              className={`w-full text-left flex items-center gap-4 px-5 py-4 rounded-xl border transition-all duration-150 group cursor-pointer ${
+                                isSelected
+                                  ? 'bg-cyan-500/15 border-cyan-500/80 text-white shadow-md shadow-cyan-500/10'
+                                  : 'bg-white/[0.03] border-white/[0.08] text-slate-300 hover:bg-white/[0.07] hover:border-white/20'
+                              }`}
+                            >
+                              <span className={`w-8 h-8 flex items-center justify-center rounded-full border text-xs font-bold shrink-0 transition-all ${
+                                isSelected
+                                  ? 'bg-cyan-500 border-cyan-500 text-white'
+                                  : 'border-white/20 text-slate-400 group-hover:border-white/40 group-hover:text-slate-200'
+                              }`}>
+                                {String.fromCharCode(65 + i)}
+                              </span>
+                              <span className={`text-base flex-1 ${isSelected ? 'font-medium text-white' : 'text-slate-200'}`}>
+                                {opt}
+                              </span>
+                              {isSelected && <CheckCircle2 size={18} className="text-cyan-400 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentIndex}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <p className="text-xl md:text-2xl font-medium leading-relaxed text-white mb-8">
-                      {currentQ?.text}
-                    </p>
-                    <div className="space-y-3">
-                      {currentQ?.options?.map((opt: string, i: number) => {
-                        const isSelected = selectedAnswers[currentQ.id] === i;
-                        return (
-                          <button
-                            key={i}
-                            onClick={() => handleSelect(currentQ.id, i, currentIndex)}
-                            className={`w-full text-left flex items-center gap-4 px-5 py-4 rounded-xl border transition-all duration-150 group ${
-                              isSelected
-                                ? 'bg-cyan-500/10 border-cyan-500/60 shadow-lg shadow-cyan-500/10'
-                                : 'bg-white/[0.03] border-white/[0.08] hover:bg-white/[0.06] hover:border-white/20'
-                            }`}
-                          >
-                            <span className={`w-8 h-8 flex items-center justify-center rounded-full border text-xs font-bold shrink-0 transition-all ${
-                              isSelected
-                                ? 'bg-cyan-500 border-cyan-500 text-white'
-                                : 'border-white/20 text-slate-500 group-hover:border-white/40 group-hover:text-slate-300'
-                            }`}>
-                              {String.fromCharCode(65 + i)}
-                            </span>
-                            <span className={`text-base transition-colors ${isSelected ? 'text-white font-medium' : 'text-slate-300'}`}>
-                              {opt}
-                            </span>
-                            {isSelected && <CheckCircle2 size={16} className="ml-auto shrink-0 text-cyan-400" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-
-                <div className="flex justify-between items-center mt-10 pt-6 border-t border-white/[0.06]">
+                {/* Footer Controls */}
+                <div className="flex justify-between items-center mt-10 pt-6 border-t border-white/10">
                   <button
                     onClick={() => setCurrentIndex(i => Math.max(0, i - 1))}
                     disabled={currentIndex === 0}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm font-medium text-slate-400 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-white/10 bg-white/5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                   >
-                    <ChevronLeft size={15} /> Previous
+                    <ChevronLeft size={16} /> Previous
                   </button>
                   {currentIndex === questions.length - 1 ? (
                     <button onClick={() => submitQuiz()} className="flex items-center gap-2 px-8 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 font-bold text-sm text-white hover:shadow-xl hover:shadow-emerald-500/30 transition-all hover:-translate-y-0.5">
-                      <SendHorizonal size={15} /> Submit Quiz
+                      <SendHorizonal size={16} /> Submit Quiz
                     </button>
                   ) : (
-                    <button onClick={() => setCurrentIndex(i => Math.min(questions.length - 1, i + 1))} className="flex items-center gap-2 px-8 py-2.5 rounded-xl bg-cyan-500 font-bold text-sm hover:bg-cyan-400 transition-all hover:-translate-y-0.5">
-                      Next <ArrowRight size={15} />
+                    <button onClick={() => setCurrentIndex(i => Math.min(questions.length - 1, i + 1))} className="flex items-center gap-2 px-8 py-2.5 rounded-xl bg-cyan-500 font-bold text-sm text-white hover:bg-cyan-400 transition-all hover:-translate-y-0.5">
+                      Next <ArrowRight size={16} />
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* ── Navigator Sidebar ── */}
-              <div className="hidden lg:flex flex-col w-60 border-l border-white/[0.06] bg-white/[0.01] p-5">
-                <div className="sticky top-[57px]">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4">Question Navigator</p>
-                  <div className="grid grid-cols-5 gap-1.5 mb-5">
+              {/* Question Navigator Panel */}
+              <div className="w-full lg:w-80 shrink-0 bg-slate-900/40 border border-white/10 rounded-2xl p-6 backdrop-blur-md flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                    <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Question Navigator</span>
+                    <span className="text-xs font-semibold text-cyan-400">{answeredCount}/{questions.length}</span>
+                  </div>
+
+                  {/* Grid */}
+                  <div className="grid grid-cols-5 gap-2 mb-6">
                     {questions.map((q, idx) => {
                       const status = getQStatus(idx);
                       const isCurrent = idx === currentIndex;
-                      let style: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.3)' };
-                      if (isCurrent) style = { background: '#06B6D4', borderColor: '#06B6D4', color: 'white' };
-                      else if (status === 'marked') style = { background: 'rgba(245,158,11,0.12)', borderColor: 'rgba(245,158,11,0.4)', color: '#FCD34D' };
-                      else if (status === 'answered') style = { background: 'rgba(34,197,94,0.1)', borderColor: 'rgba(34,197,94,0.35)', color: '#4ADE80' };
+                      let style: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.4)' };
+                      if (isCurrent) style = { background: '#06B6D4', borderColor: '#06B6D4', color: 'white', boxShadow: '0 0 12px rgba(6,182,212,0.4)' };
+                      else if (status === 'marked') style = { background: 'rgba(245,158,11,0.2)', borderColor: '#F59E0B', color: '#FCD34D' };
+                      else if (status === 'answered') style = { background: 'rgba(34,197,94,0.2)', borderColor: '#22C55E', color: '#4ADE80' };
                       return (
                         <button key={idx} onClick={() => setCurrentIndex(idx)}
-                          className="aspect-square flex items-center justify-center text-xs font-bold rounded-lg border transition-all hover:scale-105"
+                          className="aspect-square flex items-center justify-center text-xs font-bold rounded-xl border transition-all hover:scale-105 cursor-pointer"
                           style={style}>
                           {idx + 1}
                         </button>
@@ -400,7 +417,49 @@ export default function LiveQuizArena() {
                     })}
                   </div>
 
+                  {/* Color Legend */}
+                  <div className="space-y-2.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/5 mb-6">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Color Key Legend</p>
+                    <div className="grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-md bg-cyan-500 border border-cyan-400 shrink-0" />
+                        <span className="text-slate-300">Current</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-md bg-emerald-500/40 border border-emerald-500 shrink-0" />
+                        <span className="text-slate-300">Answered</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-md bg-amber-500/40 border border-amber-500 shrink-0" />
+                        <span className="text-slate-300">Marked</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-md bg-white/5 border border-white/10 shrink-0" />
+                        <span className="text-slate-400">Unanswered</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Summary Stats */}
+                  <div className="space-y-2 p-3.5 rounded-xl bg-white/[0.03] border border-white/5 text-xs">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">Answered</span>
+                      <span className="font-bold text-emerald-400">{answeredCount}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">Remaining</span>
+                      <span className="font-bold text-rose-400">{questions.length - answeredCount}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">Marked for Review</span>
+                      <span className="font-bold text-amber-400">{markedForReview.size}</span>
+                    </div>
+                  </div>
                 </div>
+
+                <button onClick={() => submitQuiz()} className="w-full mt-6 py-3 flex items-center justify-center gap-2 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-white hover:shadow-lg hover:shadow-emerald-500/25 transition-all hover:-translate-y-0.5 cursor-pointer">
+                  <SendHorizonal size={14} /> Submit All Answers
+                </button>
               </div>
 
             </div>
