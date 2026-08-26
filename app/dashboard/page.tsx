@@ -269,7 +269,7 @@ export default function DashboardPage() {
             className="p-5" style={{ background: 'var(--color-primary)', border: '2px solid var(--color-border)' }}>
             <div className="flex items-center gap-2 mb-1">
               <Zap size={15} className="text-white" />
-              <h3 className="text-xs font-black uppercase tracking-wider text-white">Join Live Proctored Room</h3>
+              <h3 className="text-xs font-black uppercase tracking-wider text-white">Join Live Quiz</h3>
             </div>
             <p className="text-xs text-white/80 mb-4 font-medium">Enter the 6-digit code provided by your educator</p>
             <div className="flex gap-0">

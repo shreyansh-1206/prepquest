@@ -86,20 +86,26 @@ export default function LiveQuizArena() {
     }
 
     if (!activeQuiz) {
-      setQuiz({
-        id: 'demo-live-quiz',
-        title: `Proctored Live Arena (${code || '330023'})`,
-        duration: 60,
-        passing_score: 60,
-        category: 'Verbal Ability',
-        created_at: new Date().toISOString(),
-      });
-      setTimeLeft(60 * 60);
-      setQuestions([
-        { id: 'q1', text: "Select the word that best completes the sentence: The scientist's ___ findings were published in a renowned journal.", options: ['Inconclusive', 'Definitive', 'Preliminary', 'Ambiguous'], correct_answer: 1 },
-        { id: 'q2', text: 'Which of the following is the closest synonym for "Ephemeral"?', options: ['Permanent', 'Transient', 'Eternal', 'Enduring'], correct_answer: 1 },
-        { id: 'q3', text: 'Identify the grammatically correct sentence:', options: ['Neither of the options are correct.', 'Neither of the options is correct.', 'Neither of the option is correct.', 'Neither of option are correct.'], correct_answer: 1 },
-      ]);
+      if (code === 'DEMO12' || code === '330023') {
+        setQuiz({
+          id: 'demo-live-quiz',
+          title: `Demo Live Quiz (${code})`,
+          duration: 60,
+          passing_score: 60,
+          category: 'Verbal Ability',
+          created_at: new Date().toISOString(),
+        });
+        setTimeLeft(60 * 60);
+        setQuestions([
+          { id: 'q1', text: "Select the word that best completes the sentence: The scientist's ___ findings were published in a renowned journal.", options: ['Inconclusive', 'Definitive', 'Preliminary', 'Ambiguous'], correct_answer: 1 },
+          { id: 'q2', text: 'Which of the following is the closest synonym for "Ephemeral"?', options: ['Permanent', 'Transient', 'Eternal', 'Enduring'], correct_answer: 1 },
+          { id: 'q3', text: 'Identify the grammatically correct sentence:', options: ['Neither of the options are correct.', 'Neither of the options is correct.', 'Neither of the option is correct.', 'Neither of option are correct.'], correct_answer: 1 },
+        ]);
+        setLoading(false);
+        return;
+      }
+
+      setError(`No live quiz found with code "${code}". Please verify the code with your instructor and try again.`);
       setLoading(false);
       return;
     }
