@@ -12,7 +12,7 @@ export interface ProctoringViolation {
 export interface ProctoringGuardProps {
   /** Whether proctoring is currently active (e.g. while test is running) */
   isActive: boolean;
-  /** Maximum allowed warnings before disqualification/auto-submit (Default: 1) */
+  /** Maximum allowed warnings before disqualification/auto-submit (Default: 2) */
   maxWarnings?: number;
   /** Callback fired whenever a violation/warning is registered */
   onWarning?: (warningCount: number, reason: string) => void;
@@ -24,7 +24,7 @@ export interface ProctoringGuardProps {
 
 export function ProctoringGuard({
   isActive,
-  maxWarnings = 1,
+  maxWarnings = 2,
   onWarning,
   onDisqualify,
   children,

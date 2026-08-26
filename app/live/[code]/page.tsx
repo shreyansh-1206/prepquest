@@ -29,6 +29,7 @@ export default function LiveQuizArena() {
   const [finished, setFinished] = useState(false);
   const [score, setScore] = useState(0);
   const [xpEarned, setXpEarned] = useState(0);
+  const [attemptId, setAttemptId] = useState<string | null>(null);
 
   // Submit Modal State
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -118,6 +119,24 @@ export default function LiveQuizArena() {
       return;
     }
 
+    // ── Single Attempt Check ────────────────────────────────────────────────
+    if (user?.id && activeQuiz?.id && activeQuiz.id !== 'demo-live-quiz') {
+      const isStaff = (profile as any)?.role === 'teacher' || profile?.role === 'super_admin';
+      if (!isStaff) {
+        const { data: existingAttempts } = await supabase
+          .from('quiz_attempts')
+          .select('id, score')
+          .eq('student_id', user.id)
+          .eq('quiz_id', activeQuiz.id);
+
+        if (existingAttempts && existingAttempts.length > 0) {
+          setError('You have already attempted this live assessment. Re-attempts are locked without educator/admin approval.');
+          setLoading(false);
+          return;
+        }
+      }
+    }
+
     setQuiz(activeQuiz);
     setTimeLeft((activeQuiz.duration || 15) * 60);
 
@@ -177,15 +196,22 @@ export default function LiveQuizArena() {
         if (fallbackQuiz?.id) targetQuizId = fallbackQuiz.id;
       }
       if (targetQuizId && targetQuizId !== 'demo-live-quiz') {
-        await supabase.from('quiz_attempts').insert({
+        const timeTaken = Math.max(1, ((quiz.duration || 15) * 60) - timeLeft);
+        const payload = {
           student_id: user.id,
           quiz_id: targetQuizId,
           score: finalScore,
           answers: answersData,
-          time_taken: Math.max(1, ((quiz.duration || 15) * 60) - timeLeft),
+          time_taken: timeTaken,
           xp_earned: earnedXp,
           coins_earned: Math.round(earnedXp / 3),
-        });
+        };
+
+        if (attemptId) {
+          await supabase.from('quiz_attempts').update(payload).eq('id', attemptId);
+        } else {
+          await supabase.from('quiz_attempts').insert(payload);
+        }
       }
     }
 
@@ -206,6 +232,32 @@ export default function LiveQuizArena() {
     } catch (e) {
       console.warn('Could not enter fullscreen:', e);
     }
+
+    // Immediately log an initial attempt in Supabase so refreshing or closing tab locks the attempt
+    if (user?.id && quiz?.id && quiz.id !== 'demo-live-quiz') {
+      try {
+        const { data: inserted } = await supabase
+          .from('quiz_attempts')
+          .insert({
+            student_id: user.id,
+            quiz_id: quiz.id,
+            score: 0,
+            answers: [],
+            time_taken: 1,
+            xp_earned: 0,
+            coins_earned: 0,
+          })
+          .select('id')
+          .single();
+
+        if (inserted?.id) {
+          setAttemptId(inserted.id);
+        }
+      } catch (err) {
+        console.warn('Attempt initialization notice:', err);
+      }
+    }
+
     setStarted(true);
   };
 
@@ -215,8 +267,10 @@ export default function LiveQuizArena() {
     <div className="min-h-screen bg-[#080915] flex flex-col items-center justify-center p-4 text-white">
       <XCircle size={48} className="text-rose-500 mb-4" />
       <h1 className="text-xl font-bold mb-2 !text-white" style={{ color: '#ffffff' }}>Access Denied</h1>
-      <p className="text-slate-300 mb-6">{error}</p>
-      <button onClick={handleReturnToDashboard} className="px-6 py-2 bg-white/10 rounded-xl hover:bg-white/20 transition-colors text-white font-semibold">Return to Dashboard</button>
+      <p className="text-slate-300 mb-6 text-center max-w-md">{error}</p>
+      <button onClick={handleReturnToDashboard} className="px-6 py-2.5 bg-white/10 rounded-xl hover:bg-white/20 transition-colors text-white font-semibold cursor-pointer">
+        Return to Command Center
+      </button>
     </div>
   );
 
@@ -233,7 +287,7 @@ export default function LiveQuizArena() {
   };
 
   return (
-    <ProctoringGuard isActive={started && !finished} maxWarnings={1} onDisqualify={() => submitQuiz()}>
+    <ProctoringGuard isActive={started && !finished} maxWarnings={2} onDisqualify={() => submitQuiz()}>
       <div className="min-h-screen bg-[#080915] text-white flex flex-col relative overflow-hidden">
         {/* Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-purple-500/10 pointer-events-none" />
@@ -269,7 +323,7 @@ export default function LiveQuizArena() {
                 </div>
                 <ul className="text-xs text-slate-200 space-y-1.5 list-disc pl-4">
                   <li><strong>Forced Fullscreen Mode:</strong> Test must be taken in full screen.</li>
-                  <li><strong>Tab & Focus Monitoring:</strong> Switching tabs issues warnings (Max 1).</li>
+                  <li><strong>Tab & Focus Monitoring:</strong> Switching tabs issues warnings (Max 2).</li>
                   <li><strong>Security Lock:</strong> Copy, paste, right-click and dev tools are blocked.</li>
                 </ul>
               </div>
