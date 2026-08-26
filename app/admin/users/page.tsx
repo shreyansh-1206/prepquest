@@ -6,7 +6,7 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import {
   Search, Users, TrendingUp, BookOpen,
   ChevronRight, ChevronDown, Target, Clock,
-  Award, X, BarChart3, CheckCircle, XCircle
+  Award, X, BarChart3, CheckCircle, XCircle, RotateCcw
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
@@ -101,6 +101,18 @@ export default function AdminUsersPage() {
       .order('completed_at', { ascending: false });
     setStudentAttempts((data ?? []) as unknown as AttemptDetail[]);
     setLoadingAttempts(false);
+  }
+
+  async function handleResetAttempt(attemptId: string) {
+    if (!window.confirm('Are you sure you want to reset this attempt? This will allow the student to retake the live quiz using the same code.')) return;
+
+    const { error } = await supabase.from('quiz_attempts').delete().eq('id', attemptId);
+    if (error) {
+      alert('Failed to reset attempt: ' + error.message);
+    } else {
+      setStudentAttempts(prev => prev.filter(a => a.id !== attemptId));
+      fetchStudents();
+    }
   }
 
   const filtered = students
@@ -364,9 +376,18 @@ export default function AdminUsersPage() {
                                 {fmtDate(a.completed_at)} · {a.time_taken ? fmtTime(a.time_taken) : '—'}
                               </p>
                             </div>
-                            <div className="text-right flex-shrink-0">
-                              <div className="text-sm font-bold" style={{ color: scoreColor(a.score) }}>{a.score}%</div>
-                              <div className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>Pass: {passS}%</div>
+                            <div className="flex items-center gap-3 flex-shrink-0">
+                              <div className="text-right">
+                                <div className="text-sm font-bold" style={{ color: scoreColor(a.score) }}>{a.score}%</div>
+                                <div className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>Pass: {passS}%</div>
+                              </div>
+                              <button
+                                onClick={() => handleResetAttempt(a.id)}
+                                title="Reset Attempt (Allow Student Retest)"
+                                className="px-2.5 py-1.5 hover:bg-rose-500/10 text-rose-500 rounded-lg transition-colors text-xs font-semibold flex items-center gap-1 border border-rose-500/20 cursor-pointer"
+                              >
+                                <RotateCcw size={12} /> Reset
+                              </button>
                             </div>
                           </motion.div>
                         );
