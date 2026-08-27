@@ -280,23 +280,40 @@ export async function getQuizAnalyticsDetails(quizId: string) {
 
 export async function resetStudentQuizAttempt(attemptId?: string, studentId?: string, quizId?: string) {
   const serviceClient = await createServiceClient();
-  
-  if (attemptId) {
-    const { error } = await serviceClient
-      .from('quiz_attempts')
-      .delete()
-      .eq('id', attemptId);
-    if (error) return { success: false, error: error.message };
-  }
-  
+  let error = null;
+
   if (studentId && quizId) {
-    const { error } = await serviceClient
+    const res = await serviceClient
       .from('quiz_attempts')
       .delete()
       .eq('student_id', studentId)
       .eq('quiz_id', quizId);
-    if (error) return { success: false, error: error.message };
+    error = res.error;
+  } else if (attemptId) {
+    // Look up attempt first to get student_id and quiz_id so we purge ALL attempts for this quiz/student
+    const { data: att } = await serviceClient
+      .from('quiz_attempts')
+      .select('student_id, quiz_id')
+      .eq('id', attemptId)
+      .maybeSingle();
+
+    if (att?.student_id && att?.quiz_id) {
+      const res = await serviceClient
+        .from('quiz_attempts')
+        .delete()
+        .eq('student_id', att.student_id)
+        .eq('quiz_id', att.quiz_id);
+      error = res.error;
+    } else {
+      const res = await serviceClient
+        .from('quiz_attempts')
+        .delete()
+        .eq('id', attemptId);
+      error = res.error;
+    }
   }
+
+  if (error) return { success: false, error: error.message };
 
   revalidatePath('/admin/users');
   revalidatePath('/admin/quizzes');

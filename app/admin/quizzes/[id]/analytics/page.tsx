@@ -81,14 +81,14 @@ export default function QuizAnalyticsPage() {
   const fmtTime = (s: number) => `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
   const scoreColor = (s: number) => s >= passScore ? 'var(--color-success)' : 'var(--color-danger)';
 
-  const handleResetStudent = async (attemptId: string, studentName?: string) => {
+  const handleResetStudent = async (attemptId: string, studentName?: string, studentId?: string) => {
     if (!window.confirm(`Are you sure you want to reset the attempt for ${studentName || 'this student'}? This will delete their attempt record and grant permission to retake the live test.`)) return;
 
-    const res = await resetStudentQuizAttempt(attemptId);
+    const res = await resetStudentQuizAttempt(attemptId, studentId, quiz?.id);
     if (!res.success) {
       alert('Failed to reset attempt: ' + res.error);
     } else {
-      setAttempts(prev => prev.filter(a => a.id !== attemptId));
+      setAttempts(prev => prev.filter(a => (studentId ? a.student_id !== studentId : a.id !== attemptId)));
       alert(`Retest approved! ${studentName || 'The student'} can now retake this live assessment using code "${quiz?.join_code || (id as string)}".`);
     }
   };
@@ -470,7 +470,7 @@ export default function QuizAnalyticsPage() {
                         {/* Action - Allow Retest */}
                         <div className="col-span-2 text-right">
                           <button
-                            onClick={() => handleResetStudent(a.id, a.profiles?.full_name)}
+                            onClick={() => handleResetStudent(a.id, a.profiles?.full_name, a.student_id)}
                             className="px-2.5 py-1 text-[11px] font-semibold rounded-md inline-flex items-center gap-1.5 ml-auto transition-all cursor-pointer"
                             style={{
                               background: 'rgba(239,68,68,0.1)',
