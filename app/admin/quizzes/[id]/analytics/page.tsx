@@ -4,11 +4,10 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import AdminLayout from '@/components/layout/AdminLayout';
-import { createClient } from '@/lib/supabase/client';
 import {
   Trophy, Users, Target, Clock, ArrowLeft,
-  Search, Download, TrendingUp, BarChart3, CheckCircle, XCircle,
-  FileSpreadsheet, Award
+  Search, BarChart3, CheckCircle, XCircle,
+  FileSpreadsheet, Award, AlertTriangle, HelpCircle
 } from 'lucide-react';
 import Link from 'next/link';
 import { getQuizAnalyticsDetails } from '@/lib/actions/quiz';
@@ -21,33 +20,42 @@ type Attempt = {
   time_taken: number;
   completed_at: string;
   violation_count?: number;
-  profiles: {
-    id: string;
-    full_name: string;
-    email: string;
-    roll_no: string;
-  };
+  answers: any[];
+  profiles: { id: string; full_name: string; email: string; roll_no: string; };
+};
+
+type QuestionStat = {
+  qNum: number;
+  text: string;
+  options: string[];
+  correct_answer: number;
+  difficulty: string;
+  totalAttempted: number;
+  correctCount: number;
+  skippedCount: number;
+  optionCounts: number[];
 };
 
 export default function QuizAnalyticsPage() {
   const { id } = useParams();
   const router = useRouter();
-  const supabase = createClient();
   const [loading, setLoading] = useState(true);
   const [quiz, setQuiz] = useState<any>(null);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const [questionStats, setQuestionStats] = useState<QuestionStat[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [downloading, setDownloading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'students' | 'questions'>('students');
 
   useEffect(() => {
     async function fetchData() {
       if (!id) return;
       setLoading(true);
-
       try {
         const res = await getQuizAnalyticsDetails(id as string);
         if (res.quiz) setQuiz(res.quiz);
         if (res.attempts) setAttempts(res.attempts as unknown as Attempt[]);
+        if (res.questionStats) setQuestionStats(res.questionStats as QuestionStat[]);
       } catch (err) {
         console.error('Error fetching quiz analytics details:', err);
       } finally {
@@ -73,37 +81,14 @@ export default function QuizAnalyticsPage() {
   const fmtTime = (s: number) => `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
   const scoreColor = (s: number) => s >= passScore ? 'var(--color-success)' : 'var(--color-danger)';
 
-  // ── Excel download using xlsx ─────────────────────────────────────────────
+  // ── Excel download (3 sheets) ─────────────────────────────────────────────
   const downloadExcel = useCallback(async () => {
     setDownloading(true);
     try {
       const XLSX = await import('xlsx');
-      const rows = attempts.map((a, i) => ({
-        '#': i + 1,
-        'Student Name': a.profiles?.full_name || '—',
-        'Roll No': a.profiles?.roll_no || '—',
-        'Email': a.profiles?.email || '—',
-        'Score (%)': a.score,
-        'Total Questions': totalQ || '—',
-        'Time Taken': a.time_taken ? fmtTime(a.time_taken) : '—',
-        'Result': a.score >= passScore ? 'PASS' : 'FAIL',
-        'XP Earned': a.xp_earned ?? 0,
-        'Violations': a.violation_count ?? 0,
-        'Submitted At': a.completed_at ? new Date(a.completed_at).toLocaleString('en-IN') : '—',
-      }));
-
-      const ws = XLSX.utils.json_to_sheet(rows);
-      // Column widths
-      ws['!cols'] = [
-        { wch: 4 }, { wch: 24 }, { wch: 14 }, { wch: 28 },
-        { wch: 12 }, { wch: 16 }, { wch: 12 }, { wch: 8 },
-        { wch: 10 }, { wch: 10 }, { wch: 22 },
-      ];
-
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Results');
 
-      // Summary sheet
+      // Sheet 1 – Summary
       const summaryRows = [
         { Metric: 'Quiz Title', Value: quiz?.title || '—' },
         { Metric: 'Total Participants', Value: attempts.length },
@@ -113,22 +98,83 @@ export default function QuizAnalyticsPage() {
         { Metric: 'Pass Rate', Value: `${attempts.length > 0 ? Math.round((passCount / attempts.length) * 100) : 0}%` },
         { Metric: 'Average Score', Value: `${avgScore.toFixed(1)}%` },
         { Metric: 'Highest Score', Value: `${highestScore}%` },
+        { Metric: 'Lowest Score', Value: attempts.length > 0 ? `${Math.min(...attempts.map(a => a.score))}%` : '—' },
         { Metric: 'Avg Time Taken', Value: fmtTime(avgTime) },
+        { Metric: 'Total Questions', Value: totalQ || questionStats.length },
         { Metric: 'Downloaded At', Value: new Date().toLocaleString('en-IN') },
       ];
       const wsSummary = XLSX.utils.json_to_sheet(summaryRows);
-      wsSummary['!cols'] = [{ wch: 22 }, { wch: 30 }];
+      wsSummary['!cols'] = [{ wch: 24 }, { wch: 32 }];
       XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
 
+      // Sheet 2 – Student Results (with per-question answer columns)
+      const studentRows = attempts.map((a, i) => {
+        const base: Record<string, any> = {
+          'Rank': i + 1,
+          'Student Name': a.profiles?.full_name || '—',
+          'Roll No': a.profiles?.roll_no || '—',
+          'Email': a.profiles?.email || '—',
+          'Score (%)': a.score,
+          'Correct': Math.round((a.score / 100) * (totalQ || questionStats.length)),
+          'Result': a.score >= passScore ? 'PASS' : 'FAIL',
+          'Time Taken': a.time_taken ? fmtTime(a.time_taken) : '—',
+          'XP Earned': a.xp_earned ?? 0,
+          'Violations': a.violation_count ?? 0,
+          'Submitted At': a.completed_at ? new Date(a.completed_at).toLocaleString('en-IN') : '—',
+        };
+        // Per-question columns
+        for (const qs of questionStats) {
+          const ans = (a.answers || []).find((x: any) => {
+            const qStat = questionStats[qs.qNum - 1];
+            return x.question_id && qStat && x.question_id === questionStats[qs.qNum - 1]?.text?.slice(0, 8);
+          });
+          const answered = (a.answers || []).find((_: any, idx: number) => idx === qs.qNum - 1);
+          if (answered) {
+            base[`Q${qs.qNum}`] = answered.is_correct ? 'Correct' : `Wrong (${qs.options[answered.selected_index] ?? '—'})`;
+          } else {
+            base[`Q${qs.qNum}`] = 'Skipped';
+          }
+        }
+        return base;
+      });
+      const wsStudents = XLSX.utils.json_to_sheet(studentRows);
+      const baseCols = [{ wch: 6 }, { wch: 26 }, { wch: 14 }, { wch: 30 }, { wch: 10 }, { wch: 9 }, { wch: 8 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 22 }];
+      const qCols = questionStats.map(() => ({ wch: 28 }));
+      wsStudents['!cols'] = [...baseCols, ...qCols];
+      XLSX.utils.book_append_sheet(wb, wsStudents, 'Student Results');
+
+      // Sheet 3 – Question Analysis
+      const qRows = questionStats.map(qs => {
+        const accuracy = qs.totalAttempted > 0 ? Math.round((qs.correctCount / qs.totalAttempted) * 100) : 0;
+        const row: Record<string, any> = {
+          'Q#': qs.qNum,
+          'Question': qs.text,
+          'Difficulty': qs.difficulty,
+          'Correct Answer': qs.options[qs.correct_answer] ?? `Option ${qs.correct_answer + 1}`,
+          'Total Attempted': qs.totalAttempted,
+          'Correct': qs.correctCount,
+          'Wrong': qs.totalAttempted - qs.correctCount,
+          'Skipped': qs.skippedCount,
+          'Accuracy (%)': accuracy,
+          'Difficulty Rating': accuracy >= 80 ? 'Easy' : accuracy >= 50 ? 'Medium' : 'Hard',
+        };
+        qs.options.forEach((opt, idx) => {
+          row[`Option ${String.fromCharCode(65 + idx)}: ${opt.slice(0, 20)}`] = qs.optionCounts[idx] ?? 0;
+        });
+        return row;
+      });
+      const wsQ = XLSX.utils.json_to_sheet(qRows);
+      wsQ['!cols'] = [{ wch: 4 }, { wch: 60 }, { wch: 10 }, { wch: 32 }, { wch: 14 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 12 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsQ, 'Question Analysis');
+
       const safeTitle = (quiz?.title || 'quiz').replace(/[^a-z0-9]/gi, '_').slice(0, 40);
-      const date = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(wb, `${safeTitle}_Results_${date}.xlsx`);
+      XLSX.writeFile(wb, `${safeTitle}_Analytics_${new Date().toISOString().slice(0, 10)}.xlsx`);
     } catch (err) {
       console.error('Excel export failed:', err);
       alert('Export failed. Make sure the xlsx package is installed.');
     }
     setDownloading(false);
-  }, [attempts, quiz, passScore, totalQ, passCount, avgScore, highestScore, avgTime]);
+  }, [attempts, quiz, passScore, totalQ, passCount, avgScore, highestScore, avgTime, questionStats, fmtTime]);
 
   if (loading) {
     return (
@@ -207,151 +253,260 @@ export default function QuizAnalyticsPage() {
           })}
         </div>
 
-        {/* Score breakdown + table */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
-          {/* Score breakdown */}
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
-            <h3 className="text-sm font-semibold mb-5" style={{ color: 'var(--color-text-primary)' }}>Score Breakdown</h3>
-            <div className="space-y-4">
-              {[
-                { label: 'Excellent (≥80%)', count: attempts.filter(a => a.score >= 80).length, color: '#22C55E' },
-                { label: 'Good (60–79%)',    count: attempts.filter(a => a.score >= 60 && a.score < 80).length, color: '#3B82F6' },
-                { label: 'Failed (<60%)',    count: attempts.filter(a => a.score < 60).length, color: '#EF4444' },
-              ].map(item => (
-                <div key={item.label}>
-                  <div className="flex justify-between items-center mb-1.5">
-                    <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{item.label}</span>
-                    <span className="text-xs font-bold" style={{ color: item.color }}>{item.count}</span>
-                  </div>
-                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-secondary)' }}>
-                    <motion.div className="h-full rounded-full" style={{ background: item.color }}
-                      initial={{ width: 0 }} animate={{ width: attempts.length > 0 ? `${(item.count / attempts.length) * 100}%` : '0%' }}
-                      transition={{ duration: 0.8 }} />
-                  </div>
-                </div>
-              ))}
-            </div>
+        {/* Navigation Tabs */}
+        <div className="flex items-center gap-2 border-b" style={{ borderColor: 'var(--color-border)' }}>
+          <button
+            onClick={() => setActiveTab('students')}
+            className="flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-all cursor-pointer"
+            style={{
+              borderColor: activeTab === 'students' ? 'var(--color-primary)' : 'transparent',
+              color: activeTab === 'students' ? 'var(--color-primary)' : 'var(--color-text-muted)',
+            }}
+          >
+            <Users size={16} /> Student Leaderboard & Results ({attempts.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('questions')}
+            className="flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-all cursor-pointer"
+            style={{
+              borderColor: activeTab === 'questions' ? 'var(--color-primary)' : 'transparent',
+              color: activeTab === 'questions' ? 'var(--color-primary)' : 'var(--color-text-muted)',
+            }}
+          >
+            <BarChart3 size={16} /> Question-wise Detailed Analysis ({questionStats.length})
+          </button>
+        </div>
 
-            <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--color-border)' }}>
-              <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-text-secondary)' }}>Quick actions</p>
-              <Link href="/admin/users">
-                <button className="w-full py-2 text-xs font-semibold transition-colors"
-                  style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--color-primary-subtle)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}>
-                  View All Students →
-                </button>
-              </Link>
-            </div>
-          </motion.div>
-
-          {/* Results table */}
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
-            className="lg:col-span-3 overflow-hidden"
-            style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
-            {/* Table toolbar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4"
-              style={{ borderBottom: '1px solid var(--color-border)' }}>
-              <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                Student Results ({filtered.length})
-              </h3>
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={13} style={{ color: 'var(--color-text-muted)' }} />
-                <input type="text" placeholder="Search by name / email / roll..." value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 text-xs"
-                  style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)', outline: 'none' }}
-                  onFocus={e => e.currentTarget.style.borderColor = 'var(--color-primary)'}
-                  onBlur={e => e.currentTarget.style.borderColor = 'var(--color-border)'}
-                />
+        {activeTab === 'students' ? (
+          /* Score breakdown + table */
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+            {/* Score breakdown */}
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+              className="p-6" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+              <h3 className="text-sm font-semibold mb-5" style={{ color: 'var(--color-text-primary)' }}>Score Breakdown</h3>
+              <div className="space-y-4">
+                {[
+                  { label: 'Excellent (≥80%)', count: attempts.filter(a => a.score >= 80).length, color: '#22C55E' },
+                  { label: 'Good (60–79%)',    count: attempts.filter(a => a.score >= 60 && a.score < 80).length, color: '#3B82F6' },
+                  { label: 'Failed (<60%)',    count: attempts.filter(a => a.score < 60).length, color: '#EF4444' },
+                ].map(item => (
+                  <div key={item.label}>
+                    <div className="flex justify-between items-center mb-1.5">
+                      <span className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>{item.label}</span>
+                      <span className="text-xs font-bold" style={{ color: item.color }}>{item.count}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--color-surface-secondary)' }}>
+                      <motion.div className="h-full rounded-full" style={{ background: item.color }}
+                        initial={{ width: 0 }} animate={{ width: attempts.length > 0 ? `${(item.count / attempts.length) * 100}%` : '0%' }}
+                        transition={{ duration: 0.8 }} />
+                    </div>
+                  </div>
+                ))}
               </div>
-            </div>
 
-            {/* Column header */}
-            <div className="grid grid-cols-12 gap-2 px-5 py-2.5 text-[10px] font-bold uppercase tracking-wider"
-              style={{ background: 'var(--color-surface-secondary)', borderBottom: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
-              <span className="col-span-1">#</span>
-              <span className="col-span-4">Student</span>
-              <span className="col-span-2 text-center">Score</span>
-              <span className="col-span-2 text-center">Result</span>
-              <span className="col-span-2 text-center">Time</span>
-              <span className="col-span-1 text-center">Flags</span>
-            </div>
+              <div className="mt-6 pt-5 border-t" style={{ borderColor: 'var(--color-border)' }}>
+                <p className="text-xs font-semibold mb-2" style={{ color: 'var(--color-text-secondary)' }}>Quick actions</p>
+                <Link href="/admin/users">
+                  <button className="w-full py-2 text-xs font-semibold transition-colors cursor-pointer"
+                    style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'var(--color-primary-subtle)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}>
+                    View All Students →
+                  </button>
+                </Link>
+              </div>
+            </motion.div>
 
-            {/* Rows */}
-            <div className="overflow-y-auto" style={{ maxHeight: 480 }}>
-              {filtered.length === 0 ? (
-                <div className="py-20 text-center">
-                  <Users size={28} className="mx-auto mb-3" style={{ color: 'var(--color-text-muted)' }} />
-                  <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                    {attempts.length === 0 ? 'No students have attempted this quiz yet.' : 'No students match your search.'}
-                  </p>
+            {/* Results table */}
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}
+              className="lg:col-span-3 overflow-hidden"
+              style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-2)' }}>
+              {/* Table toolbar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4"
+                style={{ borderBottom: '1px solid var(--color-border)' }}>
+                <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+                  Student Results ({filtered.length})
+                </h3>
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={13} style={{ color: 'var(--color-text-muted)' }} />
+                  <input type="text" placeholder="Search by name / email / roll..." value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 text-xs"
+                    style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)', color: 'var(--color-text-primary)', outline: 'none' }}
+                    onFocus={e => e.currentTarget.style.borderColor = 'var(--color-primary)'}
+                    onBlur={e => e.currentTarget.style.borderColor = 'var(--color-border)'}
+                  />
                 </div>
-              ) : (
-                filtered.map((a, i) => {
-                  const passed = a.score >= passScore;
-                  return (
-                    <div key={a.id}
-                      className="grid grid-cols-12 gap-2 px-5 py-3.5 items-center transition-colors"
-                      style={{ borderBottom: i < filtered.length - 1 ? '1px solid var(--color-border)' : 'none' }}
-                      onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
-                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                      {/* Rank */}
-                      <div className="col-span-1 text-xs font-bold" style={{
-                        color: i === 0 ? '#F59E0B' : i === 1 ? '#9CA3AF' : i === 2 ? '#CD7C34' : 'var(--color-text-muted)'
-                      }}>
-                        {i + 1}
-                      </div>
-                      {/* Student */}
-                      <div className="col-span-4">
-                        <Link href={`/admin/users/${a.profiles?.id}`}>
-                          <p className="text-xs font-semibold truncate transition-colors"
-                            style={{ color: 'var(--color-text-primary)' }}
-                            onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
-                            onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-primary)'}>
-                            {a.profiles?.full_name || '—'}
+              </div>
+
+              {/* Column header */}
+              <div className="grid grid-cols-12 gap-2 px-5 py-2.5 text-[10px] font-bold uppercase tracking-wider"
+                style={{ background: 'var(--color-surface-secondary)', borderBottom: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
+                <span className="col-span-1">#</span>
+                <span className="col-span-4">Student</span>
+                <span className="col-span-2 text-center">Score</span>
+                <span className="col-span-2 text-center">Result</span>
+                <span className="col-span-2 text-center">Time</span>
+                <span className="col-span-1 text-center">Flags</span>
+              </div>
+
+              {/* Rows */}
+              <div className="overflow-y-auto" style={{ maxHeight: 480 }}>
+                {filtered.length === 0 ? (
+                  <div className="py-20 text-center">
+                    <Users size={28} className="mx-auto mb-3" style={{ color: 'var(--color-text-muted)' }} />
+                    <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                      {attempts.length === 0 ? 'No students have attempted this quiz yet.' : 'No students match your search.'}
+                    </p>
+                  </div>
+                ) : (
+                  filtered.map((a, i) => {
+                    const passed = a.score >= passScore;
+                    return (
+                      <div key={a.id}
+                        className="grid grid-cols-12 gap-2 px-5 py-3.5 items-center transition-colors"
+                        style={{ borderBottom: i < filtered.length - 1 ? '1px solid var(--color-border)' : 'none' }}
+                        onMouseEnter={e => e.currentTarget.style.background = 'var(--color-surface-secondary)'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                        {/* Rank */}
+                        <div className="col-span-1 text-xs font-bold" style={{
+                          color: i === 0 ? '#F59E0B' : i === 1 ? '#9CA3AF' : i === 2 ? '#CD7C34' : 'var(--color-text-muted)'
+                        }}>
+                          {i + 1}
+                        </div>
+                        {/* Student */}
+                        <div className="col-span-4">
+                          <Link href={`/admin/users/${a.profiles?.id}`}>
+                            <p className="text-xs font-semibold truncate transition-colors"
+                              style={{ color: 'var(--color-text-primary)' }}
+                              onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
+                              onMouseLeave={e => e.currentTarget.style.color = 'var(--color-text-primary)'}>
+                              {a.profiles?.full_name || '—'}
+                            </p>
+                          </Link>
+                          <p className="text-[10px] truncate" style={{ color: 'var(--color-text-muted)' }}>
+                            {a.profiles?.roll_no ? `${a.profiles.roll_no} · ` : ''}{a.profiles?.email || '—'}
                           </p>
-                        </Link>
-                        <p className="text-[10px] truncate" style={{ color: 'var(--color-text-muted)' }}>
-                          {a.profiles?.roll_no ? `${a.profiles.roll_no} · ` : ''}{a.profiles?.email || '—'}
-                        </p>
+                        </div>
+                        {/* Score */}
+                        <div className="col-span-2 text-center">
+                          <span className="text-sm font-bold" style={{ color: scoreColor(a.score) }}>{a.score}%</span>
+                        </div>
+                        {/* Pass/Fail */}
+                        <div className="col-span-2 text-center">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full"
+                            style={{
+                              background: passed ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
+                              color: passed ? 'var(--color-success)' : 'var(--color-danger)',
+                            }}>
+                            {passed ? <CheckCircle size={10} /> : <XCircle size={10} />}
+                            {passed ? 'Pass' : 'Fail'}
+                          </span>
+                        </div>
+                        {/* Time */}
+                        <div className="col-span-2 text-center">
+                          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                            {a.time_taken ? fmtTime(a.time_taken) : '—'}
+                          </span>
+                        </div>
+                        {/* Violations */}
+                        <div className="col-span-1 text-center">
+                          <span className={`text-xs font-bold ${(a.violation_count ?? 0) > 0 ? '' : ''}`}
+                            style={{ color: (a.violation_count ?? 0) > 0 ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
+                            {a.violation_count ?? 0}
+                          </span>
+                        </div>
                       </div>
-                      {/* Score */}
-                      <div className="col-span-2 text-center">
-                        <span className="text-sm font-bold" style={{ color: scoreColor(a.score) }}>{a.score}%</span>
-                      </div>
-                      {/* Pass/Fail */}
-                      <div className="col-span-2 text-center">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full"
-                          style={{
-                            background: passed ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-                            color: passed ? 'var(--color-success)' : 'var(--color-danger)',
-                          }}>
-                          {passed ? <CheckCircle size={10} /> : <XCircle size={10} />}
-                          {passed ? 'Pass' : 'Fail'}
+                    );
+                  })
+                )}
+              </div>
+            </motion.div>
+          </div>
+        ) : (
+          /* Question-wise Analysis Tab */
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
+            {questionStats.length === 0 ? (
+              <div className="p-12 text-center" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)' }}>
+                <HelpCircle size={32} className="mx-auto mb-3 text-slate-400" />
+                <h3 className="text-base font-bold text-slate-700">No Question Analytics Yet</h3>
+                <p className="text-xs text-slate-500 mt-1">Detailed question stats will populate as students complete this test.</p>
+              </div>
+            ) : (
+              questionStats.map((qs) => {
+                const total = attempts.length || 1;
+                const accuracy = Math.round((qs.correctCount / total) * 100);
+                const wrongCount = total - qs.correctCount - qs.skippedCount;
+                const accColor = accuracy >= 70 ? 'var(--color-success)' : accuracy >= 40 ? '#F59E0B' : 'var(--color-danger)';
+
+                return (
+                  <div key={qs.qNum} className="p-5 space-y-4" style={{ background: 'var(--color-surface)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-1)' }}>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3" style={{ borderColor: 'var(--color-border)' }}>
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 flex items-center justify-center text-xs font-bold rounded-lg text-white" style={{ background: 'var(--color-primary)' }}>
+                          Q{qs.qNum}
                         </span>
+                        <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                          {qs.text}
+                        </h4>
                       </div>
-                      {/* Time */}
-                      <div className="col-span-2 text-center">
-                        <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-                          {a.time_taken ? fmtTime(a.time_taken) : '—'}
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold px-2 py-0.5 uppercase rounded-full" style={{ background: 'var(--color-surface-secondary)', color: 'var(--color-text-muted)' }}>
+                          {qs.difficulty}
                         </span>
-                      </div>
-                      {/* Violations */}
-                      <div className="col-span-1 text-center">
-                        <span className={`text-xs font-bold ${(a.violation_count ?? 0) > 0 ? '' : ''}`}
-                          style={{ color: (a.violation_count ?? 0) > 0 ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
-                          {a.violation_count ?? 0}
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-md" style={{ background: `${accColor}15`, color: accColor }}>
+                          {accuracy}% Accuracy
                         </span>
                       </div>
                     </div>
-                  );
-                })
-              )}
-            </div>
+
+                    {/* Stats Row */}
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30">
+                        <div className="text-base font-bold text-emerald-600 dark:text-emerald-400">{qs.correctCount}</div>
+                        <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-500 uppercase">Correct ({Math.round((qs.correctCount / total) * 100)}%)</div>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/30">
+                        <div className="text-base font-bold text-rose-600 dark:text-rose-400">{wrongCount}</div>
+                        <div className="text-[10px] font-semibold text-rose-700 dark:text-rose-500 uppercase">Wrong ({Math.round((wrongCount / total) * 100)}%)</div>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/30">
+                        <div className="text-base font-bold text-amber-600 dark:text-amber-400">{qs.skippedCount}</div>
+                        <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-500 uppercase">Skipped ({Math.round((qs.skippedCount / total) * 100)}%)</div>
+                      </div>
+                    </div>
+
+                    {/* Options Breakdown */}
+                    <div className="space-y-2">
+                      <div className="text-[11px] font-bold text-slate-500 uppercase">Options Distribution</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {qs.options.map((opt, optIdx) => {
+                          const isCorrect = optIdx === qs.correct_answer;
+                          const count = qs.optionCounts[optIdx] ?? 0;
+                          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                          return (
+                            <div key={optIdx} className={`p-2.5 rounded-lg text-xs border relative overflow-hidden flex items-center justify-between ${
+                              isCorrect ? 'border-emerald-400 bg-emerald-500/10 font-medium text-emerald-900 dark:text-emerald-200' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300'
+                            }`}>
+                              <div className="flex items-center gap-2 z-10 min-w-0 pr-2">
+                                <span className={`w-5 h-5 flex items-center justify-center text-[10px] font-bold rounded ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                                  {String.fromCharCode(65 + optIdx)}
+                                </span>
+                                <span className="truncate">{opt}</span>
+                                {isCorrect && <CheckCircle size={13} className="text-emerald-500 flex-shrink-0" />}
+                              </div>
+                              <span className="text-[11px] font-bold z-10 flex-shrink-0">{count} ({pct}%)</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </motion.div>
-        </div>
+        )}
       </div>
     </AdminLayout>
   );

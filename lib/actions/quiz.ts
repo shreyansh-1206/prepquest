@@ -113,7 +113,7 @@ export async function getQuizAnalyticsDetails(quizId: string) {
     .order('time_taken', { ascending: true });
 
   if (!rawAttempts || rawAttempts.length === 0) {
-    return { quiz, attempts: [] };
+    return { quiz, attempts: [], questions: [], questionStats: [] };
   }
 
   // 3. Collect unique student_ids
@@ -171,7 +171,68 @@ export async function getQuizAnalyticsDetails(quizId: string) {
     }
   }
 
-  // 6. Merge attempts with rich profile data
+  // 6. Fetch all questions for this quiz (with full details)
+  const { data: qqData } = await serviceClient
+    .from('quiz_questions')
+    .select('sort_order, questions(id, text, options, correct_answer, difficulty)')
+    .eq('quiz_id', quizId)
+    .order('sort_order', { ascending: true });
+
+  const questions = (qqData ?? [])
+    .map((qq: any) => qq.questions)
+    .filter(Boolean)
+    .map((q: any, idx: number) => ({
+      ...q,
+      qNum: idx + 1,
+    }));
+
+  // 7. Compute per-question stats from all attempt answers
+  const qStatsMap = new Map<string, {
+    qNum: number;
+    text: string;
+    options: string[];
+    correct_answer: number;
+    difficulty: string;
+    totalAttempted: number;
+    correctCount: number;
+    skippedCount: number;
+    optionCounts: number[];    // how many students picked each option
+  }>();
+
+  for (const q of questions) {
+    qStatsMap.set(q.id, {
+      qNum: q.qNum,
+      text: q.text,
+      options: q.options ?? [],
+      correct_answer: q.correct_answer,
+      difficulty: q.difficulty ?? 'medium',
+      totalAttempted: 0,
+      correctCount: 0,
+      skippedCount: 0,
+      optionCounts: Array(q.options?.length ?? 4).fill(0),
+    });
+  }
+
+  for (const attempt of rawAttempts) {
+    const answers: any[] = Array.isArray(attempt.answers) ? attempt.answers : [];
+    for (const ans of answers) {
+      const stat = qStatsMap.get(ans.question_id);
+      if (!stat) continue;
+      if (ans.selected_index === undefined || ans.selected_index === null) {
+        stat.skippedCount++;
+      } else {
+        stat.totalAttempted++;
+        if (ans.is_correct) stat.correctCount++;
+        if (typeof ans.selected_index === 'number' && ans.selected_index >= 0 && ans.selected_index < stat.optionCounts.length) {
+          stat.optionCounts[ans.selected_index]++;
+        }
+      }
+    }
+  }
+
+  const questionStats = Array.from(qStatsMap.values()).sort((a, b) => a.qNum - b.qNum);
+
+  // 8. Merge attempts with rich profile data
   const mergedAttempts = rawAttempts.map((a: any) => {
     const prof = profileMap.get(a.student_id);
     let name = prof?.full_name?.trim();
@@ -194,6 +255,7 @@ export async function getQuizAnalyticsDetails(quizId: string) {
       time_taken: a.time_taken || 0,
       completed_at: a.completed_at,
       violation_count: a.violation_count || 0,
+      answers: Array.isArray(a.answers) ? a.answers : [],
       profiles: {
         id: a.student_id,
         full_name: name,
@@ -203,5 +265,5 @@ export async function getQuizAnalyticsDetails(quizId: string) {
     };
   });
 
-  return { quiz, attempts: mergedAttempts };
+  return { quiz, attempts: mergedAttempts, questions, questionStats };
 }
