@@ -32,6 +32,7 @@ type QuestionStat = {
   difficulty: string;
   totalAttempted: number;
   correctCount: number;
+  wrongCount: number;
   skippedCount: number;
   optionCounts: number[];
 };
@@ -165,9 +166,8 @@ export default function QuizAnalyticsPage() {
 
       // Sheet 3 – Question Analysis
       const qRows = questionStats.map(qs => {
-        const accuracy = qs.totalAttempted > 0 ? Math.round((qs.correctCount / qs.totalAttempted) * 100) : 0;
         const total = attempts.length || 1;
-        const wrongCount = total - qs.correctCount - qs.skippedCount;
+        const accuracy = total > 0 ? Math.round((qs.correctCount / total) * 100) : 0;
 
         return {
           'Q#': qs.qNum,
@@ -176,7 +176,7 @@ export default function QuizAnalyticsPage() {
           'Correct Answer': qs.options[qs.correct_answer] ?? `Option ${qs.correct_answer + 1}`,
           'Total Attempted': qs.totalAttempted,
           'Correct': qs.correctCount,
-          'Wrong': wrongCount,
+          'Wrong': qs.wrongCount ?? 0,
           'Skipped': qs.skippedCount,
           'Accuracy (%)': accuracy,
           'Difficulty Rating': accuracy >= 80 ? 'Easy' : accuracy >= 50 ? 'Medium' : 'Hard',
@@ -505,7 +505,9 @@ export default function QuizAnalyticsPage() {
               questionStats.map((qs) => {
                 const total = attempts.length || 1;
                 const accuracy = Math.round((qs.correctCount / total) * 100);
-                const wrongCount = total - qs.correctCount - qs.skippedCount;
+                const wrongCount = qs.wrongCount ?? 0;
+                const wrongPct = Math.round((wrongCount / total) * 100);
+                const skippedPct = Math.round((qs.skippedCount / total) * 100);
                 const accColor = accuracy >= 70 ? 'var(--color-success)' : accuracy >= 40 ? '#F59E0B' : 'var(--color-danger)';
 
                 return (
@@ -533,15 +535,15 @@ export default function QuizAnalyticsPage() {
                     <div className="grid grid-cols-3 gap-3 text-center">
                       <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30">
                         <div className="text-base font-bold text-emerald-600 dark:text-emerald-400">{qs.correctCount}</div>
-                        <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-500 uppercase">Correct ({Math.round((qs.correctCount / total) * 100)}%)</div>
+                        <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-500 uppercase">Correct ({accuracy}%)</div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/30">
                         <div className="text-base font-bold text-rose-600 dark:text-rose-400">{wrongCount}</div>
-                        <div className="text-[10px] font-semibold text-rose-700 dark:text-rose-500 uppercase">Wrong ({Math.round((wrongCount / total) * 100)}%)</div>
+                        <div className="text-[10px] font-semibold text-rose-700 dark:text-rose-500 uppercase">Wrong ({wrongPct}%)</div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/30">
                         <div className="text-base font-bold text-amber-600 dark:text-amber-400">{qs.skippedCount}</div>
-                        <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-500 uppercase">Skipped ({Math.round((qs.skippedCount / total) * 100)}%)</div>
+                        <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-500 uppercase">Skipped ({skippedPct}%)</div>
                       </div>
                     </div>
 

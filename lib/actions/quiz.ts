@@ -205,6 +205,7 @@ export async function getQuizAnalyticsDetails(quizId: string) {
     difficulty: string;
     totalAttempted: number;
     correctCount: number;
+    wrongCount: number;
     skippedCount: number;
     optionCounts: number[];
   }>();
@@ -218,23 +219,37 @@ export async function getQuizAnalyticsDetails(quizId: string) {
       difficulty: q.difficulty ?? 'medium',
       totalAttempted: 0,
       correctCount: 0,
+      wrongCount: 0,
       skippedCount: 0,
       optionCounts: Array(q.options?.length ?? 4).fill(0),
     });
   }
 
-  for (const attempt of rawAttempts) {
-    const answers: any[] = Array.isArray(attempt.answers) ? attempt.answers : [];
-    for (const ans of answers) {
-      const stat = qStatsMap.get(ans.question_id);
-      if (!stat) continue;
-      if (ans.selected_index === undefined || ans.selected_index === null) {
+  for (const q of questions) {
+    const stat = qStatsMap.get(q.id);
+    if (!stat) continue;
+
+    for (const attempt of rawAttempts) {
+      const answers: any[] = Array.isArray(attempt.answers) ? attempt.answers : [];
+      const ans = answers.find((a: any) => 
+        a.question_id === q.id || 
+        (a.question_text && q.text && a.question_text.trim().toLowerCase() === q.text.trim().toLowerCase())
+      );
+
+      if (!ans || ans.selected_index === undefined || ans.selected_index === null || ans.selected_index < 0) {
         stat.skippedCount++;
       } else {
         stat.totalAttempted++;
-        if (ans.is_correct) stat.correctCount++;
-        if (typeof ans.selected_index === 'number' && ans.selected_index >= 0 && ans.selected_index < stat.optionCounts.length) {
-          stat.optionCounts[ans.selected_index]++;
+        const selIdx = Number(ans.selected_index);
+        if (selIdx >= 0 && selIdx < stat.optionCounts.length) {
+          stat.optionCounts[selIdx]++;
+        }
+
+        const isCorrect = ans.is_correct ?? (selIdx === q.correct_answer);
+        if (isCorrect) {
+          stat.correctCount++;
+        } else {
+          stat.wrongCount++;
         }
       }
     }
