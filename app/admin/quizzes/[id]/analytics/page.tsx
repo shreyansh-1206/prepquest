@@ -533,42 +533,66 @@ export default function QuizAnalyticsPage() {
 
                     {/* Stats Row */}
                     <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="p-3 rounded-lg bg-emerald-500/10 border-2 border-emerald-500/30 dark:border-emerald-500/40">
-                        <div className="text-lg font-black text-emerald-700 dark:text-emerald-400">{qs.correctCount}</div>
-                        <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide">Correct ({accuracy}%)</div>
+                      <div className="p-3 rounded-xl" style={{ background: 'rgba(16, 185, 129, 0.12)', border: '2px solid #10B981' }}>
+                        <div className="text-lg font-black" style={{ color: '#10B981' }}>{qs.correctCount}</div>
+                        <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: '#059669' }}>Correct ({accuracy}%)</div>
                       </div>
-                      <div className="p-3 rounded-lg bg-rose-500/10 border-2 border-rose-500/30 dark:border-rose-500/40">
-                        <div className="text-lg font-black text-rose-700 dark:text-rose-400">{wrongCount}</div>
-                        <div className="text-[11px] font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wide">Wrong ({wrongPct}%)</div>
+                      <div className="p-3 rounded-xl" style={{ background: 'rgba(244, 63, 94, 0.12)', border: '2px solid #F43F5E' }}>
+                        <div className="text-lg font-black" style={{ color: '#F43F5E' }}>{wrongCount}</div>
+                        <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: '#E11D48' }}>Wrong ({wrongPct}%)</div>
                       </div>
-                      <div className="p-3 rounded-lg bg-amber-500/10 border-2 border-amber-500/30 dark:border-amber-500/40">
-                        <div className="text-lg font-black text-amber-700 dark:text-amber-400">{qs.skippedCount}</div>
-                        <div className="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wide">Skipped ({skippedPct}%)</div>
+                      <div className="p-3 rounded-xl" style={{ background: 'rgba(245, 158, 11, 0.12)', border: '2px solid #F59E0B' }}>
+                        <div className="text-lg font-black" style={{ color: '#F59E0B' }}>{qs.skippedCount}</div>
+                        <div className="text-[11px] font-bold uppercase tracking-wide" style={{ color: '#D97706' }}>Skipped ({skippedPct}%)</div>
                       </div>
                     </div>
 
                     {/* Options Breakdown */}
                     <div className="space-y-2">
-                      <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Options Distribution</div>
+                      <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Options Distribution</div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {qs.options.map((opt, optIdx) => {
                           const isCorrect = optIdx === qs.correct_answer;
                           const count = qs.optionCounts[optIdx] ?? 0;
                           const pct = total > 0 ? Math.round((count / total) * 100) : 0;
                           return (
-                            <div key={optIdx} className={`p-3 rounded-xl text-xs border-2 relative overflow-hidden flex items-center justify-between transition-all ${
-                              isCorrect 
-                                ? 'border-emerald-500 bg-emerald-500/15 text-emerald-950 dark:text-emerald-100 font-bold shadow-sm' 
-                                : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 font-medium'
-                            }`}>
+                            <div
+                              key={optIdx}
+                              className="p-3 rounded-xl text-xs relative overflow-hidden flex items-center justify-between transition-all"
+                              style={
+                                isCorrect
+                                  ? {
+                                      background: '#064E3B',
+                                      border: '2px solid #10B981',
+                                      color: '#FFFFFF',
+                                    }
+                                  : {
+                                      background: '#1E293B',
+                                      border: '1px solid #334155',
+                                      color: '#FFFFFF',
+                                    }
+                              }
+                            >
                               <div className="flex items-center gap-2.5 z-10 min-w-0 pr-2">
-                                <span className={`w-6 h-6 flex items-center justify-center text-xs font-black rounded-lg ${isCorrect ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-300 dark:bg-slate-700 text-slate-800 dark:text-slate-200'}`}>
+                                <span
+                                  className="w-6 h-6 flex items-center justify-center text-xs font-black rounded-lg flex-shrink-0"
+                                  style={
+                                    isCorrect
+                                      ? { background: '#10B981', color: '#FFFFFF' }
+                                      : { background: '#475569', color: '#FFFFFF' }
+                                  }
+                                >
                                   {String.fromCharCode(65 + optIdx)}
                                 </span>
-                                <span className="truncate">{opt}</span>
-                                {isCorrect && <CheckCircle size={15} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0 ml-1" />}
+                                <span className="truncate font-semibold" style={{ color: '#FFFFFF' }}>{opt}</span>
+                                {isCorrect && <CheckCircle size={16} className="text-[#34D399] flex-shrink-0 ml-1" />}
                               </div>
-                              <span className={`text-[12px] font-extrabold z-10 flex-shrink-0 ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-300'}`}>{count} ({pct}%)</span>
+                              <span
+                                className="text-[12px] font-extrabold z-10 flex-shrink-0 ml-2"
+                                style={{ color: isCorrect ? '#34D399' : '#94A3B8' }}
+                              >
+                                {count} ({pct}%)
+                              </span>
                             </div>
                           );
                         })}
