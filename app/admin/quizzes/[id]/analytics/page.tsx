@@ -7,10 +7,10 @@ import AdminLayout from '@/components/layout/AdminLayout';
 import {
   Trophy, Users, Target, Clock, ArrowLeft,
   Search, BarChart3, CheckCircle, XCircle,
-  FileSpreadsheet, Award, AlertTriangle, HelpCircle
+  FileSpreadsheet, Award, AlertTriangle, HelpCircle, RotateCcw
 } from 'lucide-react';
 import Link from 'next/link';
-import { getQuizAnalyticsDetails } from '@/lib/actions/quiz';
+import { getQuizAnalyticsDetails, resetStudentQuizAttempt } from '@/lib/actions/quiz';
 
 type Attempt = {
   id: string;
@@ -80,6 +80,18 @@ export default function QuizAnalyticsPage() {
 
   const fmtTime = (s: number) => `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
   const scoreColor = (s: number) => s >= passScore ? 'var(--color-success)' : 'var(--color-danger)';
+
+  const handleResetStudent = async (attemptId: string, studentName?: string) => {
+    if (!window.confirm(`Are you sure you want to reset the attempt for ${studentName || 'this student'}? This will delete their attempt record and grant permission to retake the live test.`)) return;
+
+    const res = await resetStudentQuizAttempt(attemptId);
+    if (!res.success) {
+      alert('Failed to reset attempt: ' + res.error);
+    } else {
+      setAttempts(prev => prev.filter(a => a.id !== attemptId));
+      alert(`Retest approved! ${studentName || 'The student'} can now retake this live assessment using code "${quiz?.join_code || (id as string)}".`);
+    }
+  };
 
   // ── Excel download (3 sheets) ─────────────────────────────────────────────
   const downloadExcel = useCallback(async () => {
@@ -389,11 +401,11 @@ export default function QuizAnalyticsPage() {
               <div className="grid grid-cols-12 gap-2 px-5 py-2.5 text-[10px] font-bold uppercase tracking-wider"
                 style={{ background: 'var(--color-surface-secondary)', borderBottom: '1px solid var(--color-border)', color: 'var(--color-text-muted)' }}>
                 <span className="col-span-1">#</span>
-                <span className="col-span-4">Student</span>
+                <span className="col-span-3">Student</span>
                 <span className="col-span-2 text-center">Score</span>
                 <span className="col-span-2 text-center">Result</span>
                 <span className="col-span-2 text-center">Time</span>
-                <span className="col-span-1 text-center">Flags</span>
+                <span className="col-span-2 text-right">Allow Retest</span>
               </div>
 
               {/* Rows */}
@@ -421,7 +433,7 @@ export default function QuizAnalyticsPage() {
                           {i + 1}
                         </div>
                         {/* Student */}
-                        <div className="col-span-4">
+                        <div className="col-span-3">
                           <Link href={`/admin/users/${a.profiles?.id}`}>
                             <p className="text-xs font-semibold truncate transition-colors"
                               style={{ color: 'var(--color-text-primary)' }}
@@ -455,12 +467,22 @@ export default function QuizAnalyticsPage() {
                             {a.time_taken ? fmtTime(a.time_taken) : '—'}
                           </span>
                         </div>
-                        {/* Violations */}
-                        <div className="col-span-1 text-center">
-                          <span className={`text-xs font-bold ${(a.violation_count ?? 0) > 0 ? '' : ''}`}
-                            style={{ color: (a.violation_count ?? 0) > 0 ? 'var(--color-danger)' : 'var(--color-text-muted)' }}>
-                            {a.violation_count ?? 0}
-                          </span>
+                        {/* Action - Allow Retest */}
+                        <div className="col-span-2 text-right">
+                          <button
+                            onClick={() => handleResetStudent(a.id, a.profiles?.full_name)}
+                            className="px-2.5 py-1 text-[11px] font-semibold rounded-md inline-flex items-center gap-1.5 ml-auto transition-all cursor-pointer"
+                            style={{
+                              background: 'rgba(239,68,68,0.1)',
+                              color: '#EF4444',
+                              border: '1px solid rgba(239,68,68,0.2)',
+                            }}
+                            onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.2)'}
+                            onMouseLeave={e => e.currentTarget.style.background = 'rgba(239,68,68,0.1)'}
+                            title="Reset attempt and allow student to retake live test"
+                          >
+                            <RotateCcw size={12} /> Allow Retest
+                          </button>
                         </div>
                       </div>
                     );

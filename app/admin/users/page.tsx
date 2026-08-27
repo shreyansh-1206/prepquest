@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
+import { resetStudentQuizAttempt } from '@/lib/actions/quiz';
 
 interface StudentProfile {
   id: string;
@@ -106,9 +107,9 @@ export default function AdminUsersPage() {
   async function handleResetAttempt(attemptId: string) {
     if (!window.confirm('Are you sure you want to reset this attempt? This will allow the student to retake the live quiz using the same code.')) return;
 
-    const { error } = await supabase.from('quiz_attempts').delete().eq('id', attemptId);
-    if (error) {
-      alert('Failed to reset attempt: ' + error.message);
+    const res = await resetStudentQuizAttempt(attemptId);
+    if (!res.success) {
+      alert('Failed to reset attempt: ' + res.error);
     } else {
       setStudentAttempts(prev => prev.filter(a => a.id !== attemptId));
       fetchStudents();

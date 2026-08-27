@@ -277,3 +277,28 @@ export async function getQuizAnalyticsDetails(quizId: string) {
 
   return { quiz, attempts: mergedAttempts, questions, questionStats };
 }
+
+export async function resetStudentQuizAttempt(attemptId?: string, studentId?: string, quizId?: string) {
+  const serviceClient = await createServiceClient();
+  
+  if (attemptId) {
+    const { error } = await serviceClient
+      .from('quiz_attempts')
+      .delete()
+      .eq('id', attemptId);
+    if (error) return { success: false, error: error.message };
+  }
+  
+  if (studentId && quizId) {
+    const { error } = await serviceClient
+      .from('quiz_attempts')
+      .delete()
+      .eq('student_id', studentId)
+      .eq('quiz_id', quizId);
+    if (error) return { success: false, error: error.message };
+  }
+
+  revalidatePath('/admin/users');
+  revalidatePath('/admin/quizzes');
+  return { success: true };
+}
