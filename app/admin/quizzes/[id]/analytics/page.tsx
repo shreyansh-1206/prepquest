@@ -84,11 +84,12 @@ export default function QuizAnalyticsPage() {
   const handleResetStudent = async (attemptId: string, studentName?: string, studentId?: string) => {
     if (!window.confirm(`Are you sure you want to reset the attempt for ${studentName || 'this student'}? This will delete their attempt record and grant permission to retake the live test.`)) return;
 
-    const res = await resetStudentQuizAttempt(attemptId, studentId, quiz?.id);
+    const res = await resetStudentQuizAttempt(attemptId, studentId, quiz?.id || (id as string));
     if (!res.success) {
       alert('Failed to reset attempt: ' + res.error);
     } else {
       setAttempts(prev => prev.filter(a => (studentId ? a.student_id !== studentId : a.id !== attemptId)));
+      router.refresh();
       alert(`Retest approved! ${studentName || 'The student'} can now retake this live assessment using code "${quiz?.join_code || (id as string)}".`);
     }
   };

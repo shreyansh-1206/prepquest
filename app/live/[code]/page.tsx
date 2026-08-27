@@ -123,16 +123,22 @@ export default function LiveQuizArena() {
     if (user?.id && activeQuiz?.id && activeQuiz.id !== 'demo-live-quiz') {
       const isStaff = (profile as any)?.role === 'teacher' || profile?.role === 'super_admin';
       if (!isStaff) {
+        const queryQuizIds = [activeQuiz.id];
+        if (activeQuiz.join_code) queryQuizIds.push(activeQuiz.join_code);
+
         const { data: existingAttempts } = await supabase
           .from('quiz_attempts')
-          .select('id, score')
+          .select('id, score, answers')
           .eq('student_id', user.id)
-          .eq('quiz_id', activeQuiz.id);
+          .in('quiz_id', queryQuizIds);
 
         if (existingAttempts && existingAttempts.length > 0) {
-          setError('You have already attempted this live assessment. Re-attempts are locked without educator/admin approval.');
-          setLoading(false);
-          return;
+          const finishedAttempt = existingAttempts.find(att => Array.isArray(att.answers) && att.answers.length > 0);
+          if (finishedAttempt) {
+            setError('You have already attempted this live assessment. Re-attempts are locked without educator/admin approval.');
+            setLoading(false);
+            return;
+          }
         }
       }
     }

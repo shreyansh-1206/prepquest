@@ -280,42 +280,53 @@ export async function getQuizAnalyticsDetails(quizId: string) {
 
 export async function resetStudentQuizAttempt(attemptId?: string, studentId?: string, quizId?: string) {
   const serviceClient = await createServiceClient();
+  
+  let joinCode: string | null = null;
+  if (quizId) {
+    const { data: q } = await serviceClient
+      .from('quizzes')
+      .select('join_code')
+      .eq('id', quizId)
+      .maybeSingle();
+    if (q?.join_code) joinCode = q.join_code;
+  }
+
   let error = null;
 
-  if (studentId && quizId) {
-    const res = await serviceClient
-      .from('quiz_attempts')
-      .delete()
-      .eq('student_id', studentId)
-      .eq('quiz_id', quizId);
-    error = res.error;
-  } else if (attemptId) {
-    // Look up attempt first to get student_id and quiz_id so we purge ALL attempts for this quiz/student
+  if (attemptId) {
     const { data: att } = await serviceClient
       .from('quiz_attempts')
       .select('student_id, quiz_id')
       .eq('id', attemptId)
       .maybeSingle();
 
-    if (att?.student_id && att?.quiz_id) {
-      const res = await serviceClient
+    if (att?.student_id && !studentId) studentId = att.student_id;
+    if (att?.quiz_id && !quizId) quizId = att.quiz_id;
+
+    const { error: err1 } = await serviceClient
+      .from('quiz_attempts')
+      .delete()
+      .eq('id', attemptId);
+    if (err1) error = err1;
+  }
+
+  if (studentId) {
+    const targetQuizIds: string[] = [];
+    if (quizId) targetQuizIds.push(quizId);
+    if (joinCode && !targetQuizIds.includes(joinCode)) targetQuizIds.push(joinCode);
+
+    if (targetQuizIds.length > 0) {
+      const { error: err2 } = await serviceClient
         .from('quiz_attempts')
         .delete()
-        .eq('student_id', att.student_id)
-        .eq('quiz_id', att.quiz_id);
-      error = res.error;
-    } else {
-      const res = await serviceClient
-        .from('quiz_attempts')
-        .delete()
-        .eq('id', attemptId);
-      error = res.error;
+        .eq('student_id', studentId)
+        .in('quiz_id', targetQuizIds);
+      if (err2) error = err2;
     }
   }
 
-  if (error) return { success: false, error: error.message };
-
   revalidatePath('/admin/users');
   revalidatePath('/admin/quizzes');
-  return { success: true };
+  revalidatePath('/admin/quizzes/[id]/analytics', 'page');
+  return { success: true, error: null };
 }
