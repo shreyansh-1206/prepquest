@@ -533,40 +533,42 @@ export default function QuizAnalyticsPage() {
 
                     {/* Stats Row */}
                     <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/30">
-                        <div className="text-base font-bold text-emerald-600 dark:text-emerald-400">{qs.correctCount}</div>
-                        <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-500 uppercase">Correct ({accuracy}%)</div>
+                      <div className="p-3 rounded-lg bg-emerald-500/10 border-2 border-emerald-500/30 dark:border-emerald-500/40">
+                        <div className="text-lg font-black text-emerald-700 dark:text-emerald-400">{qs.correctCount}</div>
+                        <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide">Correct ({accuracy}%)</div>
                       </div>
-                      <div className="p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-800/30">
-                        <div className="text-base font-bold text-rose-600 dark:text-rose-400">{wrongCount}</div>
-                        <div className="text-[10px] font-semibold text-rose-700 dark:text-rose-500 uppercase">Wrong ({wrongPct}%)</div>
+                      <div className="p-3 rounded-lg bg-rose-500/10 border-2 border-rose-500/30 dark:border-rose-500/40">
+                        <div className="text-lg font-black text-rose-700 dark:text-rose-400">{wrongCount}</div>
+                        <div className="text-[11px] font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wide">Wrong ({wrongPct}%)</div>
                       </div>
-                      <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/30">
-                        <div className="text-base font-bold text-amber-600 dark:text-amber-400">{qs.skippedCount}</div>
-                        <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-500 uppercase">Skipped ({skippedPct}%)</div>
+                      <div className="p-3 rounded-lg bg-amber-500/10 border-2 border-amber-500/30 dark:border-amber-500/40">
+                        <div className="text-lg font-black text-amber-700 dark:text-amber-400">{qs.skippedCount}</div>
+                        <div className="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wide">Skipped ({skippedPct}%)</div>
                       </div>
                     </div>
 
                     {/* Options Breakdown */}
                     <div className="space-y-2">
-                      <div className="text-[11px] font-bold text-slate-500 uppercase">Options Distribution</div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Options Distribution</div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {qs.options.map((opt, optIdx) => {
                           const isCorrect = optIdx === qs.correct_answer;
                           const count = qs.optionCounts[optIdx] ?? 0;
                           const pct = total > 0 ? Math.round((count / total) * 100) : 0;
                           return (
-                            <div key={optIdx} className={`p-2.5 rounded-lg text-xs border relative overflow-hidden flex items-center justify-between ${
-                              isCorrect ? 'border-emerald-400 bg-emerald-500/10 font-medium text-emerald-900 dark:text-emerald-200' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300'
+                            <div key={optIdx} className={`p-3 rounded-xl text-xs border-2 relative overflow-hidden flex items-center justify-between transition-all ${
+                              isCorrect 
+                                ? 'border-emerald-500 bg-emerald-500/15 text-emerald-950 dark:text-emerald-100 font-bold shadow-sm' 
+                                : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/90 text-slate-900 dark:text-slate-100 font-medium'
                             }`}>
-                              <div className="flex items-center gap-2 z-10 min-w-0 pr-2">
-                                <span className={`w-5 h-5 flex items-center justify-center text-[10px] font-bold rounded ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                              <div className="flex items-center gap-2.5 z-10 min-w-0 pr-2">
+                                <span className={`w-6 h-6 flex items-center justify-center text-xs font-black rounded-lg ${isCorrect ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-300 dark:bg-slate-700 text-slate-800 dark:text-slate-200'}`}>
                                   {String.fromCharCode(65 + optIdx)}
                                 </span>
                                 <span className="truncate">{opt}</span>
-                                {isCorrect && <CheckCircle size={13} className="text-emerald-500 flex-shrink-0" />}
+                                {isCorrect && <CheckCircle size={15} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0 ml-1" />}
                               </div>
-                              <span className="text-[11px] font-bold z-10 flex-shrink-0">{count} ({pct}%)</span>
+                              <span className={`text-[12px] font-extrabold z-10 flex-shrink-0 ${isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-700 dark:text-slate-300'}`}>{count} ({pct}%)</span>
                             </div>
                           );
                         })}
