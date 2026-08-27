@@ -179,8 +179,35 @@ export default function QuizAnalyticsPage() {
   if (loading) {
     return (
       <AdminLayout role="admin">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2" style={{ borderColor: 'var(--color-primary)' }} />
+        <div className="max-w-7xl mx-auto space-y-6 animate-pulse">
+          {/* Header Skeleton */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-slate-200 dark:bg-slate-800" />
+              <div className="space-y-2">
+                <div className="w-48 h-6 rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="w-32 h-4 rounded bg-slate-200 dark:bg-slate-800" />
+              </div>
+            </div>
+            <div className="w-36 h-10 rounded-lg bg-slate-200 dark:bg-slate-800" />
+          </div>
+
+          {/* KPI Cards Skeleton */}
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 space-y-3">
+                <div className="w-8 h-8 rounded-md bg-slate-200 dark:bg-slate-800" />
+                <div className="w-16 h-6 rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="w-20 h-3 rounded bg-slate-200 dark:bg-slate-800" />
+              </div>
+            ))}
+          </div>
+
+          {/* Content Skeleton */}
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 h-72" />
+            <div className="lg:col-span-3 p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/50 h-72" />
+          </div>
         </div>
       </AdminLayout>
     );

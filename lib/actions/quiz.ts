@@ -97,29 +97,48 @@ export async function seedQuestionsFromMockData() {
 export async function getQuizAnalyticsDetails(quizId: string) {
   const serviceClient = await createServiceClient();
   
-  // 1. Fetch Quiz
-  const { data: quiz } = await serviceClient
-    .from('quizzes')
-    .select('*, quiz_questions(count)')
-    .eq('id', quizId)
-    .maybeSingle();
+  // 1. Parallelize fetching Quiz, Attempts, and Quiz Questions in 1 round trip
+  const [quizRes, attemptsRes, qqRes] = await Promise.all([
+    serviceClient
+      .from('quizzes')
+      .select('*, quiz_questions(count)')
+      .eq('id', quizId)
+      .maybeSingle(),
 
-  // 2. Fetch Attempts
-  const { data: rawAttempts } = await serviceClient
-    .from('quiz_attempts')
-    .select('*')
-    .eq('quiz_id', quizId)
-    .order('score', { ascending: false })
-    .order('time_taken', { ascending: true });
+    serviceClient
+      .from('quiz_attempts')
+      .select('*')
+      .eq('quiz_id', quizId)
+      .order('score', { ascending: false })
+      .order('time_taken', { ascending: true }),
+
+    serviceClient
+      .from('quiz_questions')
+      .select('sort_order, questions(id, text, options, correct_answer, difficulty)')
+      .eq('quiz_id', quizId)
+      .order('sort_order', { ascending: true }),
+  ]);
+
+  const quiz = quizRes.data;
+  const rawAttempts = attemptsRes.data || [];
+  const qqData = qqRes.data || [];
+
+  // Parse questions early
+  const questions = (qqData ?? [])
+    .map((qq: any) => qq.questions)
+    .filter(Boolean)
+    .map((q: any, idx: number) => ({
+      ...q,
+      qNum: idx + 1,
+    }));
 
   if (!rawAttempts || rawAttempts.length === 0) {
-    return { quiz, attempts: [], questions: [], questionStats: [] };
+    return { quiz, attempts: [], questions, questionStats: [] };
   }
 
-  // 3. Collect unique student_ids
+  // 2. Collect unique student_ids & batch fetch profiles
   const studentIds = Array.from(new Set(rawAttempts.map((a: any) => a.student_id).filter(Boolean)));
   
-  // 4. Query profiles via service client
   const { data: profs } = await serviceClient
     .from('profiles')
     .select('id, full_name, email, roll_no')
@@ -130,63 +149,54 @@ export async function getQuizAnalyticsDetails(quizId: string) {
     profs.forEach((p: any) => profileMap.set(p.id, p));
   }
 
-  // 5. Inspect missing/incomplete profiles and resolve against auth.users
-  for (const sId of studentIds) {
-    const existing = profileMap.get(sId);
-    if (!existing || !existing.full_name || !existing.email) {
-      try {
-        const { data: userData } = await serviceClient.auth.admin.getUserById(sId);
-        if (userData?.user) {
-          const u = userData.user;
-          const userEmail = u.email || '';
-          let userFullName = u.user_metadata?.full_name || u.user_metadata?.name || '';
-          
-          if (!userFullName && userEmail) {
-            const handle = userEmail.split('@')[0];
-            userFullName = handle.split('.').map((part: string) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  // 3. Resolve missing profiles in PARALLEL via Promise.all
+  const missingStudentIds = studentIds.filter(sId => {
+    const p = profileMap.get(sId);
+    return !p || !p.full_name || !p.email;
+  });
+
+  if (missingStudentIds.length > 0) {
+    await Promise.all(
+      missingStudentIds.map(async (sId) => {
+        try {
+          const { data: userData } = await serviceClient.auth.admin.getUserById(sId);
+          if (userData?.user) {
+            const u = userData.user;
+            const userEmail = u.email || '';
+            let userFullName = u.user_metadata?.full_name || u.user_metadata?.name || '';
+            
+            if (!userFullName && userEmail) {
+              const handle = userEmail.split('@')[0];
+              userFullName = handle.split('.').map((part: string) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+            }
+
+            if (!userFullName) userFullName = `User (${sId.slice(0, 8)})`;
+
+            const profileObj = {
+              id: sId,
+              full_name: userFullName,
+              email: userEmail,
+              roll_no: profileMap.get(sId)?.roll_no || '—',
+            };
+            
+            profileMap.set(sId, profileObj);
+
+            // Non-blocking background repair
+            serviceClient.from('profiles').upsert({
+              id: sId,
+              email: userEmail,
+              full_name: userFullName,
+              updated_at: new Date().toISOString(),
+            }, { onConflict: 'id' }).then(() => {});
           }
-
-          if (!userFullName) userFullName = `User (${sId.slice(0, 8)})`;
-
-          const profileObj = {
-            id: sId,
-            full_name: userFullName,
-            email: userEmail,
-            roll_no: existing?.roll_no || '—',
-          };
-          
-          profileMap.set(sId, profileObj);
-
-          // Auto-create / repair profile record in public.profiles
-          await serviceClient.from('profiles').upsert({
-            id: sId,
-            email: userEmail,
-            full_name: userFullName,
-            updated_at: new Date().toISOString(),
-          }, { onConflict: 'id' });
+        } catch (err) {
+          console.error('Error fetching user by ID from auth.users:', err);
         }
-      } catch (err) {
-        console.error('Error fetching user by ID from auth.users:', err);
-      }
-    }
+      })
+    );
   }
 
-  // 6. Fetch all questions for this quiz (with full details)
-  const { data: qqData } = await serviceClient
-    .from('quiz_questions')
-    .select('sort_order, questions(id, text, options, correct_answer, difficulty)')
-    .eq('quiz_id', quizId)
-    .order('sort_order', { ascending: true });
-
-  const questions = (qqData ?? [])
-    .map((qq: any) => qq.questions)
-    .filter(Boolean)
-    .map((q: any, idx: number) => ({
-      ...q,
-      qNum: idx + 1,
-    }));
-
-  // 7. Compute per-question stats from all attempt answers
+  // 4. Compute per-question stats from attempt answers
   const qStatsMap = new Map<string, {
     qNum: number;
     text: string;
@@ -196,7 +206,7 @@ export async function getQuizAnalyticsDetails(quizId: string) {
     totalAttempted: number;
     correctCount: number;
     skippedCount: number;
-    optionCounts: number[];    // how many students picked each option
+    optionCounts: number[];
   }>();
 
   for (const q of questions) {
@@ -232,7 +242,7 @@ export async function getQuizAnalyticsDetails(quizId: string) {
 
   const questionStats = Array.from(qStatsMap.values()).sort((a, b) => a.qNum - b.qNum);
 
-  // 8. Merge attempts with rich profile data
+  // 5. Merge attempts with rich profile data
   const mergedAttempts = rawAttempts.map((a: any) => {
     const prof = profileMap.get(a.student_id);
     let name = prof?.full_name?.trim();
