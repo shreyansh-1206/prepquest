@@ -122,49 +122,68 @@ export default function QuizAnalyticsPage() {
           'Violations': a.violation_count ?? 0,
           'Submitted At': a.completed_at ? new Date(a.completed_at).toLocaleString('en-IN') : '—',
         };
-        // Per-question columns
-        for (const qs of questionStats) {
-          const ans = (a.answers || []).find((x: any) => {
-            const qStat = questionStats[qs.qNum - 1];
-            return x.question_id && qStat && x.question_id === questionStats[qs.qNum - 1]?.text?.slice(0, 8);
-          });
-          const answered = (a.answers || []).find((_: any, idx: number) => idx === qs.qNum - 1);
-          if (answered) {
-            base[`Q${qs.qNum}`] = answered.is_correct ? 'Correct' : `Wrong (${qs.options[answered.selected_index] ?? '—'})`;
+
+        // Match answer by question_id or position
+        const answersList = Array.isArray(a.answers) ? a.answers : [];
+        questionStats.forEach((qs, qIdx) => {
+          const ans = answersList.find((x: any) => x.question_id && questionStats.some(q => q.qNum === qs.qNum && x.question_id.includes(q.text.slice(0, 8))))
+            || answersList[qIdx];
+          
+          if (ans) {
+            if (ans.is_correct) {
+              base[`Q${qs.qNum}`] = 'Correct';
+            } else if (ans.selected_index !== undefined && ans.selected_index !== null && ans.selected_index >= 0) {
+              const selectedOptText = qs.options[ans.selected_index] || `Option ${ans.selected_index + 1}`;
+              base[`Q${qs.qNum}`] = `Wrong (${selectedOptText})`;
+            } else {
+              base[`Q${qs.qNum}`] = 'Skipped';
+            }
           } else {
             base[`Q${qs.qNum}`] = 'Skipped';
           }
-        }
+        });
         return base;
       });
       const wsStudents = XLSX.utils.json_to_sheet(studentRows);
       const baseCols = [{ wch: 6 }, { wch: 26 }, { wch: 14 }, { wch: 30 }, { wch: 10 }, { wch: 9 }, { wch: 8 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 22 }];
-      const qCols = questionStats.map(() => ({ wch: 28 }));
+      const qCols = questionStats.map(() => ({ wch: 20 }));
       wsStudents['!cols'] = [...baseCols, ...qCols];
       XLSX.utils.book_append_sheet(wb, wsStudents, 'Student Results');
 
       // Sheet 3 – Question Analysis
       const qRows = questionStats.map(qs => {
         const accuracy = qs.totalAttempted > 0 ? Math.round((qs.correctCount / qs.totalAttempted) * 100) : 0;
-        const row: Record<string, any> = {
+        const total = attempts.length || 1;
+        const wrongCount = total - qs.correctCount - qs.skippedCount;
+
+        return {
           'Q#': qs.qNum,
           'Question': qs.text,
           'Difficulty': qs.difficulty,
           'Correct Answer': qs.options[qs.correct_answer] ?? `Option ${qs.correct_answer + 1}`,
           'Total Attempted': qs.totalAttempted,
           'Correct': qs.correctCount,
-          'Wrong': qs.totalAttempted - qs.correctCount,
+          'Wrong': wrongCount,
           'Skipped': qs.skippedCount,
           'Accuracy (%)': accuracy,
           'Difficulty Rating': accuracy >= 80 ? 'Easy' : accuracy >= 50 ? 'Medium' : 'Hard',
+          'Option A Count': qs.optionCounts[0] ?? 0,
+          'Option B Count': qs.optionCounts[1] ?? 0,
+          'Option C Count': qs.optionCounts[2] ?? 0,
+          'Option D Count': qs.optionCounts[3] ?? 0,
+          'Option A Text': qs.options[0] ?? '—',
+          'Option B Text': qs.options[1] ?? '—',
+          'Option C Text': qs.options[2] ?? '—',
+          'Option D Text': qs.options[3] ?? '—',
         };
-        qs.options.forEach((opt, idx) => {
-          row[`Option ${String.fromCharCode(65 + idx)}: ${opt.slice(0, 20)}`] = qs.optionCounts[idx] ?? 0;
-        });
-        return row;
       });
       const wsQ = XLSX.utils.json_to_sheet(qRows);
-      wsQ['!cols'] = [{ wch: 4 }, { wch: 60 }, { wch: 10 }, { wch: 32 }, { wch: 14 }, { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 12 }, { wch: 16 }];
+      wsQ['!cols'] = [
+        { wch: 5 }, { wch: 55 }, { wch: 10 }, { wch: 30 }, { wch: 14 },
+        { wch: 9 }, { wch: 9 }, { wch: 9 }, { wch: 12 }, { wch: 16 },
+        { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 },
+        { wch: 25 }, { wch: 25 }, { wch: 25 }, { wch: 25 }
+      ];
       XLSX.utils.book_append_sheet(wb, wsQ, 'Question Analysis');
 
       const safeTitle = (quiz?.title || 'quiz').replace(/[^a-z0-9]/gi, '_').slice(0, 40);
